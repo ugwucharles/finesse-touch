@@ -10,28 +10,52 @@ export function Footer() {
     <footer className="mt-auto border-t border-border-subtle bg-surface-muted text-stone-700">
       <Container size="wide" className="py-12 sm:py-16">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 lg:gap-12">
-          {/* Brand & Location Column */}
+          {/* Brand & Mission Column */}
           <div className="md:col-span-2 space-y-4">
-            <span className="font-serif text-2xl font-bold tracking-tight text-brand-brown block">
-              {siteConfig.name}
-            </span>
-            <p className="text-sm text-stone-600 max-w-md leading-relaxed">
-              Authentic Nigerian cuisine crafted with passion, warmth, and culinary excellence.
-              Proudly serving the Dallas-Fort Worth metroplex.
+            <Link href="/" className="inline-block">
+              <span className="font-serif text-2xl font-bold tracking-tight text-brand-brown block">
+                {siteConfig.name}
+              </span>
+            </Link>
+            <p className="font-serif italic text-brand-orange text-sm">
+              &ldquo;{siteConfig.tagline}&rdquo;
             </p>
-            <div className="text-xs text-stone-500 space-y-1">
-              <p className="font-medium text-stone-700">Location:</p>
-              <p>{siteConfig.location}</p>
-              {/* Business hours and contact details will be populated when verified in later phases */}
+            <p className="text-sm text-stone-600 max-w-md leading-relaxed">
+              Authentic Nigerian culinary heritage, crafted with warmth, hospitality, and dedication.
+              Serving Dallas-Fort Worth with memorable dining and bespoke catering.
+            </p>
+            <div className="pt-2 text-xs text-stone-600 space-y-1.5">
+              <p className="flex items-center gap-2">
+                <span className="font-semibold text-stone-800">Location:</span>
+                <span>{siteConfig.location}</span>
+              </p>
+              <p className="flex items-center gap-2">
+                <span className="font-semibold text-stone-800">Phone:</span>
+                <a
+                  href={`tel:${siteConfig.phone.replace(/[^+\d]/g, "")}`}
+                  className="hover:text-brand-orange transition-colors font-medium text-stone-700"
+                >
+                  {siteConfig.phoneDisplay}
+                </a>
+              </p>
+              <p className="flex items-center gap-2">
+                <span className="font-semibold text-stone-800">Email:</span>
+                <a
+                  href={`mailto:${siteConfig.email}`}
+                  className="hover:text-brand-orange transition-colors font-medium text-stone-700"
+                >
+                  {siteConfig.email}
+                </a>
+              </p>
             </div>
           </div>
 
-          {/* Quick Navigation Links */}
+          {/* Navigation Links */}
           <div className="space-y-3">
             <h4 className="text-xs font-semibold uppercase tracking-wider text-stone-900">
-              Explore
+              Navigation
             </h4>
-            <ul className="space-y-2 text-sm">
+            <ul className="space-y-2.5 text-sm">
               <li>
                 <Link href="/" className="hover:text-brand-orange transition-colors">
                   Home
@@ -44,7 +68,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href={siteConfig.links.catering} className="hover:text-brand-orange transition-colors">
-                  Catering Packages
+                  Catering Services
                 </Link>
               </li>
               <li>
@@ -54,37 +78,36 @@ export function Footer() {
               </li>
               <li>
                 <Link href={siteConfig.links.contact} className="hover:text-brand-orange transition-colors">
-                  Contact
+                  Contact & Location
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Service & Operational Note */}
+          {/* Service & Operational Information */}
           <div className="space-y-3">
             <h4 className="text-xs font-semibold uppercase tracking-wider text-stone-900">
-              Ordering & Pickup
+              Service Overview
             </h4>
             <p className="text-xs text-stone-600 leading-relaxed">
-              All online orders are fulfilled via pickup and processed directly through our secure Square checkout.
+              Regular customer orders are prepared fresh for pickup in Dallas, Texas. Catering packages and customized quotes are available for private and corporate gatherings.
             </p>
             <div className="pt-2">
-              <span className="inline-block text-[11px] font-medium text-brand-orange bg-brand-peach/20 px-2.5 py-1 rounded-sm border border-brand-peach/40">
-                Dallas, TX Pickup
+              <span className="inline-block text-[11px] font-medium text-brand-orange bg-brand-peach/20 px-3 py-1 rounded-sm border border-brand-peach/40">
+                Dallas, TX &bull; Pickup Service
               </span>
             </div>
           </div>
         </div>
 
-        {/* Bottom Legal / Copyright Bar */}
+        {/* Bottom Bar */}
         <div className="mt-12 pt-8 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
           <p>
             &copy; {currentYear} {siteConfig.name}. All rights reserved.
           </p>
-          <div className="flex gap-6">
-            <span className="text-stone-400">Privacy Policy (Upcoming)</span>
-            <span className="text-stone-400">Terms of Service (Upcoming)</span>
-          </div>
+          <p className="text-stone-400">
+            Powered by Square &bull; Dallas, Texas
+          </p>
         </div>
       </Container>
     </footer>
