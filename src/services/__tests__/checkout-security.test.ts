@@ -160,7 +160,122 @@ describe("Checkout Security & Payment Verification", () => {
     expect(verified.totalAmount).toBe(3000);
   });
 
-  // TEST 7: Webhook HMAC-SHA256 signature verification
+  // TEST 7: Payment verification flags amount mismatch
+  test("verifyOrderPayment flags payment as FAILED when amount is less than order total", async () => {
+    jest.spyOn(SquareService, "retrieveOrder").mockResolvedValue({
+      order: {
+        id: "sq-order-123",
+        location_id: "loc-dallas-107",
+        state: "OPEN",
+        total_money: { amount: 5000, currency: "USD" },
+        tenders: [{ id: "t-1", payment_id: "pay-short" }],
+      },
+    });
+
+    jest.spyOn(SquareService, "retrievePayment").mockResolvedValue({
+      payment: {
+        id: "pay-short",
+        order_id: "sq-order-123",
+        status: "COMPLETED",
+        amount_money: { amount: 3000, currency: "USD" }, // $30 vs $50
+      },
+    });
+
+    const verified = await SquareService.verifyOrderPayment("sq-order-123", mockConfig);
+    expect(verified.paymentStatus).toBe("FAILED");
+  });
+
+  // TEST 8: Payment verification flags currency mismatch
+  test("verifyOrderPayment flags payment as FAILED when currency mismatches", async () => {
+    jest.spyOn(SquareService, "retrieveOrder").mockResolvedValue({
+      order: {
+        id: "sq-order-123",
+        location_id: "loc-dallas-107",
+        state: "OPEN",
+        total_money: { amount: 3000, currency: "USD" },
+        tenders: [{ id: "t-1", payment_id: "pay-eur" }],
+      },
+    });
+
+    jest.spyOn(SquareService, "retrievePayment").mockResolvedValue({
+      payment: {
+        id: "pay-eur",
+        order_id: "sq-order-123",
+        status: "COMPLETED",
+        amount_money: { amount: 3000, currency: "EUR" }, // EUR vs USD
+      },
+    });
+
+    const verified = await SquareService.verifyOrderPayment("sq-order-123", mockConfig);
+    expect(verified.paymentStatus).toBe("FAILED");
+  });
+
+  // TEST 9: Payment verification flags wrong order ID
+  test("verifyOrderPayment flags payment as FAILED when payment belongs to a different order", async () => {
+    jest.spyOn(SquareService, "retrieveOrder").mockResolvedValue({
+      order: {
+        id: "sq-order-123",
+        location_id: "loc-dallas-107",
+        state: "OPEN",
+        total_money: { amount: 3000, currency: "USD" },
+        tenders: [{ id: "t-1", payment_id: "pay-wrong-order" }],
+      },
+    });
+
+    jest.spyOn(SquareService, "retrievePayment").mockResolvedValue({
+      payment: {
+        id: "pay-wrong-order",
+        order_id: "sq-different-order-456",
+        status: "COMPLETED",
+        amount_money: { amount: 3000, currency: "USD" },
+      },
+    });
+
+    const verified = await SquareService.verifyOrderPayment("sq-order-123", mockConfig);
+    expect(verified.paymentStatus).toBe("FAILED");
+  });
+
+  // TEST 10: Payment verification handles canceled order
+  test("verifyOrderPayment flags payment as FAILED when order is canceled", async () => {
+    jest.spyOn(SquareService, "retrieveOrder").mockResolvedValue({
+      order: {
+        id: "sq-order-123",
+        location_id: "loc-dallas-107",
+        state: "CANCELED",
+        total_money: { amount: 3000, currency: "USD" },
+      },
+    });
+
+    const verified = await SquareService.verifyOrderPayment("sq-order-123", mockConfig);
+    expect(verified.paymentStatus).toBe("FAILED");
+  });
+
+  // TEST 11: Payment verification leaves status as PENDING if payment is still pending
+  test("verifyOrderPayment keeps status as PENDING if payment is pending and order is open", async () => {
+    jest.spyOn(SquareService, "retrieveOrder").mockResolvedValue({
+      order: {
+        id: "sq-order-123",
+        location_id: "loc-dallas-107",
+        state: "OPEN",
+        total_money: { amount: 3000, currency: "USD" },
+        tenders: [{ id: "t-1", payment_id: "pay-pending" }],
+      },
+    });
+
+    jest.spyOn(SquareService, "retrievePayment").mockResolvedValue({
+      payment: {
+        id: "pay-pending",
+        order_id: "sq-order-123",
+        status: "PENDING",
+        amount_money: { amount: 3000, currency: "USD" },
+      },
+    });
+
+    const verified = await SquareService.verifyOrderPayment("sq-order-123", mockConfig);
+    expect(verified.paymentStatus).toBe("PENDING");
+  });
+
+  // TEST 12: Webhook HMAC-SHA256 signature verification
   describe("verifySquareWebhookSignature", () => {
     const rawBody = JSON.stringify({ type: "payment.updated", event_id: "evt_123" });
     const notificationUrl = "https://finesse-touch.vercel.app/api/webhooks/square";

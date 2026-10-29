@@ -563,18 +563,28 @@ export const SquareService = {
     let paymentStatus: VerifiedOrderDetails["paymentStatus"] = "PENDING";
     let completedPaymentId: string | undefined;
 
-    // Check tenders
-    if (order.tenders && order.tenders.length > 0) {
+    if (order.state === "CANCELED") {
+      paymentStatus = "FAILED";
+    } else if (order.tenders && order.tenders.length > 0) {
       for (const tender of order.tenders) {
         if (tender.payment_id) {
           try {
             const payRes = await this.retrievePayment(tender.payment_id, config);
-            if (payRes.payment?.status === "COMPLETED") {
-              paymentStatus = "COMPLETED";
-              completedPaymentId = tender.payment_id;
-              break;
-            } else if (payRes.payment?.status === "FAILED") {
-              paymentStatus = "FAILED";
+            const pay = payRes.payment;
+            if (pay) {
+              const matchesOrder = !pay.order_id || pay.order_id === order.id;
+              const matchesAmount =
+                !pay.amount_money ||
+                (toAmountCents(pay.amount_money.amount) >= toAmountCents(order.total_money?.amount) &&
+                  (!order.total_money?.currency || pay.amount_money.currency === order.total_money.currency));
+
+              if (pay.status === "COMPLETED" && matchesOrder && matchesAmount) {
+                paymentStatus = "COMPLETED";
+                completedPaymentId = tender.payment_id;
+                break;
+              } else if (pay.status === "FAILED" || !matchesOrder || !matchesAmount) {
+                paymentStatus = "FAILED";
+              }
             }
           } catch {
             // Keep inspecting remaining tenders if any
