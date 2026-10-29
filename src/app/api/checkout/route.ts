@@ -87,6 +87,49 @@ export async function POST(req: NextRequest) {
       throw new Error("Unable to create order in Square.");
     }
 
+    // Checkout Attempt Consistency Check:
+    // If an existing order was retrieved for this checkoutAttemptId, ensure its total
+    // and customer pickup details match the current checkout request.
+    const orderTotalAmount =
+      order.total_money?.amount !== undefined ? Number(order.total_money.amount) : null;
+    if (orderTotalAmount !== null && orderTotalAmount !== validatedCart.totalAmount) {
+      return NextResponse.json(
+        {
+          error:
+            "Cart items or quantities have changed since this payment attempt was started. A new payment attempt is required.",
+          mismatch: true,
+        },
+        { status: 409 }
+      );
+    }
+
+    const pickupRecipient = order.fulfillments?.[0]?.pickup_details?.recipient;
+    if (pickupRecipient) {
+      const normalize = (s?: string | null) => (s || "").trim().toLowerCase();
+      const normalizePhone = (p?: string | null) => (p || "").replace(/\D/g, "");
+
+      const nameMatch =
+        !pickupRecipient.display_name ||
+        normalize(pickupRecipient.display_name) === normalize(body.customer.fullName);
+      const emailMatch =
+        !pickupRecipient.email_address ||
+        normalize(pickupRecipient.email_address) === normalize(body.customer.email);
+      const phoneMatch =
+        !pickupRecipient.phone_number ||
+        normalizePhone(pickupRecipient.phone_number) === normalizePhone(body.customer.phone);
+
+      if (!nameMatch || !emailMatch || !phoneMatch) {
+        return NextResponse.json(
+          {
+            error:
+              "Customer pickup details have changed since this payment attempt was initiated. A new payment attempt is required.",
+            mismatch: true,
+          },
+          { status: 409 }
+        );
+      }
+    }
+
     // 2. Check if this order was already charged in an earlier interrupted attempt (A2: Uncertain Outcome Recovery)
     if (order.tenders && order.tenders.length > 0) {
       for (const tender of order.tenders) {
@@ -105,6 +148,21 @@ export async function POST(req: NextRequest) {
                 status: pay.status,
                 recovered: true,
               });
+            }
+
+            if (pay && pay.status === "PENDING") {
+              return NextResponse.json(
+                {
+                  error:
+                    "Your payment attempt is currently being processed by Square. Please wait a moment and refresh your order receipt.",
+                  orderId: order.id,
+                  paymentId: pay.id,
+                  referenceId: order.reference_id || referenceId,
+                  status: "PENDING",
+                  recovered: true,
+                },
+                { status: 409 }
+              );
             }
           } catch {
             // Continue inspecting or proceed to charge
@@ -141,6 +199,20 @@ export async function POST(req: NextRequest) {
             status: "FAILED",
           },
           { status: 402 }
+        );
+      }
+
+      if (payment.status === "PENDING") {
+        return NextResponse.json(
+          {
+            error:
+              "Payment is currently pending authorization with your bank or Square. Please allow a moment for confirmation.",
+            orderId: order.id,
+            paymentId: payment.id,
+            referenceId: order.reference_id || referenceId,
+            status: "PENDING",
+          },
+          { status: 202 }
         );
       }
 

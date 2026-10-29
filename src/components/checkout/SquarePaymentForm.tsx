@@ -250,7 +250,7 @@ export function SquarePaymentForm({
     }
 
     if (!cardInstanceRef.current) {
-      setFormError("Card payment field is not initialized. Please try again or use Square Hosted Checkout.");
+      setFormError("Card payment field is not initialized. Please refresh the page and try again.");
       return;
     }
 

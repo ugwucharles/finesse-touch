@@ -178,8 +178,8 @@ export default function HomePage() {
               <span className="text-2xl">✉️</span>
               <h3 className="font-serif text-base font-bold text-stone-900">Email</h3>
               <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
-                <a href="mailto:info@finessetouchcatering.com" className="hover:text-brand-orange transition-colors">
-                  info@finessetouchcatering.com
+                <a href={`mailto:${siteConfig.email}`} className="hover:text-brand-orange transition-colors">
+                  {siteConfig.email}
                 </a>
               </p>
               <p className="text-[11px] text-stone-400">Direct catering inquiries</p>

@@ -29,32 +29,38 @@ export default function CheckoutPage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // Stable checkout attempt ID preserved across retries of the same payment attempt.
-  // Reused if network fails or payment is retried.
+  // Stored in sessionStorage with localStorage backup to preserve across tab refreshes and recovery.
   const [checkoutAttemptId, setCheckoutAttemptId] = useState<string>(() => {
     if (typeof window !== "undefined") {
-      const saved = sessionStorage.getItem("ft_checkout_attempt_id");
+      const saved =
+        sessionStorage.getItem("ft_checkout_attempt_id") ||
+        localStorage.getItem("ft_checkout_attempt_id");
       if (saved) return saved;
       const initialId = `ft_att_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
       sessionStorage.setItem("ft_checkout_attempt_id", initialId);
+      localStorage.setItem("ft_checkout_attempt_id", initialId);
       return initialId;
     }
     return `ft_att_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
   });
 
-  // If cart contents change, generate a fresh attempt ID because the order payload has changed
+  // Track the full checkout state: cart items, variations, quantities, and customer details.
+  // If ANY of these change, the previous attempt is invalidated and a fresh attempt ID is generated.
   const itemsSignature = items.map((i) => `${i.itemId}:${i.variationId}:${i.quantity}`).join("|");
-  const prevSignatureRef = React.useRef(itemsSignature);
+  const fullSignature = `${itemsSignature}::${customer.fullName.trim()}::${customer.email.trim()}::${customer.phone.trim()}::${customer.notes?.trim() || ""}`;
+  const prevSignatureRef = React.useRef(fullSignature);
 
   React.useEffect(() => {
-    if (prevSignatureRef.current !== itemsSignature) {
-      prevSignatureRef.current = itemsSignature;
+    if (prevSignatureRef.current !== fullSignature) {
+      prevSignatureRef.current = fullSignature;
       const newAttemptId = `ft_att_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
       setCheckoutAttemptId(newAttemptId);
       if (typeof window !== "undefined") {
         sessionStorage.setItem("ft_checkout_attempt_id", newAttemptId);
+        localStorage.setItem("ft_checkout_attempt_id", newAttemptId);
       }
     }
-  }, [itemsSignature]);
+  }, [fullSignature]);
 
   const validate = (): boolean => {
     const errs: Partial<Record<keyof CustomerDetails, string>> = {};
@@ -127,12 +133,21 @@ export default function CheckoutPage() {
       const data = await response.json();
 
       if (!response.ok || !data.success) {
+        if (data.mismatch) {
+          const freshId = `ft_att_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+          setCheckoutAttemptId(freshId);
+          if (typeof window !== "undefined") {
+            sessionStorage.setItem("ft_checkout_attempt_id", freshId);
+            localStorage.setItem("ft_checkout_attempt_id", freshId);
+          }
+        }
         throw new Error(data.error || "Payment was declined. Please try another card.");
       }
 
       // Successful or confirmed recovery: clean up attempt ID and route to success receipt
       if (typeof window !== "undefined") {
         sessionStorage.removeItem("ft_checkout_attempt_id");
+        localStorage.removeItem("ft_checkout_attempt_id");
       }
       router.push(`/checkout/success?orderId=${data.orderId}`);
     } catch (err: unknown) {

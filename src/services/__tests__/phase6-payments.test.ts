@@ -1,3 +1,4 @@
+import { NextRequest } from "next/server";
 import {
   SquareService,
   SquareApiError,
@@ -672,6 +673,192 @@ describe("Phase 6 — Square Web Payments SDK Direct Processing", () => {
       // Status remains PENDING — cart must NOT be cleared
       expect(verified.paymentStatus).toBe("PENDING");
       expect(verified.paymentStatus).not.toBe("COMPLETED");
+    });
+  });
+
+  // =====================================================================
+  // API Route: /api/checkout — Consistency & Recovery
+  // =====================================================================
+  describe("API Route: /api/checkout consistency and recovery", () => {
+    // Dynamically require route handler to avoid module execution ordering issues
+    let POST: typeof import("@/app/api/checkout/route").POST;
+
+    beforeAll(async () => {
+      process.env.SQUARE_ACCESS_TOKEN = "test-token";
+      process.env.SQUARE_LOCATION_ID = "loc-dallas-107";
+      process.env.SQUARE_APPLICATION_ID = "sq0idp-test";
+      process.env.SQUARE_ENVIRONMENT = "sandbox";
+      const routeModule = await import("@/app/api/checkout/route");
+      POST = routeModule.POST;
+    });
+
+    test("recovers completed payment on interrupted attempt without charging again", async () => {
+      jest.spyOn(SquareService, "validateAndPriceCart").mockResolvedValueOnce(mockValidatedCart);
+      jest.spyOn(SquareService, "createOrder").mockResolvedValueOnce({
+        order: {
+          id: "sq-order-recovered-123",
+          location_id: "loc-dallas-107",
+          state: "OPEN",
+          total_money: { amount: 3000, currency: "USD" },
+          tenders: [
+            {
+              id: "tender-1",
+              payment_id: "pay-123",
+            },
+          ],
+        },
+      });
+      jest.spyOn(SquareService, "retrievePayment").mockResolvedValueOnce({
+        payment: {
+          id: "pay-123",
+          status: "COMPLETED",
+          amount_money: { amount: 3000, currency: "USD" },
+        },
+      });
+
+      const spyCreatePayment = jest.spyOn(SquareService, "createPayment");
+
+      const req = {
+        json: async () => ({
+          items: [{ itemId: "item-jollof", variationId: "var-reg", quantity: 2 }],
+          customer: mockCustomer,
+          checkoutAttemptId: "attempt-xyz-123",
+          sourceId: "cnon:card-nonce-ok",
+        }),
+      } as unknown as NextRequest;
+
+      const res = await POST(req);
+      const data = await res.json();
+
+      expect(res.status).toBe(200);
+      expect(data.success).toBe(true);
+      expect(data.recovered).toBe(true);
+      expect(data.paymentId).toBe("pay-123");
+      // SquareService.createPayment must NOT have been called!
+      expect(spyCreatePayment).not.toHaveBeenCalled();
+    });
+
+    test("returns 409 PENDING when order tender payment is currently pending", async () => {
+      jest.spyOn(SquareService, "validateAndPriceCart").mockResolvedValueOnce(mockValidatedCart);
+      jest.spyOn(SquareService, "createOrder").mockResolvedValueOnce({
+        order: {
+          id: "sq-order-pending-123",
+          location_id: "loc-dallas-107",
+          state: "OPEN",
+          total_money: { amount: 3000, currency: "USD" },
+          tenders: [
+            {
+              id: "tender-1",
+              payment_id: "pay-pending-123",
+            },
+          ],
+        },
+      });
+      jest.spyOn(SquareService, "retrievePayment").mockResolvedValueOnce({
+        payment: {
+          id: "pay-pending-123",
+          status: "PENDING",
+          amount_money: { amount: 3000, currency: "USD" },
+        },
+      });
+
+      const spyCreatePayment = jest.spyOn(SquareService, "createPayment");
+
+      const req = {
+        json: async () => ({
+          items: [{ itemId: "item-jollof", variationId: "var-reg", quantity: 2 }],
+          customer: mockCustomer,
+          checkoutAttemptId: "attempt-pending-123",
+          sourceId: "cnon:card-nonce-ok",
+        }),
+      } as unknown as NextRequest;
+
+      const res = await POST(req);
+      const data = await res.json();
+
+      expect(res.status).toBe(409);
+      expect(data.status).toBe("PENDING");
+      expect(data.recovered).toBe(true);
+      expect(spyCreatePayment).not.toHaveBeenCalled();
+    });
+
+    test("rejects attempt reuse when customer details do not match existing order (mismatch)", async () => {
+      jest.spyOn(SquareService, "validateAndPriceCart").mockResolvedValueOnce(mockValidatedCart);
+      jest.spyOn(SquareService, "createOrder").mockResolvedValueOnce({
+        order: {
+          id: "sq-order-mismatch-123",
+          location_id: "loc-dallas-107",
+          state: "OPEN",
+          total_money: { amount: 3000, currency: "USD" },
+          fulfillments: [
+            {
+              type: "PICKUP",
+              pickup_details: {
+                recipient: {
+                  display_name: "Original Customer",
+                  email_address: "original@example.com",
+                  phone_number: "+14690000000",
+                },
+              },
+            },
+          ],
+        },
+      });
+
+      const spyCreatePayment = jest.spyOn(SquareService, "createPayment");
+
+      // Customer changed details but attempted to reuse old checkoutAttemptId
+      const req = {
+        json: async () => ({
+          items: [{ itemId: "item-jollof", variationId: "var-reg", quantity: 2 }],
+          customer: {
+            fullName: "Different Customer",
+            email: "different@example.com",
+            phone: "+14691112222",
+          },
+          checkoutAttemptId: "attempt-reused-old",
+          sourceId: "cnon:card-nonce-ok",
+        }),
+      } as unknown as NextRequest;
+
+      const res = await POST(req);
+      const data = await res.json();
+
+      expect(res.status).toBe(409);
+      expect(data.mismatch).toBe(true);
+      expect(data.error).toContain("Customer pickup details have changed");
+      expect(spyCreatePayment).not.toHaveBeenCalled();
+    });
+
+    test("rejects attempt reuse when cart amount does not match existing order (mismatch)", async () => {
+      jest.spyOn(SquareService, "validateAndPriceCart").mockResolvedValueOnce(mockValidatedCart);
+      jest.spyOn(SquareService, "createOrder").mockResolvedValueOnce({
+        order: {
+          id: "sq-order-cart-mismatch",
+          location_id: "loc-dallas-107",
+          state: "OPEN",
+          total_money: { amount: 5000, currency: "USD" }, // Old order had $50.00
+        },
+      });
+
+      const spyCreatePayment = jest.spyOn(SquareService, "createPayment");
+
+      const req = {
+        json: async () => ({
+          items: [{ itemId: "item-jollof", variationId: "var-reg", quantity: 2 }], // Current cart is $30.00
+          customer: mockCustomer,
+          checkoutAttemptId: "attempt-cart-mismatch",
+          sourceId: "cnon:card-nonce-ok",
+        }),
+      } as unknown as NextRequest;
+
+      const res = await POST(req);
+      const data = await res.json();
+
+      expect(res.status).toBe(409);
+      expect(data.mismatch).toBe(true);
+      expect(data.error).toContain("Cart items or quantities have changed");
+      expect(spyCreatePayment).not.toHaveBeenCalled();
     });
   });
 });
