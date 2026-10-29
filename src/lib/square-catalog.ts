@@ -49,9 +49,17 @@ const fetchCatalogCached = unstable_cache(
 /**
  * Returns the current menu catalog state. Never throws.
  * Use the `status` discriminant to branch rendering.
+ *
+ * - In development: returns `not_configured` when credentials are absent (shows dev guide).
+ * - In production: returns `empty` when credentials are absent (shows customer-facing CTA).
+ *   This prevents internal Square setup instructions from leaking to visitors.
  */
 export async function getMenuCatalog(): Promise<CatalogState> {
   if (!isSquareConfigured()) {
+    // In production, treat missing credentials as an empty menu, not a dev error.
+    if (process.env.NODE_ENV === "production") {
+      return { status: "empty" };
+    }
     return { status: "not_configured" };
   }
   return fetchCatalogCached();

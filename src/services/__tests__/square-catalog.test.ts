@@ -297,20 +297,14 @@ describe("SquareService.getCatalog", () => {
     expect(global.fetch).toHaveBeenCalledTimes(2);
   });
 
-  // TEST 9: Missing credentials → getSquareConfig throws, getMenuCatalog returns not_configured
-  test("getMenuCatalog returns not_configured when env vars are absent", async () => {
-    // Ensure env vars are absent
+  // TEST 9: Missing credentials → isSquareConfigured returns false
+  test("isSquareConfigured returns false when env vars are absent", async () => {
     const savedAppId = process.env.SQUARE_APPLICATION_ID;
     const savedToken = process.env.SQUARE_ACCESS_TOKEN;
     const savedLoc = process.env.SQUARE_LOCATION_ID;
     delete process.env.SQUARE_APPLICATION_ID;
     delete process.env.SQUARE_ACCESS_TOKEN;
     delete process.env.SQUARE_LOCATION_ID;
-
-    // Mock unstable_cache to just call the function directly
-    jest.mock("next/cache", () => ({
-      unstable_cache: (fn: () => unknown) => fn,
-    }));
 
     const { isSquareConfigured } = await import("../square");
     expect(isSquareConfigured()).toBe(false);
@@ -319,6 +313,20 @@ describe("SquareService.getCatalog", () => {
     if (savedAppId) process.env.SQUARE_APPLICATION_ID = savedAppId;
     if (savedToken) process.env.SQUARE_ACCESS_TOKEN = savedToken;
     if (savedLoc) process.env.SQUARE_LOCATION_ID = savedLoc;
+  });
+
+  // TEST 9b: isSquareConfigured returns true when all vars present
+  test("isSquareConfigured returns true when all env vars are present", async () => {
+    process.env.SQUARE_APPLICATION_ID = "app-123";
+    process.env.SQUARE_ACCESS_TOKEN = "tok-abc";
+    process.env.SQUARE_LOCATION_ID = "loc-xyz";
+
+    const { isSquareConfigured } = await import("../square");
+    expect(isSquareConfigured()).toBe(true);
+
+    delete process.env.SQUARE_APPLICATION_ID;
+    delete process.env.SQUARE_ACCESS_TOKEN;
+    delete process.env.SQUARE_LOCATION_ID;
   });
 
   // TEST 10: Square API failure → error state returned, no raw error exposed
