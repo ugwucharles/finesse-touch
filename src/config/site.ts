@@ -25,6 +25,8 @@ export const siteConfig = {
   links: {
     home: "/",
     orderOnline: "/order-online",
+    cart: "/cart",
+    checkout: "/checkout",
     catering: "/catering",
     about: "/about",
     contact: "/contact",

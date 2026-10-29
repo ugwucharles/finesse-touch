@@ -54,44 +54,74 @@ export type CatalogState =
   | { status: "ok"; data: MenuCatalogData };
 
 // ---------------------------------------------------------------------------
-// Legacy types — kept for backward compatibility
+// Shopping Cart Domain Types
 // ---------------------------------------------------------------------------
 
-/**
- * Menu Item interface representation (aligned with Square Catalog)
- */
-export interface MenuItem {
-  id: string;
+export interface CartItem {
+  id: string; // Unique composite key: `${itemId}:${variationId || 'default'}`
+  itemId: string;
+  variationId: string;
   name: string;
-  description?: string;
-  priceAmount: number; // in cents
+  variationName: string;
+  unitPriceAmount: number; // in cents
   currency: string;
   imageUrl?: string;
-  categoryId?: string;
-  isAvailable: boolean;
-  variations?: MenuItemVariation[];
-  modifierListInfo?: MenuModifierList[];
+  quantity: number;
 }
 
-export interface MenuItemVariation {
-  id: string;
-  name: string;
-  priceAmount: number;
+export interface CartState {
+  items: CartItem[];
+  isOpen: boolean;
 }
 
-export interface MenuModifierList {
-  id: string;
-  name: string;
-  modifiers: {
-    id: string;
-    name: string;
-    priceAmount?: number;
+// ---------------------------------------------------------------------------
+// Checkout & Order Management Types
+// ---------------------------------------------------------------------------
+
+export interface CustomerDetails {
+  fullName: string;
+  email: string;
+  phone: string;
+  notes?: string;
+}
+
+export interface CheckoutClientPayload {
+  items: {
+    itemId: string;
+    variationId: string;
+    quantity: number;
   }[];
+  customer: CustomerDetails;
+  idempotencyKey: string;
 }
 
-/**
- * Catering Enquiry domain model
- */
+export interface VerifiedOrderItem {
+  name: string;
+  variationName?: string;
+  quantity: number;
+  unitPriceAmount: number;
+  totalPriceAmount: number;
+}
+
+export interface VerifiedOrderDetails {
+  orderId: string;
+  referenceId: string;
+  state: "OPEN" | "COMPLETED" | "CANCELED" | "DRAFT";
+  paymentStatus: "COMPLETED" | "PENDING" | "FAILED" | "NOT_FOUND";
+  paymentId?: string;
+  customer: CustomerDetails;
+  items: VerifiedOrderItem[];
+  subtotalAmount: number;
+  totalAmount: number;
+  currency: string;
+  pickupLocation: string;
+  createdAt: string;
+}
+
+// ---------------------------------------------------------------------------
+// Catering Enquiry domain model
+// ---------------------------------------------------------------------------
+
 export interface CateringEnquiry {
   id?: string;
   fullName: string;
@@ -105,16 +135,4 @@ export interface CateringEnquiry {
   createdAt?: string;
 }
 
-/**
- * Order & Checkout types
- */
 export type FulfillmentType = "PICKUP";
-
-export interface CartItem {
-  itemId: string;
-  variationId?: string;
-  name: string;
-  quantity: number;
-  unitPrice: number;
-  selectedModifiers?: string[];
-}

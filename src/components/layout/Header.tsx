@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { siteConfig } from "@/config/site";
 import { Container } from "./Container";
 import { Button } from "../ui/Button";
+import { CartButton } from "../cart/CartButton";
 import { cn } from "@/lib/utils";
 
 export interface HeaderProps {
@@ -83,8 +84,11 @@ export function Header({ className }: HeaderProps) {
             })}
           </nav>
 
-          {/* Action Area: CTA & Mobile Toggle */}
-          <div className="flex items-center gap-3">
+          {/* Action Area: Cart, CTA & Mobile Toggle */}
+          <div className="flex items-center gap-2 sm:gap-3">
+            {/* Cart Button */}
+            <CartButton />
+
             {/* Quick Order Online CTA */}
             <div className="hidden sm:block">
               <Link href={siteConfig.links.orderOnline}>

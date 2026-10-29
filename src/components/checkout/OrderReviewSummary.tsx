@@ -1,0 +1,88 @@
+"use client";
+
+import React from "react";
+import Image from "next/image";
+import { formatCurrency } from "@/lib/utils";
+import { siteConfig } from "@/config/site";
+import type { CartItem } from "@/types";
+
+interface OrderReviewSummaryProps {
+  items: CartItem[];
+  subtotalAmount: number;
+}
+
+export function OrderReviewSummary({ items, subtotalAmount }: OrderReviewSummaryProps) {
+  return (
+    <div className="bg-surface rounded-xl border border-border p-6 shadow-subtle space-y-5">
+      <div className="border-b border-border-subtle pb-3">
+        <h3 className="font-serif font-bold text-lg text-brand-brown">
+          Order Items ({items.reduce((s, i) => s + i.quantity, 0)})
+        </h3>
+        <p className="text-xs text-stone-500 mt-0.5">
+          Prepared freshly in our Dallas kitchen.
+        </p>
+      </div>
+
+      {/* Item List */}
+      <div className="divide-y divide-border-subtle max-h-72 overflow-y-auto pr-1">
+        {items.map((item) => (
+          <div key={item.id} className="py-3 flex items-center justify-between gap-3 text-sm">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="relative h-12 w-12 shrink-0 rounded overflow-hidden bg-brand-peach/20 border border-border-subtle">
+                {item.imageUrl ? (
+                  <Image src={item.imageUrl} alt={item.name} fill sizes="48px" className="object-cover" />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-sm opacity-40">
+                    🍽️
+                  </div>
+                )}
+              </div>
+              <div className="min-w-0">
+                <p className="font-semibold text-stone-900 truncate">{item.name}</p>
+                <div className="flex items-center gap-2 text-xs text-stone-500">
+                  <span>Qty: {item.quantity}</span>
+                  {item.variationName && item.variationName !== "Regular" && (
+                    <span>&bull; {item.variationName}</span>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <span className="font-semibold text-stone-900 tabular-nums shrink-0">
+              {formatCurrency(item.unitPriceAmount * item.quantity)}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      {/* Pickup Storefront Callout */}
+      <div className="p-4 rounded-lg bg-surface-muted border border-border-subtle text-xs text-stone-600 space-y-1">
+        <div className="flex items-center gap-1.5 font-bold text-brand-brown">
+          <span>📍</span> Pickup Storefront
+        </div>
+        <p className="font-medium text-stone-900">{siteConfig.location}</p>
+        <p className="text-[11px] text-stone-500">Payment completed securely via Square before pickup.</p>
+      </div>
+
+      {/* Totals */}
+      <div className="space-y-2 border-t border-border-subtle pt-4 text-sm">
+        <div className="flex items-center justify-between text-stone-600">
+          <span>Subtotal</span>
+          <span className="font-semibold text-stone-900 tabular-nums">
+            {formatCurrency(subtotalAmount)}
+          </span>
+        </div>
+        <div className="flex items-center justify-between text-stone-600">
+          <span>Pickup Fee</span>
+          <span className="text-status-success-text font-medium">Free</span>
+        </div>
+        <div className="border-t border-border-subtle pt-2 flex items-center justify-between text-lg font-bold text-brand-brown">
+          <span>Total</span>
+          <span className="text-xl text-brand-orange tabular-nums">
+            {formatCurrency(subtotalAmount)}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}

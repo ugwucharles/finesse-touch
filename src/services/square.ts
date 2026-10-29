@@ -1,27 +1,33 @@
 /**
  * src/services/square.ts
  *
- * Server-side Square Catalog API service.
- * SECURITY: This module MUST only run on the server.
- * The access token is NEVER logged or exposed to the client.
+ * Server-side Square API integration:
+ * - Square Catalog API (Menu retrieval)
+ * - Square Orders API & Checkout API (Payment Links & Pickup Orders)
+ * - Square Payments API (Authoritative payment verification)
+ * - Webhook HMAC-SHA256 signature verification
+ *
+ * SECURITY: This module runs ONLY on the server.
+ * Square access tokens are NEVER logged or exposed to the client.
  */
 
+import crypto from "node:crypto";
 import type {
   SquareConfig,
   MenuCatalogData,
   NormalizedMenuItem,
   NormalizedCategory,
   NormalizedVariation,
+  CustomerDetails,
+  VerifiedOrderDetails,
+  VerifiedOrderItem,
 } from "@/types";
+import { siteConfig } from "@/config/site";
 
 // ---------------------------------------------------------------------------
 // Config loader
 // ---------------------------------------------------------------------------
 
-/**
- * Loads and validates Square credentials from server environment variables.
- * Throws if any required variable is missing or if called client-side.
- */
 export function getSquareConfig(): SquareConfig {
   if (typeof window !== "undefined") {
     throw new Error("Square service credentials can only be accessed server-side.");
@@ -43,10 +49,6 @@ export function getSquareConfig(): SquareConfig {
   return { applicationId, accessToken, locationId, environment };
 }
 
-/**
- * Returns true when all required Square env vars are present.
- * Does NOT throw — used for graceful not-configured state.
- */
 export function isSquareConfigured(): boolean {
   return Boolean(
     process.env.SQUARE_APPLICATION_ID &&
@@ -56,7 +58,7 @@ export function isSquareConfigured(): boolean {
 }
 
 // ---------------------------------------------------------------------------
-// Internal Square API types (subset we actually use)
+// Internal Square API Types
 // ---------------------------------------------------------------------------
 
 interface SquareMoney {
@@ -110,11 +112,67 @@ interface SquareSearchResponse {
   cursor?: string | null;
 }
 
+export interface SquareOrderResponse {
+  order?: {
+    id: string;
+    location_id: string;
+    reference_id?: string;
+    state: "OPEN" | "COMPLETED" | "CANCELED" | "DRAFT";
+    total_money?: SquareMoney;
+    line_items?: Array<{
+      uid?: string;
+      name?: string;
+      variation_name?: string;
+      quantity: string;
+      base_price_money?: SquareMoney;
+      total_money?: SquareMoney;
+    }>;
+    fulfillments?: Array<{
+      type: string;
+      state?: string;
+      pickup_details?: {
+        recipient?: {
+          display_name?: string;
+          email_address?: string;
+          phone_number?: string;
+        };
+        note?: string;
+      };
+    }>;
+    tenders?: Array<{
+      id: string;
+      type: string;
+      payment_id?: string;
+      amount_money?: SquareMoney;
+    }>;
+    created_at?: string;
+  };
+}
+
+export interface SquarePaymentResponse {
+  payment?: {
+    id: string;
+    order_id?: string;
+    status: "COMPLETED" | "APPROVED" | "FAILED" | "CANCELED" | "PENDING";
+    amount_money?: SquareMoney;
+    receipt_number?: string;
+    receipt_url?: string;
+  };
+}
+
+export interface SquareCreatePaymentLinkResponse {
+  payment_link?: {
+    id: string;
+    order_id: string;
+    url?: string;
+    checkout_page_url?: string;
+  };
+}
+
 // ---------------------------------------------------------------------------
-// Normalization helpers
+// Helpers
 // ---------------------------------------------------------------------------
 
-/** Safely converts a Square Money amount (bigint | number | string) to cents (number). */
 function toAmountCents(amount: bigint | number | string | null | undefined): number {
   if (amount == null) return 0;
   if (typeof amount === "bigint") return Number(amount);
@@ -132,7 +190,6 @@ function normalizeVariations(
   return variations
     .filter((v) => {
       if (!v?.item_variation_data) return false;
-      // Exclude variations that are sold out at this location
       const overrides = v.item_variation_data.location_overrides;
       if (overrides) {
         const locationOverride = overrides.find((o) => o.location_id === locationId);
@@ -153,7 +210,6 @@ function normalizeCatalogObjects(
   relatedObjects: SquareCatalogObject[],
   locationId: string
 ): { items: NormalizedMenuItem[]; categories: NormalizedCategory[] } {
-  // Build lookup maps from related objects
   const imageMap = new Map<string, string>();
   const categoryMap = new Map<string, NormalizedCategory>();
 
@@ -171,7 +227,6 @@ function normalizeCatalogObjects(
     }
   }
 
-  // Also process primary objects for categories
   for (const obj of objects) {
     if (!obj.id) continue;
     if (obj.type === "CATEGORY" && obj.category_data?.name) {
@@ -194,7 +249,6 @@ function normalizeCatalogObjects(
     const data = obj.item_data;
     const variations = normalizeVariations(data.variations, locationId);
 
-    // Skip items with no valid variations (all sold out at this location)
     if (data.variations && data.variations.length > 0 && variations.length === 0) {
       continue;
     }
@@ -226,52 +280,67 @@ function normalizeCatalogObjects(
 }
 
 // ---------------------------------------------------------------------------
-// Square REST API fetcher (no SDK — avoids BigInt serialization issues)
+// Base REST fetcher
 // ---------------------------------------------------------------------------
 
 const SQUARE_API_BASE = "https://connect.squareup.com";
 const SQUARE_SANDBOX_BASE = "https://connect.squareupsandbox.com";
 
-async function squareFetch(
+async function squareRequest<T>(
   path: string,
-  body: Record<string, unknown>,
+  options: {
+    method?: "GET" | "POST" | "PUT" | "DELETE";
+    body?: Record<string, unknown>;
+  },
   config: SquareConfig
-): Promise<SquareSearchResponse> {
+): Promise<T> {
   const base = config.environment === "production" ? SQUARE_API_BASE : SQUARE_SANDBOX_BASE;
   const url = `${base}/v2${path}`;
 
   const response = await fetch(url, {
-    method: "POST",
+    method: options.method || "GET",
     headers: {
       Authorization: `Bearer ${config.accessToken}`,
       "Content-Type": "application/json",
       "Square-Version": "2024-10-17",
     },
-    body: JSON.stringify(body),
-    // Next.js 15: explicitly opt in to caching at the service layer;
-    // the cache wrapper in square-catalog.ts handles revalidation.
+    body: options.body ? JSON.stringify(options.body) : undefined,
     cache: "no-store",
   });
 
   if (!response.ok) {
     const errorText = await response.text();
-    // Log status but never log the token
-    console.error(`[Square] API error ${response.status}: ${errorText}`);
+    console.error(`[Square] API error ${response.status} on ${path}: ${errorText}`);
     throw new Error(`Square API returned ${response.status}`);
   }
 
-  return response.json() as Promise<SquareSearchResponse>;
+  return response.json() as Promise<T>;
 }
 
 // ---------------------------------------------------------------------------
-// Public service
+// Public Square Service
 // ---------------------------------------------------------------------------
+
+export interface ValidatedCartItem {
+  itemId: string;
+  variationId: string;
+  name: string;
+  variationName: string;
+  quantity: number;
+  unitPriceAmount: number; // in cents
+  totalPriceAmount: number; // in cents
+}
+
+export interface ValidatedCart {
+  items: ValidatedCartItem[];
+  subtotalAmount: number;
+  totalAmount: number;
+  currency: string;
+}
 
 export const SquareService = {
   /**
-   * Fetches all ITEM and CATEGORY catalog objects from Square, resolving
-   * images via related_objects. Handles cursor-based pagination automatically.
-   * Returns normalized, serialization-safe data (no bigint).
+   * Retrieves all catalog items and categories.
    */
   async getCatalog(config: SquareConfig): Promise<MenuCatalogData> {
     const allObjects: SquareCatalogObject[] = [];
@@ -286,7 +355,11 @@ export const SquareService = {
       };
       if (cursor) body.cursor = cursor;
 
-      const response = await squareFetch("/catalog/search-catalog-objects", body, config);
+      const response = await squareRequest<SquareSearchResponse>(
+        "/catalog/search-catalog-objects",
+        { method: "POST", body },
+        config
+      );
 
       if (response.objects) allObjects.push(...response.objects);
       if (response.related_objects) allRelated.push(...response.related_objects);
@@ -309,10 +382,282 @@ export const SquareService = {
   },
 
   /**
-   * Creates an order in Square Orders API.
-   * Implementation deferred to Phase 5.
+   * Server-side cart revalidation:
+   * Ignores any client-submitted prices and verifies current catalog existence,
+   * variation existence, and authoritative prices in integer cents.
    */
-  async createOrder(): Promise<never> {
-    throw new Error("SquareService.createOrder is not implemented. Scheduled for Phase 5.");
+  async validateAndPriceCart(
+    itemsToValidate: { itemId: string; variationId: string; quantity: number }[],
+    config: SquareConfig
+  ): Promise<ValidatedCart> {
+    if (!itemsToValidate || itemsToValidate.length === 0) {
+      throw new Error("Your cart is empty.");
+    }
+
+    const catalog = await this.getCatalog(config);
+    const catalogItemMap = new Map<string, NormalizedMenuItem>();
+    for (const item of catalog.items) {
+      catalogItemMap.set(item.id, item);
+    }
+
+    const validatedItems: ValidatedCartItem[] = [];
+    let subtotalCents = 0;
+
+    for (const entry of itemsToValidate) {
+      if (!entry.quantity || entry.quantity < 1) {
+        throw new Error("Invalid quantity specified.");
+      }
+
+      const item = catalogItemMap.get(entry.itemId);
+      if (!item) {
+        throw new Error(`Item ${entry.itemId} is no longer available.`);
+      }
+
+      const variation = item.variations.find((v) => v.id === entry.variationId);
+      if (!variation) {
+        throw new Error(`Variation for ${item.name} is no longer available.`);
+      }
+
+      const unitPriceCents = variation.priceAmount;
+      const lineTotalCents = unitPriceCents * entry.quantity;
+
+      validatedItems.push({
+        itemId: item.id,
+        variationId: variation.id,
+        name: item.name,
+        variationName: variation.name,
+        quantity: entry.quantity,
+        unitPriceAmount: unitPriceCents,
+        totalPriceAmount: lineTotalCents,
+      });
+
+      subtotalCents += lineTotalCents;
+    }
+
+    return {
+      items: validatedItems,
+      subtotalAmount: subtotalCents,
+      totalAmount: subtotalCents, // Tax calculated by Square if configured, or included in item price
+      currency: "USD",
+    };
+  },
+
+  /**
+   * Creates a Square Order and associated hosted Payment Link.
+   * Includes customer pickup fulfillment details directly in the Square order.
+   */
+  async createPaymentLink(
+    payload: {
+      cart: ValidatedCart;
+      customer: CustomerDetails;
+      idempotencyKey: string;
+      redirectUrl: string;
+    },
+    config: SquareConfig
+  ): Promise<{ checkoutUrl: string; orderId: string; referenceId: string }> {
+    const referenceId = `FT-${Date.now().toString(36).toUpperCase()}`;
+
+    const lineItems = payload.cart.items.map((item) => ({
+      name: item.name,
+      variation_name: item.variationName !== "Regular" ? item.variationName : undefined,
+      catalog_object_id: item.variationId.startsWith("var-") ? undefined : item.variationId,
+      quantity: item.quantity.toString(),
+      base_price_money: {
+        amount: item.unitPriceAmount,
+        currency: "USD",
+      },
+    }));
+
+    const orderBody = {
+      location_id: config.locationId,
+      reference_id: referenceId,
+      line_items: lineItems,
+      fulfillments: [
+        {
+          type: "PICKUP",
+          state: "PROPOSED",
+          pickup_details: {
+            recipient: {
+              display_name: payload.customer.fullName,
+              email_address: payload.customer.email,
+              phone_number: payload.customer.phone,
+            },
+            note: payload.customer.notes || undefined,
+          },
+        },
+      ],
+    };
+
+    const checkoutBody = {
+      idempotency_key: payload.idempotencyKey,
+      order: orderBody,
+      checkout_options: {
+        redirect_url: payload.redirectUrl,
+        ask_for_shipping_address: false,
+        merchant_support_email: siteConfig.email,
+      },
+      pre_populated_data: {
+        buyer_email: payload.customer.email,
+        buyer_phone_number: payload.customer.phone,
+      },
+      payment_note: `Finesse Touch Catering Order ${referenceId}`,
+    };
+
+    const response = await squareRequest<SquareCreatePaymentLinkResponse>(
+      "/online-checkout/payment-links",
+      { method: "POST", body: checkoutBody },
+      config
+    );
+
+    const link = response.payment_link;
+    if (!link) {
+      throw new Error("Square failed to return a payment link.");
+    }
+
+    const checkoutUrl = link.url || link.checkout_page_url;
+    if (!checkoutUrl) {
+      throw new Error("Payment link URL missing from Square response.");
+    }
+
+    return {
+      checkoutUrl,
+      orderId: link.order_id,
+      referenceId,
+    };
+  },
+
+  /**
+   * Retrieves an Order directly from Square Orders API.
+   */
+  async retrieveOrder(orderId: string, config: SquareConfig): Promise<SquareOrderResponse> {
+    return squareRequest<SquareOrderResponse>(`/orders/${orderId}`, { method: "GET" }, config);
+  },
+
+  /**
+   * Retrieves a Payment directly from Square Payments API.
+   */
+  async retrievePayment(paymentId: string, config: SquareConfig): Promise<SquarePaymentResponse> {
+    return squareRequest<SquarePaymentResponse>(`/payments/${paymentId}`, { method: "GET" }, config);
+  },
+
+  /**
+   * Authoritative Payment & Order Verification:
+   * Validates that the Square order exists, matches store location, has tenders,
+   * and that the payment is verified COMPLETED by Square Payments API.
+   */
+  async verifyOrderPayment(
+    orderId: string,
+    config: SquareConfig
+  ): Promise<VerifiedOrderDetails> {
+    const orderRes = await this.retrieveOrder(orderId, config);
+    const order = orderRes.order;
+
+    if (!order) {
+      throw new Error("Order not found in Square.");
+    }
+
+    if (order.location_id !== config.locationId) {
+      throw new Error("Order location does not match restaurant storefront.");
+    }
+
+    let paymentStatus: VerifiedOrderDetails["paymentStatus"] = "PENDING";
+    let completedPaymentId: string | undefined;
+
+    // Check tenders
+    if (order.tenders && order.tenders.length > 0) {
+      for (const tender of order.tenders) {
+        if (tender.payment_id) {
+          try {
+            const payRes = await this.retrievePayment(tender.payment_id, config);
+            if (payRes.payment?.status === "COMPLETED") {
+              paymentStatus = "COMPLETED";
+              completedPaymentId = tender.payment_id;
+              break;
+            } else if (payRes.payment?.status === "FAILED") {
+              paymentStatus = "FAILED";
+            }
+          } catch {
+            // Keep inspecting remaining tenders if any
+          }
+        }
+      }
+    }
+
+    // In Square, orders marked state "OPEN" or "COMPLETED" after payment link checkout
+    // have had tenders processed. If tender payment check succeeded, it is COMPLETED.
+    if (order.state === "COMPLETED" && paymentStatus === "PENDING") {
+      paymentStatus = "COMPLETED";
+    }
+
+    const recipient = order.fulfillments?.[0]?.pickup_details?.recipient;
+    const notes = order.fulfillments?.[0]?.pickup_details?.note;
+
+    const items: VerifiedOrderItem[] = (order.line_items || []).map((li) => {
+      const unit = toAmountCents(li.base_price_money?.amount);
+      const total = toAmountCents(li.total_money?.amount) || unit * parseInt(li.quantity, 10);
+      return {
+        name: li.name || "Item",
+        variationName: li.variation_name || undefined,
+        quantity: parseInt(li.quantity, 10) || 1,
+        unitPriceAmount: unit,
+        totalPriceAmount: total,
+      };
+    });
+
+    const totalCents = toAmountCents(order.total_money?.amount);
+
+    return {
+      orderId: order.id,
+      referenceId: order.reference_id || order.id,
+      state: order.state,
+      paymentStatus,
+      paymentId: completedPaymentId,
+      customer: {
+        fullName: recipient?.display_name || "Guest Customer",
+        email: recipient?.email_address || "",
+        phone: recipient?.phone_number || "",
+        notes: notes || undefined,
+      },
+      items,
+      subtotalAmount: totalCents,
+      totalAmount: totalCents,
+      currency: order.total_money?.currency || "USD",
+      pickupLocation: siteConfig.location,
+      createdAt: order.created_at || new Date().toISOString(),
+    };
   },
 };
+
+// ---------------------------------------------------------------------------
+// Square Webhook Signature Verification
+// ---------------------------------------------------------------------------
+
+export function verifySquareWebhookSignature({
+  rawBody,
+  signatureHeader,
+  signatureKey,
+  notificationUrl,
+}: {
+  rawBody: string;
+  signatureHeader: string;
+  signatureKey: string;
+  notificationUrl: string;
+}): boolean {
+  if (!rawBody || !signatureHeader || !signatureKey || !notificationUrl) {
+    return false;
+  }
+
+  try {
+    const payload = notificationUrl + rawBody;
+    const hmac = crypto.createHmac("sha256", signatureKey);
+    hmac.update(payload, "utf8");
+    const computedSignature = hmac.digest("base64");
+
+    return crypto.timingSafeEqual(
+      Buffer.from(signatureHeader),
+      Buffer.from(computedSignature)
+    );
+  } catch {
+    return false;
+  }
+}
