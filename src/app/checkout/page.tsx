@@ -28,6 +28,34 @@ export default function CheckoutPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  // Stable checkout attempt ID preserved across retries of the same payment attempt.
+  // Reused if network fails or payment is retried.
+  const [checkoutAttemptId, setCheckoutAttemptId] = useState<string>(() => {
+    if (typeof window !== "undefined") {
+      const saved = sessionStorage.getItem("ft_checkout_attempt_id");
+      if (saved) return saved;
+      const initialId = `ft_att_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+      sessionStorage.setItem("ft_checkout_attempt_id", initialId);
+      return initialId;
+    }
+    return `ft_att_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+  });
+
+  // If cart contents change, generate a fresh attempt ID because the order payload has changed
+  const itemsSignature = items.map((i) => `${i.itemId}:${i.variationId}:${i.quantity}`).join("|");
+  const prevSignatureRef = React.useRef(itemsSignature);
+
+  React.useEffect(() => {
+    if (prevSignatureRef.current !== itemsSignature) {
+      prevSignatureRef.current = itemsSignature;
+      const newAttemptId = `ft_att_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+      setCheckoutAttemptId(newAttemptId);
+      if (typeof window !== "undefined") {
+        sessionStorage.setItem("ft_checkout_attempt_id", newAttemptId);
+      }
+    }
+  }, [itemsSignature]);
+
   const validate = (): boolean => {
     const errs: Partial<Record<keyof CustomerDetails, string>> = {};
 
@@ -55,8 +83,10 @@ export default function CheckoutPage() {
 
   /**
    * Processes in-page payment token from Square Web Payments SDK.
+   * Single authoritative payment flow with stable checkoutAttemptId.
    */
   const handlePayWithToken = async (sourceId: string) => {
+    if (isSubmitting) return; // Prevent repeated clicks and duplicate network requests
     setErrorMessage(null);
 
     if (items.length === 0) {
@@ -71,8 +101,6 @@ export default function CheckoutPage() {
     setIsSubmitting(true);
 
     try {
-      const idempotencyKey = `ft_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
-
       const response = await fetch("/api/checkout", {
         method: "POST",
         headers: {
@@ -90,7 +118,8 @@ export default function CheckoutPage() {
             phone: customer.phone.trim(),
             notes: customer.notes?.trim() || undefined,
           },
-          idempotencyKey,
+          checkoutAttemptId,
+          idempotencyKey: checkoutAttemptId,
           sourceId,
         }),
       });
@@ -101,65 +130,13 @@ export default function CheckoutPage() {
         throw new Error(data.error || "Payment was declined. Please try another card.");
       }
 
-      // Route to authoritative success receipt page
+      // Successful or confirmed recovery: clean up attempt ID and route to success receipt
+      if (typeof window !== "undefined") {
+        sessionStorage.removeItem("ft_checkout_attempt_id");
+      }
       router.push(`/checkout/success?orderId=${data.orderId}`);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "An error occurred while processing payment.";
-      setErrorMessage(msg);
-      setIsSubmitting(false);
-    }
-  };
-
-  /**
-   * Fallback for customers who prefer external Square Hosted Checkout.
-   */
-  const handleFallbackToHosted = async () => {
-    setErrorMessage(null);
-
-    if (items.length === 0) {
-      setErrorMessage("Your cart is empty. Please select dishes from our menu before checking out.");
-      return;
-    }
-
-    if (!validate()) {
-      return;
-    }
-
-    setIsSubmitting(true);
-
-    try {
-      const idempotencyKey = `ft_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
-
-      const response = await fetch("/api/checkout", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          items: items.map((i) => ({
-            itemId: i.itemId,
-            variationId: i.variationId,
-            quantity: i.quantity,
-          })),
-          customer: {
-            fullName: customer.fullName.trim(),
-            email: customer.email.trim(),
-            phone: customer.phone.trim(),
-            notes: customer.notes?.trim() || undefined,
-          },
-          idempotencyKey,
-        }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok || !data.checkoutUrl) {
-        throw new Error(data.error || "Unable to initialize Square payment.");
-      }
-
-      window.location.href = data.checkoutUrl;
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "An unexpected error occurred.";
       setErrorMessage(msg);
       setIsSubmitting(false);
     }
@@ -232,7 +209,6 @@ export default function CheckoutPage() {
               totalAmount={subtotalAmount}
               isSubmitting={isSubmitting}
               onPayWithToken={handlePayWithToken}
-              onFallbackToHosted={handleFallbackToHosted}
               validateCustomerDetails={validate}
             />
           </div>

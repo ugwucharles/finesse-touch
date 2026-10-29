@@ -3,6 +3,7 @@ import {
   getSquareConfig,
   isSquareConfigured,
   SquareService,
+  SquareApiError,
   mapSquarePaymentError,
 } from "@/services/square";
 import type { CheckoutClientPayload } from "@/types";
@@ -51,29 +52,69 @@ export async function POST(req: NextRequest) {
     // Revalidate all products and prices server-side using Square Catalog
     const validatedCart = await SquareService.validateAndPriceCart(body.items, config);
 
-    const idempotencyKey = body.idempotencyKey || `ft_chk_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
-
-    // PHASE 6: In-page Square Web Payments SDK direct token processing
-    if (body.sourceId) {
-      const referenceId = `FT-${Date.now().toString(36).toUpperCase()}`;
-
-      // 1. Create Square Order
-      const orderRes = await SquareService.createOrder(
-        {
-          cart: validatedCart,
-          customer: body.customer,
-          idempotencyKey: `ord_${idempotencyKey}`,
-          referenceId,
-        },
-        config
+    // Require Square Web Payments token (single authoritative payment flow)
+    if (!body.sourceId) {
+      return NextResponse.json(
+        { error: "Missing payment token. Please complete your payment using the secure card or digital wallet form." },
+        { status: 400 }
       );
+    }
 
-      const order = orderRes.order;
-      if (!order || !order.id) {
-        throw new Error("Unable to create order in Square.");
+    // Stable checkout attempt ID (A1: Idempotency & Retry Safety)
+    const checkoutAttemptId =
+      body.checkoutAttemptId ||
+      body.idempotencyKey ||
+      `ft_att_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+
+    // Derive stable, separate Square order and payment idempotency keys
+    const orderIdempotencyKey = `ord_attempt_${checkoutAttemptId}`;
+    const paymentIdempotencyKey = `pay_attempt_${checkoutAttemptId}`;
+    const referenceId = `FT-${checkoutAttemptId.replace(/[^a-zA-Z0-9]/g, "").slice(-8).toUpperCase()}`;
+
+    // 1. Create or retrieve Square Order idempotently
+    const orderRes = await SquareService.createOrder(
+      {
+        cart: validatedCart,
+        customer: body.customer,
+        idempotencyKey: orderIdempotencyKey,
+        referenceId,
+      },
+      config
+    );
+
+    const order = orderRes.order;
+    if (!order || !order.id) {
+      throw new Error("Unable to create order in Square.");
+    }
+
+    // 2. Check if this order was already charged in an earlier interrupted attempt (A2: Uncertain Outcome Recovery)
+    if (order.tenders && order.tenders.length > 0) {
+      for (const tender of order.tenders) {
+        if (tender.payment_id) {
+          try {
+            const payRes = await SquareService.retrievePayment(tender.payment_id, config);
+            const pay = payRes.payment;
+            if (pay && (pay.status === "COMPLETED" || pay.status === "APPROVED")) {
+              // Order was already successfully paid in a previous request whose response was lost!
+              // Return authoritative success without charging customer again.
+              return NextResponse.json({
+                success: true,
+                orderId: order.id,
+                paymentId: pay.id,
+                referenceId: order.reference_id || referenceId,
+                status: pay.status,
+                recovered: true,
+              });
+            }
+          } catch {
+            // Continue inspecting or proceed to charge
+          }
+        }
       }
+    }
 
-      // 2. Charge payment token via Square Payments API
+    // 3. Process payment using the derived stable payment idempotency key
+    try {
       const paymentRes = await SquareService.createPayment(
         {
           sourceId: body.sourceId,
@@ -81,7 +122,7 @@ export async function POST(req: NextRequest) {
           amount: validatedCart.totalAmount,
           currency: "USD",
           customer: body.customer,
-          idempotencyKey: `pay_${idempotencyKey}`,
+          idempotencyKey: paymentIdempotencyKey,
           referenceId,
         },
         config
@@ -107,32 +148,54 @@ export async function POST(req: NextRequest) {
         success: true,
         orderId: order.id,
         paymentId: payment.id,
-        referenceId,
+        referenceId: order.reference_id || referenceId,
         status: payment.status,
       });
+    } catch (payErr: unknown) {
+      // If Square rejects with IDEMPOTENCY_KEY_REUSED, re-fetch order to verify state
+      const errMessage = payErr instanceof Error ? payErr.message : "";
+      const isIdempotencyReused =
+        (payErr instanceof SquareApiError &&
+          payErr.errors?.some((e) => e.code === "IDEMPOTENCY_KEY_REUSED")) ||
+        errMessage.includes("IDEMPOTENCY_KEY_REUSED");
+
+      if (isIdempotencyReused) {
+        try {
+          const refreshedOrderRes = await SquareService.retrieveOrder(order.id, config);
+          const refreshedOrder = refreshedOrderRes.order;
+          if (refreshedOrder?.tenders && refreshedOrder.tenders.length > 0) {
+            for (const tender of refreshedOrder.tenders) {
+              if (tender.payment_id) {
+                const payRes = await SquareService.retrievePayment(tender.payment_id, config);
+                if (payRes.payment?.status === "COMPLETED" || payRes.payment?.status === "APPROVED") {
+                  return NextResponse.json({
+                    success: true,
+                    orderId: order.id,
+                    paymentId: payRes.payment.id,
+                    referenceId: order.reference_id || referenceId,
+                    status: payRes.payment.status,
+                    recovered: true,
+                  });
+                }
+              }
+            }
+          }
+        } catch {
+          // If retrieval fails, report pending state
+        }
+
+        return NextResponse.json(
+          {
+            error: "Your payment attempt is currently being processed by Square. Please wait a moment and refresh your order receipt.",
+            orderId: order.id,
+            status: "PENDING",
+          },
+          { status: 409 }
+        );
+      }
+
+      throw payErr;
     }
-
-    // PHASE 5 Fallback: Square-hosted Payment Link
-    const host = req.headers.get("x-forwarded-host") || req.headers.get("host") || "localhost:3000";
-    const protocol = req.headers.get("x-forwarded-proto") || (host.includes("localhost") ? "http" : "https");
-    const origin = `${protocol}://${host}`;
-    const redirectUrl = `${origin}/checkout/success`;
-
-    const result = await SquareService.createPaymentLink(
-      {
-        cart: validatedCart,
-        customer: body.customer,
-        idempotencyKey,
-        redirectUrl,
-      },
-      config
-    );
-
-    return NextResponse.json({
-      checkoutUrl: result.checkoutUrl,
-      orderId: result.orderId,
-      referenceId: result.referenceId,
-    });
   } catch (err: unknown) {
     const message = mapSquarePaymentError(err);
     console.error("[api/checkout] Error processing checkout:", message);

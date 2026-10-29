@@ -53,7 +53,6 @@ interface SquarePaymentFormProps {
   totalAmount: number; // in cents
   isSubmitting: boolean;
   onPayWithToken: (sourceId: string) => Promise<void>;
-  onFallbackToHosted: () => Promise<void>;
   validateCustomerDetails: () => boolean;
 }
 
@@ -61,7 +60,6 @@ export function SquarePaymentForm({
   totalAmount,
   isSubmitting,
   onPayWithToken,
-  onFallbackToHosted,
   validateCustomerDetails,
 }: SquarePaymentFormProps) {
   const [config, setConfig] = useState<SquarePublicConfig | null>(null);
@@ -241,6 +239,7 @@ export function SquarePaymentForm({
 
   // Handle Card Payment Submission
   const handleCardPay = async () => {
+    if (isBusy) return; // Prevent repeated clicks and multiple simultaneous submissions
     setFormError(null);
 
     // Validate customer contact fields first
@@ -360,18 +359,6 @@ export function SquarePaymentForm({
             ? "Processing Payment..."
             : `Pay Now • ${formatCurrency(totalAmount)}`}
         </Button>
-
-        {/* Fallback to Square Hosted Checkout */}
-        <div className="text-center pt-1">
-          <button
-            type="button"
-            onClick={onFallbackToHosted}
-            disabled={isBusy}
-            className="text-xs text-stone-500 hover:text-brand-orange transition-colors underline underline-offset-2"
-          >
-            Prefer Square-Hosted Checkout Portal?
-          </button>
-        </div>
       </div>
 
       <p className="text-[11px] text-center text-stone-400 leading-relaxed pt-1">

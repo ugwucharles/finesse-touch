@@ -585,5 +585,93 @@ describe("Phase 6 — Square Web Payments SDK Direct Processing", () => {
       // Friendly message should tell the customer they may have already been charged
       expect(mapSquarePaymentError(error)).toContain("already submitted");
     });
+
+    test("retry of successful payment recovers order without creating second charge", async () => {
+      // Order already has completed tender from the first attempt
+      const mockOrderWithTender = {
+        order: {
+          id: "sq-order-recovered-001",
+          location_id: "loc-dallas-107",
+          reference_id: "FT-RECOVER01",
+          state: "OPEN",
+          total_money: { amount: 3000, currency: "USD" },
+          tenders: [
+            {
+              id: "tender-existing-001",
+              payment_id: "pay-recovered-001",
+              amount_money: { amount: 3000, currency: "USD" },
+            },
+          ],
+        },
+      };
+
+      (global.fetch as jest.Mock).mockResolvedValueOnce({
+        ok: true,
+        json: async () => mockOrderWithTender,
+      });
+
+      // Customer retried with the exact same order idempotency key
+      const result = await SquareService.createOrder(
+        {
+          cart: mockValidatedCart,
+          customer: mockCustomer,
+          idempotencyKey: "ord_attempt_stable_id",
+          referenceId: "FT-RECOVER01",
+        },
+        mockConfig
+      );
+
+      // Order is retrieved
+      expect(result.order?.id).toBe("sq-order-recovered-001");
+      expect(result.order?.tenders).toHaveLength(1);
+      expect(result.order?.tenders?.[0].payment_id).toBe("pay-recovered-001");
+
+      jest.spyOn(SquareService, "retrieveOrder").mockResolvedValue(mockOrderWithTender);
+      jest.spyOn(SquareService, "retrievePayment").mockResolvedValue({
+        payment: {
+          id: "pay-recovered-001",
+          order_id: "sq-order-recovered-001",
+          status: "COMPLETED",
+          amount_money: { amount: 3000, currency: "USD" },
+        },
+      });
+
+      const verified = await SquareService.verifyOrderPayment("sq-order-recovered-001", mockConfig);
+      expect(verified.paymentStatus).toBe("COMPLETED");
+      expect(verified.paymentId).toBe("pay-recovered-001");
+    });
+
+    test("uncertain payment status is reported as PENDING without marking as paid", async () => {
+      const mockPendingOrder = {
+        order: {
+          id: "sq-order-pending-001",
+          location_id: "loc-dallas-107",
+          state: "OPEN",
+          total_money: { amount: 3000, currency: "USD" },
+          tenders: [
+            {
+              id: "tender-pending-001",
+              payment_id: "pay-pending-001",
+              amount_money: { amount: 3000, currency: "USD" },
+            },
+          ],
+        },
+      };
+
+      jest.spyOn(SquareService, "retrieveOrder").mockResolvedValueOnce(mockPendingOrder);
+      jest.spyOn(SquareService, "retrievePayment").mockResolvedValueOnce({
+        payment: {
+          id: "pay-pending-001",
+          order_id: "sq-order-pending-001",
+          status: "PENDING",
+          amount_money: { amount: 3000, currency: "USD" },
+        },
+      });
+
+      const verified = await SquareService.verifyOrderPayment("sq-order-pending-001", mockConfig);
+      // Status remains PENDING — cart must NOT be cleared
+      expect(verified.paymentStatus).toBe("PENDING");
+      expect(verified.paymentStatus).not.toBe("COMPLETED");
+    });
   });
 });
