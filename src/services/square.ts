@@ -573,16 +573,22 @@ export const SquareService = {
             const pay = payRes.payment;
             if (pay) {
               const matchesOrder = !pay.order_id || pay.order_id === order.id;
-              const matchesAmount =
-                !pay.amount_money ||
-                (toAmountCents(pay.amount_money.amount) >= toAmountCents(order.total_money?.amount) &&
-                  (!order.total_money?.currency || pay.amount_money.currency === order.total_money.currency));
+              const matchesCurrency =
+                pay.amount_money?.currency &&
+                order.total_money?.currency &&
+                pay.amount_money.currency === order.total_money.currency;
+              const matchesExactAmount =
+                pay.amount_money &&
+                order.total_money &&
+                toAmountCents(pay.amount_money.amount) === toAmountCents(order.total_money.amount);
 
-              if (pay.status === "COMPLETED" && matchesOrder && matchesAmount) {
+              const isValidPayment = matchesOrder && matchesCurrency && matchesExactAmount;
+
+              if (pay.status === "COMPLETED" && isValidPayment) {
                 paymentStatus = "COMPLETED";
                 completedPaymentId = tender.payment_id;
                 break;
-              } else if (pay.status === "FAILED" || !matchesOrder || !matchesAmount) {
+              } else if (pay.status === "FAILED" || !isValidPayment) {
                 paymentStatus = "FAILED";
               }
             }
