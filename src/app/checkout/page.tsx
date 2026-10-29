@@ -2,17 +2,19 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCart } from "@/hooks/useCart";
-import { formatCurrency } from "@/lib/utils";
 import { Container } from "@/components/layout/Container";
 import { Button } from "@/components/ui/Button";
 import { Alert } from "@/components/ui/Alert";
 import { CustomerDetailsForm } from "@/components/checkout/CustomerDetailsForm";
 import { OrderReviewSummary } from "@/components/checkout/OrderReviewSummary";
+import { SquarePaymentForm } from "@/components/checkout/SquarePaymentForm";
 import { siteConfig } from "@/config/site";
 import type { CustomerDetails } from "@/types";
 
 export default function CheckoutPage() {
+  const router = useRouter();
   const { items, subtotalAmount } = useCart();
 
   const [customer, setCustomer] = useState<CustomerDetails>({
@@ -51,8 +53,67 @@ export default function CheckoutPage() {
     return Object.keys(errs).length === 0;
   };
 
-  const handleProceedToPayment = async (e: React.FormEvent) => {
-    e.preventDefault();
+  /**
+   * Processes in-page payment token from Square Web Payments SDK.
+   */
+  const handlePayWithToken = async (sourceId: string) => {
+    setErrorMessage(null);
+
+    if (items.length === 0) {
+      setErrorMessage("Your cart is empty. Please select menu items to checkout.");
+      return;
+    }
+
+    if (!validate()) {
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      const idempotencyKey = `ft_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+
+      const response = await fetch("/api/checkout", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          items: items.map((i) => ({
+            itemId: i.itemId,
+            variationId: i.variationId,
+            quantity: i.quantity,
+          })),
+          customer: {
+            fullName: customer.fullName.trim(),
+            email: customer.email.trim(),
+            phone: customer.phone.trim(),
+            notes: customer.notes?.trim() || undefined,
+          },
+          idempotencyKey,
+          sourceId,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || "Payment was declined. Please try another card.");
+      }
+
+      // Route to authoritative success receipt page
+      router.push(`/checkout/success?orderId=${data.orderId}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "An error occurred while processing payment.";
+      setErrorMessage(msg);
+      setIsSubmitting(false);
+    }
+  };
+
+  /**
+   * Fallback for customers who prefer external Square Hosted Checkout.
+   */
+  const handleFallbackToHosted = async () => {
     setErrorMessage(null);
 
     if (items.length === 0) {
@@ -67,7 +128,6 @@ export default function CheckoutPage() {
     setIsSubmitting(true);
 
     try {
-      // Stable idempotency key generated per checkout attempt
       const idempotencyKey = `ft_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
 
       const response = await fetch("/api/checkout", {
@@ -97,7 +157,6 @@ export default function CheckoutPage() {
         throw new Error(data.error || "Unable to initialize Square payment.");
       }
 
-      // Redirect customer to Square's hosted checkout page
       window.location.href = data.checkoutUrl;
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "An unexpected error occurred.";
@@ -143,52 +202,41 @@ export default function CheckoutPage() {
             Pickup Checkout
           </h1>
           <p className="text-sm text-stone-500 mt-1">
-            Provide your contact details and proceed to secure Square payment.
+            Provide your contact details and pay securely using credit, debit, or digital wallet.
           </p>
         </div>
 
         {errorMessage && (
           <div className="mb-6">
-            <Alert variant="error" title="Checkout Notice">
+            <Alert variant="error" title="Payment Notice">
               {errorMessage}
             </Alert>
           </div>
         )}
 
-        <form onSubmit={handleProceedToPayment}>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            {/* Left Column: Customer Form */}
-            <div className="lg:col-span-7 space-y-6">
-              <CustomerDetailsForm
-                details={customer}
-                onChange={setCustomer}
-                errors={errors}
-              />
-            </div>
-
-            {/* Right Column: Order Summary & Pay Button */}
-            <div className="lg:col-span-5 space-y-5">
-              <OrderReviewSummary items={items} subtotalAmount={subtotalAmount} />
-
-              <div className="bg-surface rounded-xl border border-border p-6 shadow-subtle space-y-3">
-                <Button
-                  type="submit"
-                  fullWidth
-                  size="lg"
-                  variant="primary"
-                  isLoading={isSubmitting}
-                  className="shadow-warm text-base"
-                >
-                  Pay via Square &bull; {formatCurrency(subtotalAmount)}
-                </Button>
-
-                <p className="text-[11px] text-center text-stone-400 leading-relaxed">
-                  🔒 Clicking Pay redirects to Square&apos;s secure portal to enter card, Apple Pay, or Google Pay.
-                </p>
-              </div>
-            </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Left Column: Customer Form */}
+          <div className="lg:col-span-7 space-y-6">
+            <CustomerDetailsForm
+              details={customer}
+              onChange={setCustomer}
+              errors={errors}
+            />
           </div>
-        </form>
+
+          {/* Right Column: Order Summary & In-Page Square Payment Form */}
+          <div className="lg:col-span-5 space-y-5">
+            <OrderReviewSummary items={items} subtotalAmount={subtotalAmount} />
+
+            <SquarePaymentForm
+              totalAmount={subtotalAmount}
+              isSubmitting={isSubmitting}
+              onPayWithToken={handlePayWithToken}
+              onFallbackToHosted={handleFallbackToHosted}
+              validateCustomerDetails={validate}
+            />
+          </div>
+        </div>
       </Container>
     </div>
   );

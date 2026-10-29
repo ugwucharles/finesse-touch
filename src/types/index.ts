@@ -93,6 +93,23 @@ export interface CheckoutClientPayload {
   }[];
   customer: CustomerDetails;
   idempotencyKey: string;
+  sourceId?: string; // Optional token from Square Web Payments SDK (card or wallet nonce)
+}
+
+export interface SquarePublicConfig {
+  configured: boolean;
+  applicationId?: string;
+  locationId?: string;
+  environment?: "sandbox" | "production";
+}
+
+export interface DirectPaymentResult {
+  success: boolean;
+  orderId: string;
+  paymentId?: string;
+  referenceId: string;
+  status?: string;
+  error?: string;
 }
 
 export interface VerifiedOrderItem {

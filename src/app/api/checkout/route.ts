@@ -1,5 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSquareConfig, isSquareConfigured, SquareService } from "@/services/square";
+import {
+  getSquareConfig,
+  isSquareConfigured,
+  SquareService,
+  mapSquarePaymentError,
+} from "@/services/square";
 import type { CheckoutClientPayload } from "@/types";
 
 export const dynamic = "force-dynamic";
@@ -46,15 +51,73 @@ export async function POST(req: NextRequest) {
     // Revalidate all products and prices server-side using Square Catalog
     const validatedCart = await SquareService.validateAndPriceCart(body.items, config);
 
-    // Determine host origin for redirect
+    const idempotencyKey = body.idempotencyKey || `ft_chk_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+
+    // PHASE 6: In-page Square Web Payments SDK direct token processing
+    if (body.sourceId) {
+      const referenceId = `FT-${Date.now().toString(36).toUpperCase()}`;
+
+      // 1. Create Square Order
+      const orderRes = await SquareService.createOrder(
+        {
+          cart: validatedCart,
+          customer: body.customer,
+          idempotencyKey: `ord_${idempotencyKey}`,
+          referenceId,
+        },
+        config
+      );
+
+      const order = orderRes.order;
+      if (!order || !order.id) {
+        throw new Error("Unable to create order in Square.");
+      }
+
+      // 2. Charge payment token via Square Payments API
+      const paymentRes = await SquareService.createPayment(
+        {
+          sourceId: body.sourceId,
+          orderId: order.id,
+          amount: validatedCart.totalAmount,
+          currency: "USD",
+          customer: body.customer,
+          idempotencyKey: `pay_${idempotencyKey}`,
+          referenceId,
+        },
+        config
+      );
+
+      const payment = paymentRes.payment;
+      if (!payment) {
+        throw new Error("Square did not return payment confirmation.");
+      }
+
+      if (payment.status === "FAILED") {
+        return NextResponse.json(
+          {
+            error: "Payment was declined by your bank or card issuer. Please use another card.",
+            orderId: order.id,
+            status: "FAILED",
+          },
+          { status: 402 }
+        );
+      }
+
+      return NextResponse.json({
+        success: true,
+        orderId: order.id,
+        paymentId: payment.id,
+        referenceId,
+        status: payment.status,
+      });
+    }
+
+    // PHASE 5 Fallback: Square-hosted Payment Link
     const host = req.headers.get("x-forwarded-host") || req.headers.get("host") || "localhost:3000";
     const protocol = req.headers.get("x-forwarded-proto") || (host.includes("localhost") ? "http" : "https");
     const origin = `${protocol}://${host}`;
     const redirectUrl = `${origin}/checkout/success`;
 
-    const idempotencyKey = body.idempotencyKey || `ft_chk_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
-
-    // Create Square Order & Payment Link
     const result = await SquareService.createPaymentLink(
       {
         cart: validatedCart,
@@ -71,11 +134,11 @@ export async function POST(req: NextRequest) {
       referenceId: result.referenceId,
     });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "An unexpected checkout error occurred.";
+    const message = mapSquarePaymentError(err);
     console.error("[api/checkout] Error processing checkout:", message);
     return NextResponse.json(
       { error: message || "Unable to proceed to payment. Please check your items or try again." },
-      { status: 500 }
+      { status: 400 }
     );
   }
 }

@@ -286,6 +286,67 @@ function normalizeCatalogObjects(
 const SQUARE_API_BASE = "https://connect.squareup.com";
 const SQUARE_SANDBOX_BASE = "https://connect.squareupsandbox.com";
 
+export class SquareApiError extends Error {
+  status: number;
+  errors?: Array<{ code: string; detail?: string; category?: string; field?: string }>;
+
+  constructor(
+    status: number,
+    message: string,
+    errors?: Array<{ code: string; detail?: string; category?: string; field?: string }>
+  ) {
+    super(message);
+    this.name = "SquareApiError";
+    this.status = status;
+    this.errors = errors;
+  }
+}
+
+/**
+ * Maps raw Square API decline/error codes to customer-friendly messages.
+ */
+export function mapSquarePaymentError(error: unknown): string {
+  if (error instanceof SquareApiError && error.errors && error.errors.length > 0) {
+    const code = error.errors[0].code;
+    const detail = error.errors[0].detail;
+
+    switch (code) {
+      case "GENERIC_DECLINE":
+      case "CARD_DECLINED":
+        return "Your card was declined. Please verify your card details or try another payment method.";
+      case "INSUFFICIENT_FUNDS":
+        return "Payment was declined due to insufficient funds. Please check your account or use another card.";
+      case "CVV_FAILURE":
+      case "VERIFY_CVV_FAILURE":
+        return "The card security code (CVV) is incorrect. Please check the 3 or 4-digit code on your card.";
+      case "ADDRESS_VERIFICATION_FAILURE":
+        return "Postal code verification failed. Please ensure your billing ZIP/postal code matches your card.";
+      case "CARD_EXPIRED":
+      case "EXPIRATION_FAILURE":
+      case "INVALID_EXPIRATION":
+        return "Your card has expired or the expiration date is invalid. Please check your card.";
+      case "CARD_NOT_SUPPORTED":
+        return "This card type is not supported. Please use Visa, Mastercard, American Express, or Discover.";
+      case "PAYMENT_LIMIT_EXCEEDED":
+        return "Payment amount exceeds the card transaction limit. Please contact your card issuer.";
+      case "INVALID_CARD_DATA":
+        return "Invalid card number or details. Please check your card information.";
+      case "IDEMPOTENCY_KEY_REUSED":
+        return "This payment was already submitted. If you were charged, please check your email receipt.";
+      case "BAD_REQUEST":
+        return detail || "The payment request was invalid. Please re-enter your payment details.";
+      default:
+        return detail || "Your payment could not be processed. Please check your card information and try again.";
+    }
+  }
+
+  if (error instanceof Error) {
+    return error.message;
+  }
+
+  return "An unexpected error occurred while processing your payment. Please try again.";
+}
+
 async function squareRequest<T>(
   path: string,
   options: {
@@ -311,7 +372,22 @@ async function squareRequest<T>(
   if (!response.ok) {
     const errorText = await response.text();
     console.error(`[Square] API error ${response.status} on ${path}: ${errorText}`);
-    throw new Error(`Square API returned ${response.status}`);
+
+    let parsedErrors: Array<{ code: string; detail?: string; category?: string }> | undefined;
+    try {
+      const json = JSON.parse(errorText);
+      if (json.errors && Array.isArray(json.errors)) {
+        parsedErrors = json.errors;
+      }
+    } catch {
+      // not JSON
+    }
+
+    throw new SquareApiError(
+      response.status,
+      `Square API returned ${response.status}${parsedErrors?.[0]?.detail ? `: ${parsedErrors[0].detail}` : ""}`,
+      parsedErrors
+    );
   }
 
   return response.json() as Promise<T>;
@@ -524,6 +600,104 @@ export const SquareService = {
       orderId: link.order_id,
       referenceId,
     };
+  },
+
+  /**
+   * Creates a native Square Order with line items, server-calculated totals, and pickup details.
+   */
+  async createOrder(
+    payload: {
+      cart: ValidatedCart;
+      customer: CustomerDetails;
+      idempotencyKey: string;
+      referenceId?: string;
+    },
+    config: SquareConfig
+  ): Promise<SquareOrderResponse> {
+    const referenceId = payload.referenceId || `FT-${Date.now().toString(36).toUpperCase()}`;
+
+    const lineItems = payload.cart.items.map((item) => ({
+      name: item.name,
+      variation_name: item.variationName !== "Regular" ? item.variationName : undefined,
+      catalog_object_id: item.variationId.startsWith("var-") ? undefined : item.variationId,
+      quantity: item.quantity.toString(),
+      base_price_money: {
+        amount: item.unitPriceAmount,
+        currency: "USD",
+      },
+    }));
+
+    const orderBody = {
+      location_id: config.locationId,
+      reference_id: referenceId,
+      line_items: lineItems,
+      fulfillments: [
+        {
+          type: "PICKUP",
+          state: "PROPOSED",
+          pickup_details: {
+            recipient: {
+              display_name: payload.customer.fullName,
+              email_address: payload.customer.email,
+              phone_number: payload.customer.phone,
+            },
+            note: payload.customer.notes || undefined,
+            schedule_type: "ASAP",
+          },
+        },
+      ],
+    };
+
+    return squareRequest<SquareOrderResponse>(
+      "/orders",
+      {
+        method: "POST",
+        body: {
+          idempotency_key: payload.idempotencyKey,
+          order: orderBody,
+        },
+      },
+      config
+    );
+  },
+
+  /**
+   * Processes a payment token directly using the Square Payments API.
+   * Associates the payment with the specified Square Order.
+   */
+  async createPayment(
+    payload: {
+      sourceId: string;
+      orderId: string;
+      amount: number; // in cents
+      currency?: string;
+      customer: CustomerDetails;
+      idempotencyKey: string;
+      referenceId?: string;
+    },
+    config: SquareConfig
+  ): Promise<SquarePaymentResponse> {
+    const paymentBody = {
+      idempotency_key: payload.idempotencyKey,
+      source_id: payload.sourceId,
+      amount_money: {
+        amount: payload.amount,
+        currency: payload.currency || "USD",
+      },
+      order_id: payload.orderId,
+      location_id: config.locationId,
+      buyer_email_address: payload.customer.email,
+      note: `Finesse Touch Catering Order ${payload.referenceId || payload.orderId}`,
+    };
+
+    return squareRequest<SquarePaymentResponse>(
+      "/payments",
+      {
+        method: "POST",
+        body: paymentBody,
+      },
+      config
+    );
   },
 
   /**
