@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { siteConfig } from "@/config/site";
 import { Container } from "./Container";
@@ -40,17 +41,29 @@ export function Header({ className }: HeaderProps) {
     >
       <Container size="wide">
         <div className="flex h-20 items-center justify-between">
-          {/* Brand Wordmark */}
+          {/* Brand Logo & Wordmark */}
           <Link
             href="/"
-            className="flex flex-col text-left group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange rounded-sm"
+            className="flex items-center gap-3 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange rounded-sm"
           >
-            <span className="font-serif text-xl sm:text-2xl font-bold tracking-tight text-brand-brown group-hover:text-brand-orange transition-colors">
-              {siteConfig.name}
-            </span>
-            <span className="text-[10px] uppercase tracking-widest text-stone-500 font-medium">
-              Dallas, Texas &bull; Authentic Nigerian
-            </span>
+            <div className="relative h-12 w-12 shrink-0 rounded overflow-hidden bg-white border border-border-subtle p-0.5">
+              <Image
+                src="/images/logo.jpg"
+                alt="Finesse Touch Catering Official Logo"
+                fill
+                sizes="48px"
+                className="object-contain"
+                priority
+              />
+            </div>
+            <div className="flex flex-col text-left">
+              <span className="font-serif text-lg sm:text-xl font-bold tracking-tight text-brand-brown group-hover:text-brand-orange transition-colors">
+                {siteConfig.name}
+              </span>
+              <span className="text-[10px] uppercase tracking-widest text-stone-500 font-medium">
+                Dallas, TX &bull; Authentic Nigerian
+              </span>
+            </div>
           </Link>
 
           {/* Desktop Navigation */}
@@ -77,7 +90,7 @@ export function Header({ className }: HeaderProps) {
             })}
           </nav>
 
-          {/* Action Area: Call to Action & Mobile Toggle */}
+          {/* Action Area: CTA & Mobile Toggle */}
           <div className="flex items-center gap-3">
             {/* Quick Order Online CTA */}
             <div className="hidden sm:block">

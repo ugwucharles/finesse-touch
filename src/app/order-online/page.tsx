@@ -7,9 +7,8 @@ import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 
 export const metadata: Metadata = {
-  title: "Order Online (Pickup) | Finesse Touch Catering",
-  description:
-    "Order authentic Nigerian food online from Finesse Touch Catering for convenient pickup in Dallas, Texas. Fresh jollof, tender proteins, traditional native soups, and sides.",
+  title: "Order Online (Pickup) | Finesse Touch Catering | Dallas, TX",
+  description: `Order authentic Nigerian food online from Finesse Touch Catering for pickup at ${siteConfig.location}. Fresh jollof, tender proteins, traditional native soups, and sides.`,
 };
 
 export default function OrderOnlinePage() {
@@ -19,34 +18,43 @@ export default function OrderOnlinePage() {
         {/* Page Header */}
         <div className="max-w-3xl space-y-4 mb-8">
           <Badge variant="orange" size="sm">
-            Fulfillment: Dallas Pickup
+            Pickup Location: Dallas, TX
           </Badge>
           <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-brand-brown">
             Order Online for Pickup
           </h1>
           <p className="text-base sm:text-lg text-stone-600 leading-relaxed">
-            Enjoy freshly cooked Nigerian dishes prepared daily in our Dallas kitchen. All online orders are prepared for pickup to ensure the highest quality, freshness, and authentic flavor.
+            Enjoy freshly cooked Nigerian dishes prepared daily in our Dallas kitchen. All online orders are prepared for pickup at our storefront location to ensure the highest quality, freshness, and authentic flavor.
           </p>
         </div>
 
         {/* Fulfillment Information Banner */}
         <div className="mb-10">
           <div className="rounded-lg border border-border bg-surface p-5 sm:p-6 shadow-subtle flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <span className="text-xs font-semibold uppercase tracking-wider text-brand-orange">
-                Pickup Service Details
+                Pickup Storefront Location
               </span>
-              <p className="text-sm font-medium text-stone-900">
-                Location: <span className="font-normal text-stone-700">{siteConfig.location}</span>
+              <p className="text-base font-semibold text-stone-900">
+                {siteConfig.location}
               </p>
               <p className="text-xs text-stone-500">
                 Payment processing is powered directly by Square. Orders are confirmed immediately upon placement.
               </p>
             </div>
-            <div className="flex items-center gap-3 shrink-0">
-              <a href={`tel:${siteConfig.phone.replace(/[^+\d]/g, "")}`}>
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <a
+                href={siteConfig.mapUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 <Button variant="outline" size="sm">
-                  Call Kitchen: {siteConfig.phoneDisplay}
+                  📍 Get Directions
+                </Button>
+              </a>
+              <a href={`tel:${siteConfig.phone.replace(/[^+\d]/g, "")}`}>
+                <Button variant="primary" size="sm">
+                  Call: {siteConfig.phoneDisplay}
                 </Button>
               </a>
             </div>
@@ -65,7 +73,7 @@ export default function OrderOnlinePage() {
             Digital Menu Connecting to Square
           </h2>
           <p className="text-sm sm:text-base text-stone-600 leading-relaxed mb-6">
-            Our real-time menu items, daily portions, and prices are managed directly through our restaurant&apos;s Square account. Digital ordering integration is currently in progress. In the meantime, you can place your immediate pickup order or catering inquiry directly by phone or email.
+            Our real-time menu items, daily portions, and prices are managed directly through our restaurant&apos;s Square account. Digital ordering integration is currently being finalized. In the meantime, you can place your immediate pickup order or catering inquiry directly by phone or email.
           </p>
 
           <div className="p-4 rounded-md bg-surface-muted border border-border-subtle text-left text-xs text-stone-600 space-y-2 mb-6">
@@ -76,7 +84,7 @@ export default function OrderOnlinePage() {
               <li>Choose your favorite dishes, portion sizes, and protein choices.</li>
               <li>Pay securely through Square checkout.</li>
               <li>Receive an instant order confirmation with estimated pickup ready time.</li>
-              <li>Collect your fresh, hot meal at our Dallas pickup location.</li>
+              <li>Collect your fresh, hot meal at our store: <strong>{siteConfig.location}</strong>.</li>
             </ul>
           </div>
 

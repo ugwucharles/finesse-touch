@@ -11,9 +11,8 @@ import { Select } from "@/components/ui/Select";
 import { FormField } from "@/components/ui/FormField";
 
 export const metadata: Metadata = {
-  title: "Contact Us & Catering Inquiries | Finesse Touch Catering | Dallas, TX",
-  description:
-    "Get in touch with Finesse Touch Catering in Dallas, Texas. Call (469) 733-7701 or email finessetouch2018@gmail.com for food orders, catering consultations, and inquiries.",
+  title: `Contact Us & Location | ${siteConfig.name} | Dallas, TX`,
+  description: `Visit Finesse Touch Catering at ${siteConfig.location}. Call ${siteConfig.phoneDisplay} or email ${siteConfig.email} for food orders, catering consultations, and inquiries.`,
 };
 
 export default function ContactPage() {
@@ -23,13 +22,13 @@ export default function ContactPage() {
         {/* Page Header */}
         <div className="max-w-3xl space-y-4 mb-12">
           <Badge variant="orange" size="sm">
-            Dallas, Texas &bull; Direct Contact
+            Dallas, Texas &bull; Direct Contact & Pickup
           </Badge>
           <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-brand-brown">
-            Contact & Catering Inquiries
+            Contact & Store Location
           </h1>
           <p className="text-base sm:text-lg text-stone-600 leading-relaxed">
-            We are always happy to hear from you. Whether you have a question about our menu, need to place a pickup order, or want to discuss catering for an upcoming celebration, reach out directly.
+            We are always happy to hear from you. Visit our store location on Regal Row for pickup orders, or reach out directly to plan catering for your upcoming special occasion.
           </p>
         </div>
 
@@ -38,10 +37,31 @@ export default function ContactPage() {
           <div className="lg:col-span-5 space-y-6">
             <div className="rounded-lg border border-border bg-surface p-6 sm:p-8 shadow-subtle space-y-6">
               <h2 className="font-serif text-2xl font-bold text-stone-900">
-                Direct Contact Information
+                Storefront Information
               </h2>
 
-              <div className="space-y-4 text-sm">
+              <div className="space-y-5 text-sm">
+                {/* Store Address */}
+                <div className="flex items-start gap-4">
+                  <div className="h-10 w-10 rounded-full bg-brand-brown/15 text-brand-brown flex items-center justify-center font-bold text-base shrink-0">
+                    📍
+                  </div>
+                  <div>
+                    <p className="font-semibold text-stone-900">Store Address</p>
+                    <p className="text-stone-800 font-medium text-base mt-0.5">
+                      {siteConfig.location}
+                    </p>
+                    <a
+                      href={siteConfig.mapUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-block text-xs font-semibold text-brand-orange hover:underline mt-1"
+                    >
+                      Open in Google Maps &rarr;
+                    </a>
+                  </div>
+                </div>
+
                 {/* Phone */}
                 <div className="flex items-start gap-4">
                   <div className="h-10 w-10 rounded-full bg-brand-orange/15 text-brand-orange flex items-center justify-center font-bold text-base shrink-0">
@@ -56,7 +76,7 @@ export default function ContactPage() {
                       {siteConfig.phoneDisplay}
                     </a>
                     <p className="text-xs text-stone-500 mt-0.5">
-                      Call for instant questions or immediate pickup ordering.
+                      Call for instant questions or pickup orders.
                     </p>
                   </div>
                 </div>
@@ -75,27 +95,22 @@ export default function ContactPage() {
                       {siteConfig.email}
                     </a>
                     <p className="text-xs text-stone-500 mt-0.5">
-                      Ideal for catering RFQs, event menus, and general questions.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Location */}
-                <div className="flex items-start gap-4">
-                  <div className="h-10 w-10 rounded-full bg-brand-brown/15 text-brand-brown flex items-center justify-center font-bold text-base shrink-0">
-                    📍
-                  </div>
-                  <div>
-                    <p className="font-semibold text-stone-900">Kitchen & Pickup Region</p>
-                    <p className="text-stone-700 font-medium">{siteConfig.location}</p>
-                    <p className="text-xs text-stone-500 mt-0.5">
-                      Fulfilling pickup orders across the Dallas-Fort Worth metroplex.
+                      Send catering details, RFQs, or general notes.
                     </p>
                   </div>
                 </div>
               </div>
 
               <div className="pt-4 border-t border-border-subtle flex flex-col gap-3">
+                <a
+                  href={siteConfig.mapUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Button variant="secondary" fullWidth size="md">
+                    📍 Get Driving Directions
+                  </Button>
+                </a>
                 <Link href={siteConfig.links.orderOnline}>
                   <Button variant="primary" fullWidth size="md">
                     Order Food for Pickup
@@ -103,7 +118,7 @@ export default function ContactPage() {
                 </Link>
                 <a href={`tel:${siteConfig.phone.replace(/[^+\d]/g, "")}`}>
                   <Button variant="outline" fullWidth size="md">
-                    Call Kitchen Directly
+                    Call: {siteConfig.phoneDisplay}
                   </Button>
                 </a>
               </div>
@@ -115,7 +130,7 @@ export default function ContactPage() {
                 Pickup & Event Coverage
               </p>
               <p>
-                All regular orders are scheduled for pickup in Dallas, TX. Full-service and drop-off catering arrangements are available for venues, residences, and offices throughout Dallas and surrounding communities.
+                Our store is conveniently located on Regal Row in Dallas (Suite #107). Full-service and drop-off catering arrangements are available for venues, residences, and offices throughout Dallas and surrounding communities.
               </p>
             </div>
           </div>
@@ -142,7 +157,7 @@ export default function ContactPage() {
                     <Input id="name" name="name" placeholder="Your full name" required />
                   </FormField>
                   <FormField label="Phone Number" htmlFor="phone" required>
-                    <Input id="phone" name="phone" type="tel" placeholder="(469) 000-0000" required />
+                    <Input id="phone" name="phone" type="tel" placeholder="(469) 733-7701" required />
                   </FormField>
                 </div>
 
@@ -181,10 +196,11 @@ export default function ContactPage() {
                 </div>
 
                 <p className="text-[11px] text-stone-500 text-center">
-                  Notice: Automated form email routing is being activated. You may also reach us directly at{" "}
+                  Direct email:{" "}
                   <a href={`mailto:${siteConfig.email}`} className="text-brand-orange hover:underline font-medium">
                     {siteConfig.email}
-                  </a>.
+                  </a>{" "}
+                  &bull; Store: {siteConfig.location}
                 </p>
               </form>
             </div>

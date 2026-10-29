@@ -44,10 +44,10 @@ export default function HomePage() {
                 </Link>
               </div>
 
-              <div className="pt-4 flex items-center gap-6 text-xs text-stone-500 border-t border-border-subtle">
+              <div className="pt-4 flex flex-wrap items-center gap-6 text-xs text-stone-500 border-t border-border-subtle">
                 <div className="flex items-center gap-2">
                   <span className="h-2 w-2 rounded-full bg-brand-orange" />
-                  <span>Dallas Pickup Location</span>
+                  <span>1499 Regal Row suite #107, Dallas</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="h-2 w-2 rounded-full bg-brand-brown" />
