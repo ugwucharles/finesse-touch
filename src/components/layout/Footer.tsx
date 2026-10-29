@@ -16,7 +16,7 @@ export function Footer() {
             <Link href="/" className="flex items-center gap-3">
               <div className="relative h-11 w-11 shrink-0 rounded overflow-hidden bg-white border border-border-subtle p-0.5">
                 <Image
-                  src="/images/logo.jpg"
+                  src="/images/logo.png"
                   alt="Finesse Touch Catering Logo"
                   fill
                   sizes="44px"

@@ -48,7 +48,7 @@ export function Header({ className }: HeaderProps) {
           >
             <div className="relative h-12 w-12 shrink-0 rounded overflow-hidden bg-white border border-border-subtle p-0.5">
               <Image
-                src="/images/logo.jpg"
+                src="/images/logo.png"
                 alt="Finesse Touch Catering Official Logo"
                 fill
                 sizes="48px"

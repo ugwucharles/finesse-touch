@@ -8,14 +8,14 @@ import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 
 export const metadata: Metadata = {
-  title: "About Us | Finesse Touch Catering | Dallas, TX",
+  title: `About Us & Our Story | ${siteConfig.name} | Dallas, TX`,
   description:
-    "Learn about Finesse Touch Catering in Dallas, Texas. Dedicated to authentic Nigerian cuisine, warm cultural hospitality, and memorable dining experiences.",
+    "Discover the story behind Finesse Touch Catering in Dallas, Texas. Dedicated to bridging the diaspora with authentically sourced Nigerian cuisine, cherished family recipes, and the comfort of home.",
 };
 
 export default function AboutPage() {
   return (
-    <div className="py-8 sm:py-12">
+    <div className="py-8 sm:py-14">
       <Container size="wide">
         {/* Page Header */}
         <div className="max-w-3xl space-y-4 mb-12">
@@ -23,17 +23,17 @@ export default function AboutPage() {
             Our Story & Heritage
           </Badge>
           <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-brand-brown">
-            Authentic Nigerian Cuisine & Hospitality in Dallas
+            Food Carries Memory. We Built the Bridge.
           </h1>
           <p className="font-serif italic text-lg sm:text-xl text-brand-orange">
-            &ldquo;{siteConfig.tagline}&rdquo;
+            &ldquo;{siteConfig.tagline}&rdquo; &mdash; <span className="font-sans font-medium text-xs uppercase tracking-wider">{siteConfig.brandSubtagline}</span>
           </p>
           <p className="text-base sm:text-lg text-stone-600 leading-relaxed">
-            Finesse Touch Catering was born out of a profound passion for authentic West African cooking, vibrant communal culture, and the sacred tradition of welcoming every guest as family.
+            For many in the diaspora, the taste of home is more than a craving &mdash; it is a vital connection to family, childhood, culture, and identity. We created Finesse Touch Catering to be that bridge in Dallas, Texas.
           </p>
         </div>
 
-        {/* Feature Split Layout */}
+        {/* Narrative Split Section */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center mb-16">
           <div className="lg:col-span-6 relative aspect-[4/3] rounded-lg overflow-hidden border border-border shadow-warm bg-surface-muted">
             <Image
@@ -46,17 +46,20 @@ export default function AboutPage() {
             />
           </div>
 
-          <div className="lg:col-span-6 space-y-6">
+          <div className="lg:col-span-6 space-y-5">
+            <Badge variant="peach" size="sm">
+              Authentic Ingredients
+            </Badge>
             <h2 className="font-serif text-2xl sm:text-3xl font-bold text-stone-900">
-              The Meaning of Gathering Around the Table
+              Carefully Sourced from Nigeria
             </h2>
             <p className="text-base text-stone-600 leading-relaxed">
-              In Nigerian heritage, mealtime is not a routine &mdash; it is an experience. It is the joyous rhythm of family reunions, celebrations of milestones, laughter shared over steaming bowls of soup, and the comforting satisfaction of authentic home-cooked flavors.
+              Every key ingredient we use is carefully sourced from Nigeria, ensuring that each dish carries the authenticity, richness, and soul of home cooking. From the aroma of jollof simmering slowly to the comfort of a perfectly spiced pepper soup, our meals echo the flavors we grew up with &mdash; recipes inspired by our mothers, aunties, and grandmas.
             </p>
             <p className="text-base text-stone-600 leading-relaxed">
-              At Finesse Touch Catering, we bring those vivid cultural traditions to Dallas, Texas. Every batch of stew, seasoned protein, and specialty rice is cooked with attention to detail, using time-honored techniques passed down through generations.
+              For everyone who misses home, for those who long for familiar flavors, or simply want to share a piece of Nigerian culture with others, our restaurant is your home away from home. Here, we don&apos;t just serve food &mdash; we serve memories, comfort, heritage, and warmth. One plate at a time.
             </p>
-            <div className="pt-2 flex items-center gap-4">
+            <div className="pt-2 flex flex-wrap items-center gap-4">
               <Link href={siteConfig.links.orderOnline}>
                 <Button variant="primary" size="md">
                   Order Food Online
@@ -64,64 +67,82 @@ export default function AboutPage() {
               </Link>
               <Link href={siteConfig.links.catering}>
                 <Button variant="outline" size="md">
-                  Catering Inquiries
+                  Explore Catering
                 </Button>
               </Link>
             </div>
           </div>
         </div>
 
-        {/* Core Values Section */}
+        {/* Brand Pillars: Vision, Mission & Target */}
         <div className="rounded-lg border border-border bg-surface p-8 sm:p-12 shadow-subtle my-16">
           <div className="text-center max-w-2xl mx-auto mb-10">
-            <Badge variant="peach" size="sm">
-              Our Principles
+            <Badge variant="brown" size="sm">
+              Brand Identity
             </Badge>
             <h2 className="font-serif text-2xl sm:text-3xl font-bold text-stone-900 mt-2">
-              What Defines Our Kitchen
+              Driven by Creativity, Flavor & Experience
             </h2>
+            <p className="text-sm text-stone-600 mt-2">
+              We do more than feed &mdash; we design meals and moments that wake up your nostalgic palate.
+            </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="space-y-3">
-              <span className="text-2xl" role="img" aria-label="Heart">❤️</span>
-              <h3 className="font-serif text-lg font-bold text-stone-900">
-                Warm Hospitality
+            {/* Vision */}
+            <div className="p-6 rounded-md bg-bg border border-border-subtle space-y-3">
+              <div className="h-10 w-10 rounded-full bg-brand-orange/15 text-brand-orange flex items-center justify-center font-bold text-lg">
+                📐
+              </div>
+              <h3 className="font-serif text-xl font-bold text-stone-900">
+                Our Vision
               </h3>
               <p className="text-sm text-stone-600 leading-relaxed">
-                Hospitality is at the heart of Nigerian culture. We treat every customer with genuine warmth, care, and attentiveness.
+                To be the heart of Nigerian homecoming in the diaspora, where every meal is a bridge back to culture, community, and memory.
               </p>
             </div>
 
-            <div className="space-y-3">
-              <span className="text-2xl" role="img" aria-label="Spice">🌶️</span>
-              <h3 className="font-serif text-lg font-bold text-stone-900">
-                Authentic Flavor
+            {/* Mission */}
+            <div className="p-6 rounded-md bg-bg border border-border-subtle space-y-3">
+              <div className="h-10 w-10 rounded-full bg-brand-peach/30 text-brand-brown flex items-center justify-center font-bold text-lg">
+                🚀
+              </div>
+              <h3 className="font-serif text-xl font-bold text-stone-900">
+                Our Mission
               </h3>
               <p className="text-sm text-stone-600 leading-relaxed">
-                We never compromise on tradition. Our recipes feature authentic spices, slow marination, and time-tested cooking methods.
+                To nourish connection by serving authentically sourced Nigerian cuisine, preserving cherished family recipes, and creating a welcoming space where food is the language of heritage, comfort, and belonging.
               </p>
             </div>
 
-            <div className="space-y-3">
-              <span className="text-2xl" role="img" aria-label="Plate">🍽️</span>
-              <h3 className="font-serif text-lg font-bold text-stone-900">
-                Generosity & Pride
+            {/* Target Audience / Community */}
+            <div className="p-6 rounded-md bg-bg border border-border-subtle space-y-3">
+              <div className="h-10 w-10 rounded-full bg-brand-brown/15 text-brand-brown flex items-center justify-center font-bold text-lg">
+                🎯
+              </div>
+              <h3 className="font-serif text-xl font-bold text-stone-900">
+                Our Community
               </h3>
               <p className="text-sm text-stone-600 leading-relaxed">
-                From single pickup meals to wedding banquets, our portions are hearty, satisfying, and prepared with undeniable culinary pride.
+                First generation Nigerians in the diaspora craving an authentic, nostalgic taste of home, alongside food lovers throughout Dallas who appreciate bold culinary adventure.
               </p>
             </div>
           </div>
         </div>
 
-        {/* Call to Action Banner */}
+        {/* Storefront Location Banner */}
         <div className="rounded-lg bg-surface-muted border border-border-subtle p-8 sm:p-10 text-center max-w-2xl mx-auto my-12 space-y-4">
           <h3 className="font-serif text-2xl font-bold text-brand-brown">
-            Taste Home-Cooked Nigerian Tradition
+            Visit Our Dallas Kitchen
           </h3>
-          <p className="text-sm text-stone-600">
-            Whether picking up dinner tonight or planning your next milestone gathering, we look forward to serving you.
+          <p className="text-sm font-medium text-stone-800">
+            {siteConfig.location}
+          </p>
+          <p className="text-xs text-stone-600">
+            Pickup orders and catering consultations available daily. Call us at{" "}
+            <a href={`tel:${siteConfig.phone.replace(/[^+\d]/g, "")}`} className="text-brand-orange font-semibold hover:underline">
+              {siteConfig.phoneDisplay}
+            </a>.
           </p>
           <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link href={siteConfig.links.orderOnline}>
@@ -129,11 +150,15 @@ export default function AboutPage() {
                 Order Pickup Now
               </Button>
             </Link>
-            <Link href={siteConfig.links.contact}>
+            <a
+              href={siteConfig.mapUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               <Button variant="outline" size="md">
-                Contact Our Team
+                Get Directions &rarr;
               </Button>
-            </Link>
+            </a>
           </div>
         </div>
       </Container>

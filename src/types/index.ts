@@ -8,6 +8,55 @@ export interface SquareConfig {
   environment: "sandbox" | "production";
 }
 
+// ---------------------------------------------------------------------------
+// Normalized catalog types — safe for serialization (no bigint)
+// ---------------------------------------------------------------------------
+
+export interface NormalizedCategory {
+  id: string;
+  name: string;
+  ordinal: number;
+}
+
+export interface NormalizedVariation {
+  id: string;
+  name: string;
+  /** Price in cents (USD), already converted from Square bigint */
+  priceAmount: number;
+  currency: string;
+}
+
+export interface NormalizedMenuItem {
+  id: string;
+  name: string;
+  description?: string;
+  categoryId?: string;
+  categoryName?: string;
+  imageUrl?: string;
+  /** Primary price in cents (first variation or 0) */
+  priceAmount: number;
+  currency: string;
+  variations: NormalizedVariation[];
+  isAvailable: boolean;
+}
+
+export interface MenuCatalogData {
+  categories: NormalizedCategory[];
+  items: NormalizedMenuItem[];
+  currency: string;
+  fetchedAt: string;
+}
+
+export type CatalogState =
+  | { status: "not_configured" }
+  | { status: "error"; message: string }
+  | { status: "empty" }
+  | { status: "ok"; data: MenuCatalogData };
+
+// ---------------------------------------------------------------------------
+// Legacy types — kept for backward compatibility
+// ---------------------------------------------------------------------------
+
 /**
  * Menu Item interface representation (aligned with Square Catalog)
  */

@@ -1,17 +1,36 @@
+/**
+ * /order-online — Async Server Component
+ *
+ * Fetches the Square catalog server-side and renders the appropriate state:
+ *  - not_configured: dev setup instructions
+ *  - error: graceful error fallback with phone CTA
+ *  - empty: "menu coming soon" with phone CTA
+ *  - ok: full categorized menu grid
+ */
+
 import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
+import { getMenuCatalog } from "@/lib/square-catalog";
 import { Container } from "@/components/layout/Container";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
+import { MenuGrid } from "@/components/menu/MenuGrid";
+import { MenuEmptyState } from "@/components/menu/MenuEmptyState";
+import { MenuErrorState } from "@/components/menu/MenuErrorState";
+import { MenuNotConfigured } from "@/components/menu/MenuNotConfigured";
+
+export const revalidate = 3600; // Revalidate page every hour
 
 export const metadata: Metadata = {
   title: "Order Online (Pickup) | Finesse Touch Catering | Dallas, TX",
   description: `Order authentic Nigerian food online from Finesse Touch Catering for pickup at ${siteConfig.location}. Fresh jollof, tender proteins, traditional native soups, and sides.`,
 };
 
-export default function OrderOnlinePage() {
+export default async function OrderOnlinePage() {
+  const catalogState = await getMenuCatalog();
+
   return (
     <div className="py-8 sm:py-12">
       <Container size="wide">
@@ -24,7 +43,9 @@ export default function OrderOnlinePage() {
             Order Online for Pickup
           </h1>
           <p className="text-base sm:text-lg text-stone-600 leading-relaxed">
-            Enjoy freshly cooked Nigerian dishes prepared daily in our Dallas kitchen. All online orders are prepared for pickup at our storefront location to ensure the highest quality, freshness, and authentic flavor.
+            Enjoy freshly cooked Nigerian dishes prepared daily in our Dallas kitchen. All
+            online orders are prepared for pickup at our storefront location to ensure the
+            highest quality, freshness, and authentic flavor.
           </p>
         </div>
 
@@ -39,7 +60,8 @@ export default function OrderOnlinePage() {
                 {siteConfig.location}
               </p>
               <p className="text-xs text-stone-500">
-                Payment processing is powered directly by Square. Orders are confirmed immediately upon placement.
+                Payment processing is powered directly by Square. Orders are confirmed
+                immediately upon placement.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3 shrink-0">
@@ -49,7 +71,7 @@ export default function OrderOnlinePage() {
                 rel="noopener noreferrer"
               >
                 <Button variant="outline" size="sm">
-                  📍 Get Directions
+                  Get Directions
                 </Button>
               </a>
               <a href={`tel:${siteConfig.phone.replace(/[^+\d]/g, "")}`}>
@@ -61,77 +83,57 @@ export default function OrderOnlinePage() {
           </div>
         </div>
 
-        {/* Catalog Synchronization Status */}
-        <div className="rounded-lg border border-border bg-surface p-8 sm:p-12 text-center max-w-2xl mx-auto shadow-subtle my-8">
-          <div className="h-14 w-14 rounded-full bg-brand-peach/30 border border-brand-peach/60 text-brand-brown flex items-center justify-center mx-auto text-2xl mb-4">
-            🍲
-          </div>
-          <Badge variant="brown" size="sm" className="mb-3">
-            Square Catalog Sync
-          </Badge>
-          <h2 className="font-serif text-2xl sm:text-3xl font-bold text-stone-900 mb-3">
-            Digital Menu Connecting to Square
-          </h2>
-          <p className="text-sm sm:text-base text-stone-600 leading-relaxed mb-6">
-            Our real-time menu items, daily portions, and prices are managed directly through our restaurant&apos;s Square account. Digital ordering integration is currently being finalized. In the meantime, you can place your immediate pickup order or catering inquiry directly by phone or email.
-          </p>
+        {/* Menu content — switches on catalog state */}
+        {catalogState.status === "not_configured" && <MenuNotConfigured />}
 
-          <div className="p-4 rounded-md bg-surface-muted border border-border-subtle text-left text-xs text-stone-600 space-y-2 mb-6">
-            <p className="font-semibold text-stone-800">
-              How Pickup Ordering Works:
+        {catalogState.status === "error" && (
+          <MenuErrorState message={catalogState.message} />
+        )}
+
+        {catalogState.status === "empty" && <MenuEmptyState />}
+
+        {catalogState.status === "ok" && (
+          <>
+            {/* Menu freshness note */}
+            <p className="text-xs text-stone-400 mb-8 text-right">
+              Menu last updated:{" "}
+              {new Date(catalogState.data.fetchedAt).toLocaleString("en-US", {
+                dateStyle: "medium",
+                timeStyle: "short",
+              })}
             </p>
-            <ul className="space-y-1.5 list-disc pl-4 text-stone-600">
-              <li>Choose your favorite dishes, portion sizes, and protein choices.</li>
-              <li>Pay securely through Square checkout.</li>
-              <li>Receive an instant order confirmation with estimated pickup ready time.</li>
-              <li>Collect your fresh, hot meal at our store: <strong>{siteConfig.location}</strong>.</li>
-            </ul>
-          </div>
+            <MenuGrid data={catalogState.data} />
+          </>
+        )}
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-            <a href={`tel:${siteConfig.phone.replace(/[^+\d]/g, "")}`} className="w-full sm:w-auto">
-              <Button size="md" variant="primary" fullWidth className="sm:w-auto shadow-warm">
-                Call Kitchen to Order: {siteConfig.phoneDisplay}
-              </Button>
-            </a>
-            <Link href={siteConfig.links.contact} className="w-full sm:w-auto">
-              <Button size="md" variant="outline" fullWidth className="sm:w-auto">
-                Contact Kitchen
-              </Button>
-            </Link>
-          </div>
-        </div>
-
-        {/* Future Category Layout Blueprint */}
+        {/* Bottom CTA — always visible */}
         <div className="mt-14 pt-8 border-t border-border-subtle">
-          <div className="text-center max-w-xl mx-auto mb-8">
-            <p className="text-xs font-semibold uppercase tracking-widest text-stone-500 mb-1">
-              Menu Categories Preview
+          <div className="rounded-lg bg-brand-brown text-white p-8 sm:p-10 text-center">
+            <h2 className="font-serif text-2xl sm:text-3xl font-bold mb-2">
+              Need Help with Your Order?
+            </h2>
+            <p className="text-brand-peach/80 text-sm sm:text-base mb-6 max-w-lg mx-auto">
+              Our team is happy to help you choose the right dishes, portion sizes, and
+              proteins. Call the kitchen or send us a message.
             </p>
-            <h3 className="font-serif text-xl sm:text-2xl font-bold text-stone-800">
-              Upcoming Online Ordering Categories
-            </h3>
-            <p className="text-xs text-stone-500 mt-1">
-              Categories will populate automatically from our verified Square Catalog.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div className="p-4 rounded border border-border-subtle bg-surface/60 text-center">
-              <p className="font-serif font-bold text-stone-800 text-sm">Rice Dishes</p>
-              <p className="text-[11px] text-stone-500 mt-0.5">Jollof, Fried Rice & Native Rice</p>
-            </div>
-            <div className="p-4 rounded border border-border-subtle bg-surface/60 text-center">
-              <p className="font-serif font-bold text-stone-800 text-sm">Traditional Soups</p>
-              <p className="text-[11px] text-stone-500 mt-0.5">Slow-cooked with native herbs</p>
-            </div>
-            <div className="p-4 rounded border border-border-subtle bg-surface/60 text-center">
-              <p className="font-serif font-bold text-stone-800 text-sm">Savory Proteins</p>
-              <p className="text-[11px] text-stone-500 mt-0.5">Beef, Goat Meat, Fish & Poultry</p>
-            </div>
-            <div className="p-4 rounded border border-border-subtle bg-surface/60 text-center">
-              <p className="font-serif font-bold text-stone-800 text-sm">Sides & Extras</p>
-              <p className="text-[11px] text-stone-500 mt-0.5">Plantains, Swallows & Beverages</p>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+              <a href={`tel:${siteConfig.phone.replace(/[^+\d]/g, "")}`}>
+                <Button
+                  size="md"
+                  className="bg-brand-orange hover:bg-brand-orange/90 text-white shadow-warm w-full sm:w-auto"
+                >
+                  Call Kitchen: {siteConfig.phoneDisplay}
+                </Button>
+              </a>
+              <Link href={siteConfig.links.contact}>
+                <Button
+                  size="md"
+                  variant="outline"
+                  className="border-brand-peach/40 text-brand-peach hover:bg-white/10 w-full sm:w-auto"
+                >
+                  Message Us
+                </Button>
+              </Link>
             </div>
           </div>
         </div>
