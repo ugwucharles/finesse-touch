@@ -41,8 +41,10 @@ export default function RootLayout({
       <body className="min-h-screen antialiased flex flex-col bg-bg text-stone-900 font-sans selection:bg-brand-peach/30 selection:text-brand-brown">
         <CartProvider>
           <Header />
-          <main className="flex-1">{children}</main>
-          <Footer />
+          <div className="pt-20 flex-1 flex flex-col">
+            <main className="flex-1">{children}</main>
+            <Footer />
+          </div>
           <CartModal />
         </CartProvider>
       </body>

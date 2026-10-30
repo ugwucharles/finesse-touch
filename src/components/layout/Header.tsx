@@ -20,7 +20,7 @@ export function Header({ className }: HeaderProps) {
 
   const navLinks = [
     { label: "Home", href: "/" },
-    { label: "Order Online", href: siteConfig.links.orderOnline },
+    { label: "Menu", href: "/menu" },
     { label: "Catering", href: siteConfig.links.catering },
     { label: "About Us", href: siteConfig.links.about },
     { label: "Contact", href: siteConfig.links.contact },
@@ -36,7 +36,7 @@ export function Header({ className }: HeaderProps) {
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 w-full border-b border-border-subtle bg-surface/95 backdrop-blur supports-[backdrop-filter]:bg-surface/90 transition-colors shadow-subtle",
+        "fixed inset-x-0 top-0 z-50 w-full border-b border-border-subtle bg-surface/95 backdrop-blur-md transition-colors shadow-subtle",
         className
       )}
     >
