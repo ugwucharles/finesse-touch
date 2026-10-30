@@ -48,8 +48,22 @@ export function CartModal() {
 
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-5 border-b border-stone-100">
-          <div className="flex items-center gap-2.5">
-            <span className="text-xl">🛍️</span>
+          <div className="flex items-center gap-3">
+            {/* Black Cart Icon */}
+            <svg
+              className="w-6 h-6 text-black shrink-0"
+              fill="none"
+              viewBox="0 0 24 24"
+              strokeWidth="2"
+              stroke="currentColor"
+              aria-hidden="true"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"
+              />
+            </svg>
             <h2 className="font-serif font-bold text-lg text-brand-brown">Your Order</h2>
             <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-peach/30 text-brand-brown">
               {itemCount} {itemCount === 1 ? "item" : "items"}
@@ -77,8 +91,21 @@ export function CartModal() {
         <div className="flex-1 overflow-y-auto px-6 divide-y divide-stone-100">
           {items.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center py-12 space-y-4">
-              <div className="w-16 h-16 rounded-full bg-brand-peach/20 flex items-center justify-center text-3xl">
-                🍽️
+              <div className="w-16 h-16 rounded-full bg-stone-100 flex items-center justify-center">
+                <svg
+                  className="w-8 h-8 text-black"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  strokeWidth="1.75"
+                  stroke="currentColor"
+                  aria-hidden="true"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"
+                  />
+                </svg>
               </div>
               <div className="space-y-1">
                 <h3 className="font-serif font-bold text-lg text-stone-800">We saved you a plate</h3>

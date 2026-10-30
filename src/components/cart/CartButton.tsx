@@ -17,7 +17,7 @@ export function CartButton({ className }: CartButtonProps) {
       onClick={openDrawer}
       aria-label={`Shopping cart with ${itemCount} items`}
       className={cn(
-        "relative inline-flex items-center justify-center p-2 rounded-md text-stone-700 hover:text-brand-orange hover:bg-surface-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange",
+        "relative inline-flex items-center justify-center p-2.5 rounded-full text-stone-700 hover:text-brand-orange hover:bg-surface-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange",
         className
       )}
     >

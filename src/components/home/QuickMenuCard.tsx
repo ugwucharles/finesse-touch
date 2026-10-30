@@ -81,10 +81,10 @@ export function QuickMenuCard({ item }: QuickMenuCardProps) {
           <button
             type="button"
             onClick={handleAddToCart}
-            className={`text-xs font-semibold px-4 py-1.5 rounded-full transition-all duration-200 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange ${
+            className={`text-xs font-bold uppercase tracking-wider px-4 py-2 rounded-full transition-all duration-200 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange cursor-pointer ${
               isAdded
                 ? "bg-brand-brown text-white"
-                : "bg-brand-orange text-white hover:bg-brand-orange/90 active:scale-95"
+                : "bg-brand-orange text-white hover:bg-brand-orange-hover hover:scale-105 active:scale-95 shadow-warm"
             }`}
           >
             {isAdded ? "Added ✓" : "Add to Cart"}

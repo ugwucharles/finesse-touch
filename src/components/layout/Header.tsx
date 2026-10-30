@@ -41,20 +41,20 @@ export function Header({ className }: HeaderProps) {
       )}
     >
       <Container size="wide">
-        <div className="flex h-20 items-center justify-between">
-          {/* Brand Logo */}
+        <div className="flex h-24 sm:h-28 items-center justify-between">
+          {/* Brand Logo - Prominently Displayed */}
           <Link
             href="/"
-            className="flex items-center group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange rounded-sm"
+            className="flex items-center group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange rounded-full py-1"
             aria-label={`${siteConfig.name} - Home`}
           >
-            <div className="relative h-16 w-16 sm:h-18 sm:w-18 shrink-0 transition-transform duration-200 group-hover:scale-105">
+            <div className="relative h-20 w-24 sm:h-24 sm:w-32 md:h-26 md:w-36 shrink-0 transition-transform duration-200 group-hover:scale-105">
               <Image
                 src="/images/logo.png"
                 alt="Finesse Touch Catering Official Logo"
                 fill
-                sizes="(max-width: 640px) 64px, 72px"
-                className="object-contain"
+                sizes="(max-width: 640px) 96px, 144px"
+                className="object-contain object-left"
                 priority
               />
             </div>
