@@ -10,143 +10,132 @@ import { ReviewsSection } from "@/components/home/ReviewsSection";
 export default function HomePage() {
   return (
     <main className="bg-[#FDFBF7]">
-      {/* ─────────────────────────────────────────────────────────────
-          1. HERO SECTION WITH ON-SCROLL ANIMATION &
-          2. PROMINENT APPETIZING FOOD IMAGE WITH "ORDER NOW" CTA
-      ───────────────────────────────────────────────────────────── */}
+      {/* 1. HERO SECTION (WITH ON SCROLL PARALLAX ANIMATION) */}
       <HeroSection />
 
-      {/* ─────────────────────────────────────────────────────────────
-          3. QUICK GLIMPSE OF TOP 5 BEST MEALS (WITH "ADD TO CART")
-      ───────────────────────────────────────────────────────────── */}
-      <section id="best-meals" className="py-16 sm:py-20 bg-[#FDFBF7] scroll-mt-28">
+      {/* 2. TOP 5 BEST MEALS (SCROLLED BY THE SIDE VERTICALLY) */}
+      <section id="best-meals" className="py-16 sm:py-24 bg-[#FDFBF7] scroll-mt-24">
         <Container size="wide">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand-orange">
-                Today&apos;s Signature Plates
-              </p>
-              <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-stone-900 mt-2 leading-tight">
-                Top 5 Best Meals
-              </h2>
-              <p className="text-stone-600 text-sm sm:text-base mt-2 max-w-lg leading-relaxed">
-                Handcrafted daily in our Dallas kitchen. Tap &ldquo;Add to Cart&rdquo; to order for quick storefront pickup.
-              </p>
-            </div>
-            <div className="shrink-0">
-              <Link
-                href={siteConfig.links.orderOnline}
-                className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand-orange hover:text-brand-orange-hover border-b-2 border-brand-orange pb-1 transition-all"
-              >
-                <span>View Full Menu</span>
-                <span>&rarr;</span>
-              </Link>
-            </div>
-          </div>
-
           <QuickMenuGlimpse />
         </Container>
       </section>
 
-      {/* ─────────────────────────────────────────────────────────────
-          4. DEDICATED CATERING SECTION (NOT KITCHEN INTRO)
-      ───────────────────────────────────────────────────────────── */}
-      <section id="catering" className="py-20 sm:py-24 bg-[#F5EEE4] border-y border-stone-200/70 scroll-mt-28">
+      {/* 3. REDESIGNED SIGNATURE CATERING SECTION */}
+      <section id="catering" className="py-20 sm:py-28 bg-[#F6EFE5] border-y border-stone-200/80 scroll-mt-24 relative overflow-hidden">
         <Container size="wide">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-            {/* Catering Copy */}
-            <div className="lg:col-span-7 space-y-6">
-              <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-brown text-brand-peach text-xs font-bold uppercase tracking-widest">
-                Full-Service &bull; Drop-Off &bull; Party Trays
-              </span>
+          {/* Header */}
+          <div className="max-w-2xl mb-12 sm:mb-16 space-y-3">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand-orange">
+              Signature Event Catering
+            </p>
+            <h2 className="font-serif text-3xl sm:text-5xl font-bold text-stone-900 leading-tight">
+              Full Service Catering for Your Special Occasion
+            </h2>
+            <p className="text-stone-700 text-base sm:text-lg leading-relaxed">
+              From elegant weddings and milestone celebrations to corporate galas and family reunions,
+              we bring the warmth, soul, and authentic craftsmanship of Nigerian hospitality to your table
+              across Dallas Fort Worth.
+            </p>
+          </div>
 
-              <h2 className="font-serif text-3xl sm:text-5xl font-bold text-stone-900 leading-tight">
-                Let Us Cater Your Special Occasion
-              </h2>
-
-              <p className="text-base sm:text-lg text-stone-700 leading-relaxed">
-                From unforgettable weddings and milestone birthdays to corporate galas and family reunions,
-                Finesse Touch Catering brings authentic Nigerian culinary craftsmanship and warm hospitality
-                to your event table across Dallas-Fort Worth.
-              </p>
-
-              {/* Catering Pillars */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
-                {[
-                  { title: "Weddings & Galas", desc: "Plated multi-course service and elevated warm buffet presentation." },
-                  { title: "Party Pans & Trays", desc: "Generous half and full pans ready for convenient drop-off or pickup." },
-                  { title: "Live Food Stations", desc: "Interactive chef-attended stations for hot small chops, suya, and jollof." },
-                  { title: "Corporate Luncheons", desc: "Reliable, beautifully packaged spreads for business meetings and events." },
-                ].map((item, idx) => (
-                  <div key={idx} className="bg-white/80 backdrop-blur-sm rounded-2xl p-4 border border-stone-200/80 shadow-xs space-y-1">
-                    <p className="font-bold text-sm text-stone-900 flex items-center gap-2">
-                      <span className="text-brand-orange">✦</span>
-                      <span>{item.title}</span>
-                    </p>
-                    <p className="text-xs text-stone-600 leading-relaxed">{item.desc}</p>
-                  </div>
-                ))}
+          {/* Grid Layout: Visual Showcase + Service Offerings */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            {/* Visual Image Card with Floating Accolade */}
+            <div className="lg:col-span-6 relative">
+              <div className="relative aspect-[4/3] rounded-3xl overflow-hidden shadow-2xl border border-stone-300/80 bg-stone-900 group">
+                <Image
+                  src="/images/catering-banquet.jpg"
+                  alt="Celebration banquet presentation by Finesse Touch Catering"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover group-hover:scale-105 transition-transform duration-700"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
+                <div className="absolute bottom-6 left-6 right-6 text-white space-y-1">
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-brand-peach">
+                    Dallas Fort Worth Metroplex
+                  </span>
+                  <p className="font-serif text-lg font-bold leading-snug">
+                    Extraordinary food. Authentic warmth. Memorable hospitality.
+                  </p>
+                </div>
               </div>
+            </div>
 
-              {/* Call to action */}
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-2">
+            {/* Service Offerings */}
+            <div className="lg:col-span-6 space-y-5">
+              {[
+                {
+                  title: "Full Service Event Catering",
+                  desc: "Complete dining coordination including plated service, elevated warm buffets, and dedicated professional on site culinary staff.",
+                  icon: "✦",
+                },
+                {
+                  title: "Party Pans and Trays",
+                  desc: "Generous half and full pans of slow simmered Jollof rice, savory native soups, and spiced grilled proteins ready for drop off or pickup.",
+                  icon: "✦",
+                },
+                {
+                  title: "Interactive Live Stations",
+                  desc: "Chef attended live stations preparing hot suya skewers, small chops, and traditional favorites right before your guests.",
+                  icon: "✦",
+                },
+                {
+                  title: "Corporate and Business Luncheons",
+                  desc: "Punctual, beautifully packaged executive meals and buffet spreads designed to impress clients and team members.",
+                  icon: "✦",
+                },
+              ].map((item, idx) => (
+                <div
+                  key={idx}
+                  className="bg-white/80 backdrop-blur-sm rounded-2xl p-5 border border-stone-200/90 shadow-xs hover:border-brand-peach transition-all space-y-1.5"
+                >
+                  <h3 className="font-bold text-stone-900 text-base flex items-center gap-2">
+                    <span className="text-brand-orange">{item.icon}</span>
+                    <span>{item.title}</span>
+                  </h3>
+                  <p className="text-xs sm:text-sm text-stone-600 leading-relaxed pl-5">
+                    {item.desc}
+                  </p>
+                </div>
+              ))}
+
+              {/* Action Buttons */}
+              <div className="pt-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
                 <Link
                   href={siteConfig.links.catering}
-                  className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-brand-orange text-white text-xs sm:text-sm font-bold uppercase tracking-wider shadow-warm hover:bg-brand-orange-hover hover:scale-[1.02] active:scale-[0.98] transition-all duration-300"
+                  className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-brand-orange text-white text-xs sm:text-sm font-bold uppercase tracking-wider shadow-warm hover:bg-brand-orange-hover hover:scale-105 active:scale-95 transition-all duration-300"
                 >
-                  Inquire About Catering &rarr;
+                  <span>Inquire About Catering</span>
+                  <span>&rarr;</span>
                 </Link>
                 <a
-                  href={`tel:${siteConfig.phone}`}
-                  className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-white text-brand-brown border border-stone-300 text-xs sm:text-sm font-semibold uppercase tracking-wider hover:bg-stone-50 transition-all duration-300"
+                  href={`tel:${siteConfig.phone.replace(/[^+\d]/g, "")}`}
+                  className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-white text-stone-800 border border-stone-300 text-xs sm:text-sm font-semibold uppercase tracking-wider hover:bg-stone-50 transition-all duration-300"
                 >
                   Call ({siteConfig.phoneDisplay})
                 </a>
               </div>
             </div>
-
-            {/* Catering Image Card */}
-            <div className="lg:col-span-5 relative">
-              <div className="relative aspect-[4/3] rounded-3xl overflow-hidden shadow-xl border border-stone-200 bg-stone-900 group">
-                <Image
-                  src="/images/catering-banquet.jpg"
-                  alt="Celebration banquet presentation by Finesse Touch Catering"
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 40vw"
-                  className="object-cover group-hover:scale-105 transition-transform duration-700"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
-                <div className="absolute bottom-6 left-6 right-6 text-white space-y-1">
-                  <span className="text-[11px] font-bold uppercase tracking-widest text-brand-peach">
-                    Dallas-Fort Worth Metroplex
-                  </span>
-                  <p className="font-serif text-lg font-bold leading-snug">
-                    Extraordinary cuisine. Authentic warmth. Memorable moments.
-                  </p>
-                </div>
-              </div>
-            </div>
           </div>
         </Container>
       </section>
 
-      {/* ─────────────────────────────────────────────────────────────
-          5. ABOUT US SECTION (BRAND MISSION & NIGERIAN SOURCING)
-      ───────────────────────────────────────────────────────────── */}
-      <section id="about" className="py-20 sm:py-24 bg-brand-brown text-white relative overflow-hidden">
+      {/* 4. ABOUT US SECTION (BRAND MISSION) */}
+      <section id="about" className="py-20 sm:py-28 bg-brand-brown text-white relative overflow-hidden">
         <Container size="default">
           <div className="max-w-3xl mx-auto text-center space-y-6">
             <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-brand-peach/80">
-              Our Mission &bull; Finesse Touch Catering
+              Our Mission and Story
             </span>
 
             <h2 className="font-serif text-3xl sm:text-5xl font-bold text-white leading-tight">
-              A Bridge Back to Culture, Community &amp; Memory
+              A Bridge Back to Culture, Community and Memory
             </h2>
 
             <p className="text-brand-peach/90 text-base sm:text-lg leading-relaxed">
               Our story began with a simple belief: <strong className="text-white">food carries memory</strong>.
-              For many in the diaspora, the taste of home is more than a craving — it is a bridge to family,
+              For many in the diaspora, the taste of home is more than a craving, it is a bridge to family,
               childhood, culture, and belonging. We created our kitchen to be that bridge.
             </p>
 
@@ -175,22 +164,18 @@ export default function HomePage() {
         </Container>
       </section>
 
-      {/* ─────────────────────────────────────────────────────────────
-          6. REVIEWS & TESTIMONIALS SECTION (RIGHT AFTER ABOUT US)
-      ───────────────────────────────────────────────────────────── */}
+      {/* 5. GUEST REVIEWS AND TESTIMONIALS (RIGHT AFTER ABOUT US) */}
       <ReviewsSection />
 
-      {/* ─────────────────────────────────────────────────────────────
-          7. VERIFIED CONTACT & DALLAS STOREFRONT LOCATION
-      ───────────────────────────────────────────────────────────── */}
+      {/* 6. VERIFIED CONTACT AND STOREFRONT LOCATION */}
       <section id="contact" className="py-20 sm:py-24 bg-white border-t border-stone-200">
         <Container size="default">
           <div className="text-center space-y-3 mb-12">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand-orange">
-              Storefront Pickup &bull; Dallas, Texas
+              Storefront Pickup in Dallas Texas
             </p>
             <h2 className="font-serif text-3xl sm:text-4xl font-bold text-stone-900">
-              Visit Our Kitchen &amp; Storefront
+              Visit Our Kitchen and Storefront
             </h2>
             <p className="text-stone-600 text-sm sm:text-base max-w-md mx-auto leading-relaxed">
               Convenient pickup on Regal Row in Dallas. Hot, authentic meals ready when you arrive.
@@ -215,7 +200,7 @@ export default function HomePage() {
 
             {/* Phone */}
             <a
-              href={`tel:${siteConfig.phone}`}
+              href={`tel:${siteConfig.phone.replace(/[^+\d]/g, "")}`}
               className="p-7 rounded-3xl border border-stone-200/80 bg-stone-50/70 text-center space-y-2.5 hover:border-brand-peach hover:shadow-md transition-all group"
             >
               <span className="text-3xl block">📞</span>
@@ -223,7 +208,7 @@ export default function HomePage() {
               <p className="text-xs sm:text-sm text-stone-600 font-semibold group-hover:text-brand-orange transition-colors">
                 {siteConfig.phoneDisplay}
               </p>
-              <p className="text-[11px] text-stone-400">Order pickup &amp; catering inquiries</p>
+              <p className="text-[11px] text-stone-400">Order pickup and catering inquiries</p>
             </a>
 
             {/* Email */}

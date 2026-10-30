@@ -80,7 +80,7 @@ export function ReviewsSection() {
             What Our Guests Say
           </h2>
           <p className="text-stone-600 text-sm sm:text-base leading-relaxed">
-            Real stories from our dinner patrons, catering hosts, and families across Dallas-Fort Worth.
+            Real stories from our dinner patrons, catering hosts, and families across Dallas Fort Worth.
           </p>
           <div className="flex items-center justify-center gap-1.5 pt-1 text-brand-orange text-lg">
             <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>

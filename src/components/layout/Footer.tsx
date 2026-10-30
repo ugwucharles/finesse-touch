@@ -28,11 +28,11 @@ export function Footer() {
               </span>
             </Link>
             <p className="font-serif italic text-brand-orange text-sm">
-              &ldquo;{siteConfig.tagline}&rdquo; &mdash; <span className="font-sans font-medium text-xs uppercase tracking-wider">{siteConfig.brandSubtagline}</span>
+              &ldquo;{siteConfig.tagline}&rdquo;
             </p>
             <p className="text-sm text-stone-600 max-w-md leading-relaxed">
               Authentic Nigerian culinary heritage, crafted with warmth, hospitality, and dedication.
-              Serving Dallas-Fort Worth with memorable dining and bespoke catering.
+              Serving Dallas Fort Worth with memorable dining and bespoke catering.
             </p>
             <div className="pt-2 text-xs text-stone-600 space-y-1.5">
               <p className="flex items-start gap-2">

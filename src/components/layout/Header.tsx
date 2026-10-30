@@ -41,20 +41,20 @@ export function Header({ className }: HeaderProps) {
       )}
     >
       <Container size="wide">
-        <div className="flex h-24 sm:h-28 items-center justify-between">
-          {/* Brand Logo - Prominently Displayed */}
+        <div className="flex h-20 items-center justify-between">
+          {/* Brand Logo - Bigger size without increasing header height */}
           <Link
             href="/"
-            className="flex items-center group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange rounded-full py-1"
-            aria-label={`${siteConfig.name} - Home`}
+            className="flex items-center group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange rounded-full py-0.5 overflow-visible"
+            aria-label={`${siteConfig.name} Home`}
           >
-            <div className="relative h-20 w-24 sm:h-24 sm:w-32 md:h-26 md:w-36 shrink-0 transition-transform duration-200 group-hover:scale-105">
+            <div className="relative h-16 w-36 sm:h-17 sm:w-44 md:h-18 md:w-52 shrink-0 transition-transform duration-200 group-hover:scale-105">
               <Image
                 src="/images/logo.png"
                 alt="Finesse Touch Catering Official Logo"
                 fill
-                sizes="(max-width: 640px) 96px, 144px"
-                className="object-contain object-left"
+                sizes="(max-width: 640px) 144px, 208px"
+                className="object-contain object-left scale-110 sm:scale-120 origin-left"
                 priority
               />
             </div>
@@ -98,21 +98,34 @@ export function Header({ className }: HeaderProps) {
               </Link>
             </div>
 
-            {/* Mobile Menu Toggle */}
+            {/* Mobile Menu Toggle - Modern Animated Hamburger Icon */}
             <button
               type="button"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               aria-expanded={isMobileMenuOpen}
               aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-              className="md:hidden inline-flex items-center justify-center p-2 rounded text-stone-700 hover:text-brand-orange hover:bg-surface-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
+              className="md:hidden relative flex flex-col items-center justify-center h-10 w-10 sm:h-11 sm:w-11 rounded-full bg-surface-muted hover:bg-brand-peach/30 border border-border-subtle text-stone-800 transition-all duration-300 shadow-sm active:scale-95 cursor-pointer"
             >
-              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                {isMobileMenuOpen ? (
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                ) : (
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
-                )}
-              </svg>
+              <div className="w-4 h-3.5 flex flex-col justify-between items-center relative">
+                <span
+                  className={cn(
+                    "w-4 h-[2px] bg-current rounded-full transition-all duration-300 ease-in-out transform origin-center",
+                    isMobileMenuOpen && "rotate-45 translate-y-[6px]"
+                  )}
+                />
+                <span
+                  className={cn(
+                    "w-3 h-[2px] bg-current rounded-full transition-all duration-300 ease-in-out self-end",
+                    isMobileMenuOpen && "opacity-0 translate-x-1.5"
+                  )}
+                />
+                <span
+                  className={cn(
+                    "w-4 h-[2px] bg-current rounded-full transition-all duration-300 ease-in-out transform origin-center",
+                    isMobileMenuOpen && "-rotate-45 -translate-y-[6px]"
+                  )}
+                />
+              </div>
             </button>
           </div>
         </div>
