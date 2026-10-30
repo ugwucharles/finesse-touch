@@ -21,6 +21,7 @@ export function QuickMenuCard({ item, priority = false }: QuickMenuCardProps) {
   };
 
   const [isAdded, setIsAdded] = useState(false);
+  const [imgError, setImgError] = useState(false);
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -40,68 +41,65 @@ export function QuickMenuCard({ item, priority = false }: QuickMenuCardProps) {
   };
 
   return (
-    <article className="group bg-white rounded-2xl p-3 sm:p-4 border border-stone-200/80 shadow-xs hover:shadow-md hover:border-brand-peach transition-all duration-300 flex flex-col sm:flex-row items-start sm:items-center gap-3.5 sm:gap-4 w-full">
+    <div
+      onClick={handleAddToCart}
+      className="w-[285px] sm:w-[325px] md:w-[350px] shrink-0 snap-start bg-white rounded-2xl p-3 sm:p-3.5 shadow-xs hover:shadow-md transition-all duration-300 border border-stone-200/90 flex gap-3 sm:gap-3.5 items-center group relative cursor-pointer"
+    >
       {/* Thumbnail */}
-      <div className="relative w-full sm:w-24 sm:h-24 md:w-28 md:h-28 aspect-[16/10] sm:aspect-square rounded-xl overflow-hidden shrink-0 bg-stone-100">
-        {item.imageUrl ? (
+      <div className="relative shrink-0 rounded-xl overflow-hidden bg-stone-100 w-[72px] h-[72px] sm:w-[80px] sm:h-[80px]">
+        {item.imageUrl && !imgError ? (
           <Image
             src={item.imageUrl}
             alt={item.name}
             fill
             priority={priority}
-            sizes="(max-width: 640px) 100vw, 112px"
-            className="object-cover group-hover:scale-105 transition-transform duration-500"
+            sizes="80px"
+            onError={() => setImgError(true)}
+            className="object-cover group-hover:scale-105 transition-transform duration-300"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-stone-300">
-            <span className="text-3xl">🍲</span>
+          <div className="w-full h-full bg-gradient-to-br from-amber-50 to-orange-50 flex flex-col items-center justify-center p-1 text-center">
+            <span className="text-xl">🍲</span>
           </div>
-        )}
-        {item.categoryName && (
-          <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-black/60 text-white backdrop-blur-sm sm:hidden">
-            {item.categoryName}
-          </span>
         )}
       </div>
 
       {/* Details */}
-      <div className="flex-1 min-w-0 space-y-1.5 w-full">
-        <div className="flex items-center justify-between gap-2">
-          <h3 className="font-serif font-bold text-stone-900 text-sm sm:text-base leading-snug group-hover:text-brand-orange transition-colors line-clamp-1">
-            {item.name}
-          </h3>
-          {item.categoryName && (
-            <span className="hidden sm:inline-block px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-brand-peach/30 text-brand-brown shrink-0">
-              {item.categoryName}
-            </span>
-          )}
-        </div>
-
+      <div className="flex-1 min-w-0 pr-1 space-y-0.5 sm:space-y-1">
+        <h3 className="text-xs sm:text-sm font-bold text-stone-900 leading-snug line-clamp-1 group-hover:text-brand-orange transition-colors">
+          {item.name}
+        </h3>
         {item.description && (
-          <p className="text-xs text-stone-500 line-clamp-2 leading-relaxed">
+          <p className="text-[10px] sm:text-xs text-stone-500 line-clamp-1 leading-relaxed">
             {item.description}
           </p>
         )}
-
-        {/* Price & Action */}
-        <div className="pt-1 flex items-center justify-between gap-3">
-          <span className="font-serif font-bold text-brand-orange text-base sm:text-lg">
-            {formatCurrency(defaultVariation.priceAmount || item.priceAmount)}
-          </span>
-
-          <button
-            type="button"
-            onClick={handleAddToCart}
-            className={`text-xs font-bold uppercase tracking-wider px-5 py-2 rounded-full transition-all duration-200 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange cursor-pointer shrink-0 ${
-              isAdded
-                ? "bg-brand-brown text-white"
-                : "bg-brand-orange text-white hover:bg-brand-orange-hover hover:scale-105 active:scale-95 shadow-warm"
-            }`}
-          >
-            {isAdded ? "Added ✓" : "Add to Cart"}
-          </button>
-        </div>
+        <p className="text-xs sm:text-sm font-black text-brand-orange">
+          {formatCurrency(defaultVariation.priceAmount || item.priceAmount)}
+        </p>
       </div>
-    </article>
+
+      {/* Quick Add Pill Button */}
+      <button
+        type="button"
+        onClick={handleAddToCart}
+        aria-label={`Add ${item.name} to cart`}
+        className={`shrink-0 w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center transition-all shadow-xs hover:scale-105 active:scale-95 cursor-pointer ${
+          isAdded
+            ? "bg-emerald-600 text-white"
+            : "bg-brand-orange text-white hover:bg-brand-orange-hover shadow-brand-orange/20"
+        }`}
+      >
+        {isAdded ? (
+          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        ) : (
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+        )}
+      </button>
+    </div>
   );
 }

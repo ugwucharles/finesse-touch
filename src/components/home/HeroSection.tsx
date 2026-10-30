@@ -84,7 +84,7 @@ export function HeroSection() {
             {/* CTAs */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-2">
               <Link
-                href="#best-meals"
+                href="#featured-menu"
                 className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-brand-orange text-white text-sm font-bold uppercase tracking-wider shadow-warm hover:bg-brand-orange-hover hover:scale-[1.02] active:scale-[0.98] transition-all duration-300"
               >
                 Order Now

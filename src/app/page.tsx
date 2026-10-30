@@ -13,8 +13,8 @@ export default function HomePage() {
       {/* 1. HERO SECTION (WITH ON SCROLL PARALLAX ANIMATION) */}
       <HeroSection />
 
-      {/* 2. TOP 5 BEST MEALS (SCROLLED BY THE SIDE VERTICALLY) */}
-      <section id="best-meals" className="py-16 sm:py-24 bg-[#FDFBF7] scroll-mt-24">
+      {/* 2. FEATURED MENU SECTION (HORIZONTALLY SCROLLED CAROUSEL) */}
+      <section id="featured-menu" className="py-16 sm:py-20 bg-[#FDFBF7] scroll-mt-24 overflow-hidden">
         <Container size="wide">
           <QuickMenuGlimpse />
         </Container>
