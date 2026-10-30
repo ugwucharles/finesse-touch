@@ -34,15 +34,15 @@ function SuccessContent() {
 
         if (res.ok && data.order) {
           setOrderDetails(data.order);
-          // If payment is verified completed, clear the shopping cart
+          // Only clear cart when payment is authoritatively COMPLETED
           if (data.order.paymentStatus === "COMPLETED") {
             clearCart();
           }
         } else {
-          setError(data.error || "Order verification was not completed.");
+          setError(data.error || "Order payment verification could not be completed.");
         }
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : "Verification request failed.";
+        const msg = err instanceof Error ? err.message : "Payment verification request failed.";
         setError(msg);
       } finally {
         setIsLoading(false);
@@ -66,16 +66,103 @@ function SuccessContent() {
     );
   }
 
+  // 1. Missing Order Reference (Direct Navigation)
+  if (!orderId) {
+    return (
+      <div className="py-12 sm:py-20">
+        <Container size="default">
+          <div className="max-w-xl mx-auto text-center space-y-6">
+            <div className="w-16 h-16 rounded-full bg-stone-100 text-stone-600 mx-auto flex items-center justify-center text-2xl font-bold">
+              ℹ
+            </div>
+            <h1 className="font-serif text-3xl font-bold text-brand-brown">
+              No Order Specified
+            </h1>
+            <p className="text-sm sm:text-base text-stone-600">
+              We could not find an active order reference. If you were placing an order, please browse our menu or check your cart.
+            </p>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+              <Link href={siteConfig.links.menu} className="w-full sm:w-auto">
+                <Button variant="primary" fullWidth size="md">
+                  Browse Menu
+                </Button>
+              </Link>
+              <Link href={siteConfig.links.cart} className="w-full sm:w-auto">
+                <Button variant="outline" fullWidth size="md">
+                  View Shopping Cart
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </Container>
+      </div>
+    );
+  }
+
+  // 2. Unverified, Failed or Canceled Payment (Do NOT simulate false success)
+  const isCompleted = orderDetails?.paymentStatus === "COMPLETED";
+  const isPending = orderDetails?.paymentStatus === "PENDING";
+  const isFailed = error || orderDetails?.paymentStatus === "FAILED" || orderDetails?.state === "CANCELED";
+
+  if (!isCompleted) {
+    return (
+      <div className="py-12 sm:py-20">
+        <Container size="default">
+          <div className="max-w-2xl mx-auto space-y-8">
+            <div className="text-center space-y-3">
+              <div
+                className={`w-16 h-16 rounded-full mx-auto flex items-center justify-center text-3xl ${
+                  isPending
+                    ? "bg-amber-50 text-amber-600 border border-amber-200"
+                    : "bg-red-50 text-red-600 border border-red-200"
+                }`}
+              >
+                {isPending ? "⏳" : "⚠"}
+              </div>
+              <h1 className="font-serif text-3xl sm:text-4xl font-bold text-brand-brown">
+                {isPending ? "Payment Processing" : "Payment Not Verified"}
+              </h1>
+              <p className="text-sm sm:text-base text-stone-600">
+                {isPending
+                  ? "Your payment is currently being processed by Square. Once captured, our kitchen will prepare your pickup order. Please do not re-charge to prevent duplicate transactions."
+                  : "We could not verify payment capture for this order. Your shopping cart has been preserved."}
+              </p>
+            </div>
+
+            <Alert
+              variant={isPending ? "warning" : "error"}
+              title={isPending ? "Order Status: Pending" : "Verification Notice"}
+            >
+              {error ||
+                (isPending
+                  ? "Payment authorization received. Verification in progress with Square."
+                  : "Square payment was canceled or not completed. If you believe this is in error, please contact our kitchen directly.")}
+            </Alert>
+
+            {/* Preserved Action Options */}
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+              <Link href={siteConfig.links.checkout} className="w-full sm:w-auto">
+                <Button variant="primary" fullWidth size="md">
+                  Return to Checkout
+                </Button>
+              </Link>
+              <a href={`tel:${siteConfig.phone.replace(/[^+\d]/g, "")}`} className="w-full sm:w-auto">
+                <Button variant="outline" fullWidth size="md">
+                  Call Kitchen: {siteConfig.phoneDisplay}
+                </Button>
+              </a>
+            </div>
+          </div>
+        </Container>
+      </div>
+    );
+  }
+
+  // 3. Authentically Verified Completed Payment
   return (
     <div className="py-8 sm:py-12">
       <Container size="default">
         <div className="max-w-2xl mx-auto space-y-8">
-          {error && (
-            <Alert variant="warning" title="Verification Notice">
-              {error} If you completed payment in Square, your receipt has been emailed by Square and our kitchen is preparing your order.
-            </Alert>
-          )}
-
           {/* Status Header */}
           <div className="text-center space-y-3">
             <div className="w-16 h-16 rounded-full bg-status-success-bg border border-status-success-border text-status-success-text mx-auto flex items-center justify-center text-3xl">

@@ -40,6 +40,14 @@ export function Header({ className }: HeaderProps) {
         className
       )}
     >
+      {/* Skip to Content Accessible Link */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 z-50 px-4 py-2 bg-brand-orange text-white text-xs font-bold uppercase tracking-wider rounded-full shadow-lg outline-none ring-2 ring-white"
+      >
+        Skip to main content
+      </a>
+
       <Container size="wide">
         <div className="flex h-20 items-center justify-between">
           {/* Brand Logo - Bigger size without increasing header height */}
@@ -103,6 +111,7 @@ export function Header({ className }: HeaderProps) {
               type="button"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               aria-expanded={isMobileMenuOpen}
+              aria-controls="mobile-nav"
               aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
               className="md:hidden relative flex flex-col items-center justify-center h-10 w-10 sm:h-11 sm:w-11 rounded-full bg-surface-muted hover:bg-brand-peach/30 border border-border-subtle text-stone-800 transition-all duration-300 shadow-sm active:scale-95 cursor-pointer"
             >
@@ -133,6 +142,7 @@ export function Header({ className }: HeaderProps) {
         {/* Mobile Navigation Dropdown */}
         {isMobileMenuOpen && (
           <nav
+            id="mobile-nav"
             className="md:hidden border-t border-border-subtle py-4 space-y-2"
             aria-label="Mobile navigation"
           >

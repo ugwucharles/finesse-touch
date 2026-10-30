@@ -13,6 +13,22 @@ import { FormField } from "@/components/ui/FormField";
 export const metadata: Metadata = {
   title: `Contact Us & Location | ${siteConfig.name} | Dallas, TX`,
   description: `Visit Finesse Touch Catering at ${siteConfig.location}. Call ${siteConfig.phoneDisplay} or email ${siteConfig.email} for food orders, catering consultations, and inquiries.`,
+  alternates: {
+    canonical: "/contact",
+  },
+  openGraph: {
+    title: "Contact & Store Location | Finesse Touch Catering",
+    description: `Storefront pickup & catering consultations at ${siteConfig.location}. Phone: ${siteConfig.phoneDisplay}.`,
+    url: "/contact",
+    type: "website",
+    images: ["/images/catering-banquet.jpg"],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Contact Finesse Touch Catering",
+    description: `Call ${siteConfig.phoneDisplay} or visit us in Dallas, TX.`,
+    images: ["/images/catering-banquet.jpg"],
+  },
 };
 
 export default function ContactPage() {

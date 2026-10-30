@@ -11,6 +11,30 @@ export const metadata: Metadata = {
   title: `About Us & Our Story | ${siteConfig.name} | Dallas, TX`,
   description:
     "Discover the story behind Finesse Touch Catering in Dallas, Texas. Dedicated to bridging the diaspora with authentically sourced Nigerian cuisine, cherished family recipes, and the comfort of home.",
+  alternates: {
+    canonical: "/about",
+  },
+  openGraph: {
+    title: "About Our Story & Mission | Finesse Touch Catering",
+    description:
+      "Bridging the diaspora with authentically sourced Nigerian cuisine and cherished family recipes in Dallas, Texas.",
+    url: "/about",
+    type: "website",
+    images: [
+      {
+        url: "/images/about-hospitality.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Nigerian culinary hospitality at Finesse Touch Catering",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "About Us | Finesse Touch Catering",
+    description: "Authentic Nigerian dining and culinary heritage in Dallas, TX.",
+    images: ["/images/about-hospitality.jpg"],
+  },
 };
 
 export default function AboutPage() {

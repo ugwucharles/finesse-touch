@@ -762,7 +762,11 @@ export const SquareService = {
                 paymentStatus = "COMPLETED";
                 completedPaymentId = tender.payment_id;
                 break;
-              } else if (pay.status === "FAILED" || !isValidPayment) {
+              } else if (pay.status === "APPROVED") {
+                // Square: APPROVED represents authorized but not yet captured.
+                // Must NOT be treated as COMPLETED before capture.
+                paymentStatus = "PENDING";
+              } else if (pay.status === "FAILED" || pay.status === "CANCELED" || !isValidPayment) {
                 paymentStatus = "FAILED";
               }
             }
@@ -773,9 +777,11 @@ export const SquareService = {
       }
     }
 
-    // In Square, orders marked state "OPEN" or "COMPLETED" after payment link checkout
-    // have had tenders processed. If tender payment check succeeded, it is COMPLETED.
-    if (order.state === "COMPLETED" && paymentStatus === "PENDING") {
+    // In Square, orders marked state "COMPLETED" without separate individual tenders
+    // represent captured transactions. If tenders are present with uncaptured payment,
+    // paymentStatus remains PENDING until captured.
+    const hasIndividualTenders = Boolean(order.tenders && order.tenders.length > 0);
+    if (order.state === "COMPLETED" && paymentStatus === "PENDING" && !hasIndividualTenders) {
       paymentStatus = "COMPLETED";
     }
 
