@@ -43,9 +43,9 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     };
 
     const sizeStyles = {
-      sm: "text-xs px-3 py-1.5 rounded-sm gap-1.5 h-8",
-      md: "text-sm px-4 py-2 rounded gap-2 h-10",
-      lg: "text-base px-6 py-3 rounded-md gap-2.5 h-12",
+      sm: "text-xs px-4 py-1.5 rounded-full gap-1.5 h-8",
+      md: "text-sm px-5 py-2 rounded-full gap-2 h-10",
+      lg: "text-base px-7 py-3 rounded-full gap-2.5 h-12",
     };
 
     const widthStyle = fullWidth ? "w-full" : "";
