@@ -9,7 +9,7 @@ import { ReviewsSection } from "@/components/home/ReviewsSection";
 
 export default function HomePage() {
   return (
-    <main className="bg-[#FDFBF7]">
+    <div className="bg-[#FDFBF7]">
       {/* 1. HERO SECTION (WITH ON SCROLL PARALLAX ANIMATION) */}
       <HeroSection />
 
@@ -226,6 +226,6 @@ export default function HomePage() {
           </div>
         </Container>
       </section>
-    </main>
+    </div>
   );
 }

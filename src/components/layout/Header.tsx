@@ -36,7 +36,7 @@ export function Header({ className }: HeaderProps) {
   return (
     <header
       className={cn(
-        "fixed inset-x-0 top-0 z-50 w-full border-b border-border-subtle bg-surface/95 backdrop-blur-md transition-colors shadow-subtle",
+        "fixed inset-x-0 top-0 z-50 w-full border-b border-stone-200/90 bg-white/95 backdrop-blur-md transition-colors shadow-xs",
         className
       )}
     >
