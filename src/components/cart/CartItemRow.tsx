@@ -22,19 +22,27 @@ export function CartItemRow({
   const lineTotal = item.unitPriceAmount * item.quantity;
 
   return (
-    <div className="flex items-center gap-3.5 py-3 border-b border-border-subtle last:border-b-0">
+    <div
+      className={`flex items-center border-b border-border-subtle last:border-b-0 ${
+        compact ? "gap-3 py-2.5" : "gap-3.5 py-3"
+      }`}
+    >
       {/* Thumbnail */}
-      <div className="relative h-16 w-16 shrink-0 rounded-lg overflow-hidden bg-brand-peach/20 border border-border-subtle">
+      <div
+        className={`relative shrink-0 rounded-lg overflow-hidden bg-brand-peach/20 border border-border-subtle ${
+          compact ? "h-12 w-12" : "h-16 w-16"
+        }`}
+      >
         {item.imageUrl ? (
           <Image
             src={item.imageUrl}
             alt={item.name}
             fill
-            sizes="64px"
+            sizes={compact ? "48px" : "64px"}
             className="object-cover"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-xl opacity-40">
+          <div className="flex h-full w-full items-center justify-center text-lg opacity-40">
             🍽️
           </div>
         )}
@@ -43,8 +51,12 @@ export function CartItemRow({
       {/* Info & Quantity */}
       <div className="flex-1 min-w-0">
         <div className="flex items-start justify-between gap-2">
-          <div>
-            <h3 className="font-serif font-bold text-stone-900 text-sm sm:text-base leading-tight truncate">
+          <div className="min-w-0">
+            <h3
+              className={`font-serif font-bold text-stone-900 leading-tight truncate ${
+                compact ? "text-xs sm:text-sm" : "text-sm sm:text-base"
+              }`}
+            >
               {item.name}
             </h3>
             {item.variationName && item.variationName !== "Regular" && (
@@ -53,17 +65,21 @@ export function CartItemRow({
               </span>
             )}
           </div>
-          <span className="font-semibold text-stone-900 text-sm tabular-nums">
+          <span
+            className={`font-semibold text-stone-900 tabular-nums shrink-0 ${
+              compact ? "text-xs sm:text-sm" : "text-sm"
+            }`}
+          >
             {formatCurrency(lineTotal)}
           </span>
         </div>
 
-        <div className="flex items-center justify-between gap-3 mt-2.5">
+        <div className={`flex items-center justify-between gap-3 ${compact ? "mt-1.5" : "mt-2.5"}`}>
           <QuantityControl
             value={item.quantity}
             min={1}
             max={99}
-            size={compact ? "sm" : "sm"}
+            size="sm"
             onIncrement={() => onUpdateQuantity(item.id, item.quantity + 1)}
             onDecrement={() => onUpdateQuantity(item.id, item.quantity - 1)}
           />
@@ -71,7 +87,7 @@ export function CartItemRow({
           <button
             type="button"
             onClick={() => onRemove(item.id)}
-            className="text-xs text-stone-400 hover:text-status-error-text transition-colors underline-offset-2 hover:underline p-1"
+            className="text-[11px] text-stone-500 hover:text-status-error-text transition-colors underline-offset-2 hover:underline p-1"
             aria-label={`Remove ${item.name} from cart`}
           >
             Remove

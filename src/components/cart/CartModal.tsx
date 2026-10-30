@@ -99,14 +99,14 @@ export function CartModal() {
       {/* Modal Panel */}
       <div
         ref={modalRef}
-        className="relative w-full max-w-md bg-white rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden animate-in zoom-in-95 fade-in duration-200"
+        className="relative w-full max-w-sm sm:max-w-[400px] bg-white rounded-2xl shadow-2xl flex flex-col max-h-[82vh] overflow-hidden animate-in zoom-in-95 fade-in duration-200"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-stone-100">
-          <div className="flex items-center gap-3">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-stone-100">
+          <div className="flex items-center gap-2.5">
             {/* Black Cart Icon */}
             <svg
-              className="w-6 h-6 text-black shrink-0"
+              className="w-5 h-5 text-black shrink-0"
               fill="none"
               viewBox="0 0 24 24"
               strokeWidth="2"
@@ -119,10 +119,10 @@ export function CartModal() {
                 d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"
               />
             </svg>
-            <h2 id="cart-modal-title" className="font-serif font-bold text-lg text-brand-brown">
+            <h2 id="cart-modal-title" className="font-serif font-bold text-base text-brand-brown">
               Your Order
             </h2>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-peach/30 text-brand-brown">
+            <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-brand-peach/30 text-brand-brown">
               {itemCount} {itemCount === 1 ? "item" : "items"}
             </span>
           </div>
@@ -130,28 +130,28 @@ export function CartModal() {
             ref={closeBtnRef}
             type="button"
             onClick={closeDrawer}
-            className="p-2 text-stone-400 hover:text-stone-700 rounded-full hover:bg-stone-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
+            className="p-1.5 text-stone-400 hover:text-stone-700 rounded-full hover:bg-stone-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
             aria-label="Close cart"
           >
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
         </div>
 
         {/* Pickup badge */}
-        <div className="px-6 py-2.5 bg-brand-peach/15 border-b border-brand-peach/30 text-xs text-brand-brown flex items-center justify-between">
+        <div className="px-5 py-2 bg-brand-peach/15 border-b border-brand-peach/30 text-[11px] text-brand-brown flex items-center justify-between">
           <span className="font-medium">📍 Fulfillment:</span>
           <span className="font-bold">Pickup Only · Dallas, TX</span>
         </div>
 
         {/* Items */}
-        <div className="flex-1 overflow-y-auto px-6 divide-y divide-stone-100">
+        <div className="flex-1 overflow-y-auto px-5 divide-y divide-stone-100">
           {items.length === 0 ? (
-            <div className="h-full flex flex-col items-center justify-center text-center py-12 space-y-4">
-              <div className="w-16 h-16 rounded-full bg-stone-100 flex items-center justify-center">
+            <div className="h-full flex flex-col items-center justify-center text-center py-9 space-y-3">
+              <div className="w-12 h-12 rounded-full bg-stone-100 flex items-center justify-center">
                 <svg
-                  className="w-8 h-8 text-black"
+                  className="w-6 h-6 text-black"
                   fill="none"
                   viewBox="0 0 24 24"
                   strokeWidth="1.75"
@@ -166,8 +166,8 @@ export function CartModal() {
                 </svg>
               </div>
               <div className="space-y-1">
-                <h3 className="font-serif font-bold text-lg text-stone-800">We saved you a plate</h3>
-                <p className="text-xs sm:text-sm text-stone-500 max-w-xs">
+                <h3 className="font-serif font-bold text-base text-stone-800">We saved you a plate</h3>
+                <p className="text-xs text-stone-600 max-w-[240px]">
                   Your cart is empty. Add fresh jollof, native soups, and sides from our kitchen.
                 </p>
               </div>
@@ -176,11 +176,12 @@ export function CartModal() {
               </Link>
             </div>
           ) : (
-            <div className="py-2">
+            <div className="py-1.5">
               {items.map((item) => (
                 <CartItemRow
                   key={item.id}
                   item={item}
+                  compact
                   onUpdateQuantity={updateQuantity}
                   onRemove={removeItem}
                 />
@@ -191,29 +192,29 @@ export function CartModal() {
 
         {/* Footer */}
         {items.length > 0 && (
-          <div className="p-6 border-t border-stone-100 bg-stone-50/50 space-y-4">
-            <div className="space-y-1.5 text-sm">
+          <div className="px-5 py-4 border-t border-stone-100 bg-stone-50/50 space-y-3">
+            <div className="space-y-1 text-xs">
               <div className="flex items-center justify-between text-stone-600">
                 <span>Subtotal</span>
                 <span className="font-semibold text-stone-900 tabular-nums">{formatCurrency(subtotalAmount)}</span>
               </div>
-              <div className="flex items-center justify-between text-xs text-stone-400">
+              <div className="flex items-center justify-between text-[11px] text-stone-500">
                 <span>Taxes & pickup calculated at checkout</span>
                 <span>Square Checkout</span>
               </div>
-              <div className="border-t border-stone-200 pt-2 flex items-center justify-between font-bold text-brand-brown">
+              <div className="border-t border-stone-200 pt-1.5 flex items-center justify-between font-bold text-brand-brown text-sm">
                 <span>Estimated Total</span>
-                <span className="text-lg text-brand-orange tabular-nums">{formatCurrency(subtotalAmount)}</span>
+                <span className="text-base text-brand-orange tabular-nums">{formatCurrency(subtotalAmount)}</span>
               </div>
             </div>
-            <div className="space-y-2.5">
+            <div className="space-y-2">
               <Link href="/checkout" onClick={closeDrawer} className="block w-full">
-                <Button fullWidth size="lg" variant="primary" className="shadow-warm">
+                <Button fullWidth size="md" variant="primary" className="shadow-warm text-xs font-bold uppercase tracking-wider">
                   Proceed to Checkout ({formatCurrency(subtotalAmount)})
                 </Button>
               </Link>
               <Link href="/cart" onClick={closeDrawer} className="block w-full">
-                <Button fullWidth size="sm" variant="outline">
+                <Button fullWidth size="sm" variant="outline" className="text-xs">
                   View Full Cart
                 </Button>
               </Link>
