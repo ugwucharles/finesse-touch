@@ -170,7 +170,7 @@ export default function CateringPage() {
                 <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-orange text-white font-bold text-sm">
                   1
                 </span>
-                <h4 className="font-semibold text-stone-900 text-sm">Submit Enquiry</h4>
+                <h3 className="font-semibold text-stone-900 text-sm">Submit Enquiry</h3>
                 <p className="text-xs text-stone-600 leading-relaxed">
                   Tell us your event date, estimated guest count, and culinary preferences.
                 </p>
@@ -180,7 +180,7 @@ export default function CateringPage() {
                 <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-orange text-white font-bold text-sm">
                   2
                 </span>
-                <h4 className="font-semibold text-stone-900 text-sm">Custom Quote</h4>
+                <h3 className="font-semibold text-stone-900 text-sm">Custom Quote</h3>
                 <p className="text-xs text-stone-600 leading-relaxed">
                   We prepare a personalized quote and menu recommendation designed for your budget.
                 </p>
@@ -190,7 +190,7 @@ export default function CateringPage() {
                 <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-orange text-white font-bold text-sm">
                   3
                 </span>
-                <h4 className="font-semibold text-stone-900 text-sm">Flawless Feast</h4>
+                <h3 className="font-semibold text-stone-900 text-sm">Flawless Feast</h3>
                 <p className="text-xs text-stone-600 leading-relaxed">
                   Your food is prepared fresh to perfection on the event day for seamless pickup or delivery.
                 </p>
@@ -222,9 +222,9 @@ export default function CateringPage() {
             <Badge variant="peach" size="sm">
               Authentic Ingredients
             </Badge>
-            <h3 className="font-serif text-2xl sm:text-3xl font-bold text-stone-900">
+            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-stone-900">
               Generous Portions, Uncompromising Quality
-            </h3>
+            </h2>
             <p className="text-sm sm:text-base text-stone-600 leading-relaxed">
               When hosting an event, food should never run low, and flavors should never be muted. Our kitchen handles catering with the same precision and pride as cooking for our own family.
             </p>

@@ -156,9 +156,9 @@ export default function AboutPage() {
 
         {/* Storefront Location Banner */}
         <div className="rounded-lg bg-surface-muted border border-border-subtle p-8 sm:p-10 text-center max-w-2xl mx-auto my-12 space-y-4">
-          <h3 className="font-serif text-2xl font-bold text-brand-brown">
+          <h2 className="font-serif text-2xl font-bold text-brand-brown">
             Visit Our Dallas Kitchen
-          </h3>
+          </h2>
           <p className="text-sm font-medium text-stone-800">
             {siteConfig.location}
           </p>

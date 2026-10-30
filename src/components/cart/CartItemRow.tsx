@@ -44,9 +44,9 @@ export function CartItemRow({
       <div className="flex-1 min-w-0">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <h4 className="font-serif font-bold text-stone-900 text-sm sm:text-base leading-tight truncate">
+            <h3 className="font-serif font-bold text-stone-900 text-sm sm:text-base leading-tight truncate">
               {item.name}
-            </h4>
+            </h3>
             {item.variationName && item.variationName !== "Regular" && (
               <span className="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-medium bg-brand-peach/30 text-brand-brown">
                 {item.variationName}

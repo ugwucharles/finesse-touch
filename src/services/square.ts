@@ -480,7 +480,15 @@ export const SquareService = {
     let subtotalCents = 0;
 
     for (const entry of itemsToValidate) {
-      if (!entry.quantity || entry.quantity < 1) {
+      if (
+        !entry ||
+        typeof entry.itemId !== "string" ||
+        typeof entry.variationId !== "string" ||
+        typeof entry.quantity !== "number" ||
+        !Number.isInteger(entry.quantity) ||
+        entry.quantity < 1 ||
+        entry.quantity > 99
+      ) {
         throw new Error("Invalid quantity specified.");
       }
 
@@ -497,15 +505,27 @@ export const SquareService = {
       const unitPriceCents = variation.priceAmount;
       const lineTotalCents = unitPriceCents * entry.quantity;
 
-      validatedItems.push({
-        itemId: item.id,
-        variationId: variation.id,
-        name: item.name,
-        variationName: variation.name,
-        quantity: entry.quantity,
-        unitPriceAmount: unitPriceCents,
-        totalPriceAmount: lineTotalCents,
-      });
+      const existing = validatedItems.find(
+        (vi) => vi.itemId === item.id && vi.variationId === variation.id
+      );
+      if (existing) {
+        const mergedQty = existing.quantity + entry.quantity;
+        if (mergedQty > 99) {
+          throw new Error("Invalid quantity specified.");
+        }
+        existing.quantity = mergedQty;
+        existing.totalPriceAmount = existing.unitPriceAmount * mergedQty;
+      } else {
+        validatedItems.push({
+          itemId: item.id,
+          variationId: variation.id,
+          name: item.name,
+          variationName: variation.name,
+          quantity: entry.quantity,
+          unitPriceAmount: unitPriceCents,
+          totalPriceAmount: lineTotalCents,
+        });
+      }
 
       subtotalCents += lineTotalCents;
     }
@@ -825,8 +845,28 @@ export const SquareService = {
 };
 
 // ---------------------------------------------------------------------------
-// Square Webhook Signature Verification
+// Square Webhook Signature Verification & Deduplication
 // ---------------------------------------------------------------------------
+
+const MAX_PROCESSED_WEBHOOK_EVENTS = 1000;
+const processedWebhookEventIds = new Set<string>();
+
+export function isDuplicateWebhookEvent(eventId: string | undefined | null): boolean {
+  if (!eventId || typeof eventId !== "string") return false;
+  if (processedWebhookEventIds.has(eventId)) {
+    return true;
+  }
+  if (processedWebhookEventIds.size >= MAX_PROCESSED_WEBHOOK_EVENTS) {
+    const oldest = processedWebhookEventIds.values().next().value;
+    if (oldest) processedWebhookEventIds.delete(oldest);
+  }
+  processedWebhookEventIds.add(eventId);
+  return false;
+}
+
+export function resetProcessedWebhookEvents(): void {
+  processedWebhookEventIds.clear();
+}
 
 export function verifySquareWebhookSignature({
   rawBody,

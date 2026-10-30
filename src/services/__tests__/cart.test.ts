@@ -1,64 +1,5 @@
 import type { CartItem, CartState } from "@/types";
-
-// Cart reducer logic test (pure function verification)
-function cartReducer(
-  state: CartState,
-  action:
-    | { type: "ADD_ITEM"; payload: CartItem }
-    | { type: "REMOVE_ITEM"; payload: { id: string } }
-    | { type: "UPDATE_QUANTITY"; payload: { id: string; quantity: number } }
-    | { type: "CLEAR_CART" }
-): CartState {
-  switch (action.type) {
-    case "ADD_ITEM": {
-      const existingIndex = state.items.findIndex((i) => i.id === action.payload.id);
-      if (existingIndex > -1) {
-        const updated = [...state.items];
-        const current = updated[existingIndex];
-        const newQty = Math.min(99, current.quantity + action.payload.quantity);
-        updated[existingIndex] = { ...current, quantity: newQty };
-        return { ...state, items: updated, isOpen: true };
-      }
-      return {
-        ...state,
-        items: [...state.items, action.payload],
-        isOpen: true,
-      };
-    }
-
-    case "REMOVE_ITEM": {
-      return {
-        ...state,
-        items: state.items.filter((i) => i.id !== action.payload.id),
-      };
-    }
-
-    case "UPDATE_QUANTITY": {
-      const { id, quantity } = action.payload;
-      if (quantity <= 0) {
-        return {
-          ...state,
-          items: state.items.filter((i) => i.id !== id),
-        };
-      }
-      const clamped = Math.min(99, Math.max(1, quantity));
-      return {
-        ...state,
-        items: state.items.map((i) => (i.id === id ? { ...i, quantity: clamped } : i)),
-      };
-    }
-
-    case "CLEAR_CART": {
-      return {
-        ...state,
-        items: [],
-      };
-    }
-
-    default:
-      return state;
-  }
-}
+import { cartReducer } from "@/context/CartContext";
 
 describe("Cart Operations & Calculations", () => {
   const initialCart: CartState = {
@@ -159,5 +100,36 @@ describe("Cart Operations & Calculations", () => {
 
     const subtotal = items.reduce((sum, item) => sum + item.unitPriceAmount * item.quantity, 0);
     expect(subtotal).toBe(10500); // $105.00
+  });
+
+  test("HYDRATE_CART restores items without opening drawer or duplicating entries", () => {
+    const hydrated = cartReducer(initialCart, {
+      type: "HYDRATE_CART",
+      payload: [
+        { ...sampleItem1, quantity: 2 },
+        { ...sampleItem1, quantity: 3 }, // duplicate ID in storage should merge
+        { ...sampleItem1Large, quantity: 120 }, // over 99 should clamp to 99
+      ],
+    });
+
+    expect(hydrated.isOpen).toBe(false);
+    expect(hydrated.items).toHaveLength(2);
+    expect(hydrated.items[0].quantity).toBe(5);
+    expect(hydrated.items[1].quantity).toBe(99);
+  });
+
+  test("HYDRATE_CART ignores malformed or invalid localStorage items", () => {
+    const hydrated = cartReducer(initialCart, {
+      type: "HYDRATE_CART",
+      payload: [
+        sampleItem1,
+        { id: "bad-1", itemId: "x", variationId: "v", name: "Bad", unitPriceAmount: -100, quantity: 1 } as unknown as CartItem,
+        { id: "bad-2", itemId: "x", variationId: "v", name: "Bad2", unitPriceAmount: 500, quantity: 0 } as unknown as CartItem,
+        null as unknown as CartItem,
+      ],
+    });
+
+    expect(hydrated.items).toHaveLength(1);
+    expect(hydrated.items[0].id).toBe(sampleItem1.id);
   });
 });

@@ -16,6 +16,7 @@ const config: Config = {
           // Use a relaxed config for tests
           strict: true,
           esModuleInterop: true,
+          jsx: "react-jsx",
           moduleResolution: "bundler",
           paths: {
             "@/*": ["./src/*"],

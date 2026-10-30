@@ -22,16 +22,32 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const body = (await req.json()) as CheckoutClientPayload;
+    let body: CheckoutClientPayload;
+    try {
+      body = (await req.json()) as CheckoutClientPayload;
+    } catch {
+      return NextResponse.json(
+        { error: "Invalid request payload format." },
+        { status: 400 }
+      );
+    }
 
-    if (!body || !body.items || body.items.length === 0) {
+    if (!body || !Array.isArray(body.items) || body.items.length === 0) {
       return NextResponse.json(
         { error: "Your cart is empty. Please select menu items to order." },
         { status: 400 }
       );
     }
 
-    if (!body.customer || !body.customer.fullName || !body.customer.email || !body.customer.phone) {
+    if (
+      !body.customer ||
+      typeof body.customer.fullName !== "string" ||
+      typeof body.customer.email !== "string" ||
+      typeof body.customer.phone !== "string" ||
+      !body.customer.fullName.trim() ||
+      !body.customer.email.trim() ||
+      !body.customer.phone.trim()
+    ) {
       return NextResponse.json(
         { error: "Please provide your full name, email address, and phone number for pickup." },
         { status: 400 }
@@ -40,9 +56,18 @@ export async function POST(req: NextRequest) {
 
     // Basic email validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(body.customer.email)) {
+    if (!emailRegex.test(body.customer.email.trim())) {
       return NextResponse.json(
         { error: "Please provide a valid email address." },
+        { status: 400 }
+      );
+    }
+
+    // Phone number validation (minimum 10 digits)
+    const phoneDigits = body.customer.phone.replace(/\D/g, "");
+    if (phoneDigits.length < 10) {
+      return NextResponse.json(
+        { error: "Please provide a valid 10-digit phone number." },
         { status: 400 }
       );
     }
@@ -137,7 +162,7 @@ export async function POST(req: NextRequest) {
           try {
             const payRes = await SquareService.retrievePayment(tender.payment_id, config);
             const pay = payRes.payment;
-            if (pay && (pay.status === "COMPLETED" || pay.status === "APPROVED")) {
+            if (pay && pay.status === "COMPLETED") {
               // Order was already successfully paid in a previous request whose response was lost!
               // Return authoritative success without charging customer again.
               return NextResponse.json({
@@ -145,12 +170,13 @@ export async function POST(req: NextRequest) {
                 orderId: order.id,
                 paymentId: pay.id,
                 referenceId: order.reference_id || referenceId,
-                status: pay.status,
+                status: "COMPLETED",
                 recovered: true,
               });
             }
 
-            if (pay && pay.status === "PENDING") {
+            if (pay && (pay.status === "PENDING" || pay.status === "APPROVED")) {
+              // Payment is authorized/pending capture — do NOT charge again and do NOT treat as completed yet.
               return NextResponse.json(
                 {
                   error:
@@ -191,22 +217,22 @@ export async function POST(req: NextRequest) {
         throw new Error("Square did not return payment confirmation.");
       }
 
-      if (payment.status === "FAILED") {
+      if (payment.status === "FAILED" || payment.status === "CANCELED") {
         return NextResponse.json(
           {
-            error: "Payment was declined by your bank or card issuer. Please use another card.",
+            error: "Payment was declined or canceled by your bank or card issuer. Please use another card.",
             orderId: order.id,
-            status: "FAILED",
+            status: payment.status,
           },
           { status: 402 }
         );
       }
 
-      if (payment.status === "PENDING") {
+      if (payment.status === "PENDING" || payment.status === "APPROVED") {
         return NextResponse.json(
           {
             error:
-              "Payment is currently pending authorization with your bank or Square. Please allow a moment for confirmation.",
+              "Payment is currently pending capture with your bank or Square. Please allow a moment for confirmation.",
             orderId: order.id,
             paymentId: payment.id,
             referenceId: order.reference_id || referenceId,
@@ -239,15 +265,32 @@ export async function POST(req: NextRequest) {
             for (const tender of refreshedOrder.tenders) {
               if (tender.payment_id) {
                 const payRes = await SquareService.retrievePayment(tender.payment_id, config);
-                if (payRes.payment?.status === "COMPLETED" || payRes.payment?.status === "APPROVED") {
+                if (payRes.payment?.status === "COMPLETED") {
                   return NextResponse.json({
                     success: true,
                     orderId: order.id,
                     paymentId: payRes.payment.id,
                     referenceId: order.reference_id || referenceId,
-                    status: payRes.payment.status,
+                    status: "COMPLETED",
                     recovered: true,
                   });
+                }
+                if (
+                  payRes.payment?.status === "APPROVED" ||
+                  payRes.payment?.status === "PENDING"
+                ) {
+                  return NextResponse.json(
+                    {
+                      error:
+                        "Your payment attempt is currently being processed by Square. Please wait a moment and refresh your order receipt.",
+                      orderId: order.id,
+                      paymentId: payRes.payment.id,
+                      referenceId: order.reference_id || referenceId,
+                      status: "PENDING",
+                      recovered: true,
+                    },
+                    { status: 409 }
+                  );
                 }
               }
             }

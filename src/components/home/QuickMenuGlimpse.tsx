@@ -9,7 +9,6 @@ import React from "react";
 import { getMenuCatalog } from "@/lib/square-catalog";
 import { QuickMenuCarousel } from "./QuickMenuCarousel";
 import { FALLBACK_SIGNATURE_MEALS } from "@/data/demoMeals";
-import type { NormalizedMenuItem } from "@/types";
 
 export async function QuickMenuGlimpse() {
   const catalogState = await getMenuCatalog();

@@ -13,26 +13,79 @@ import type { CartItem, CartState } from "@/types";
 const CART_STORAGE_KEY = "finesse_touch_cart_v1";
 
 type CartAction =
+  | { type: "HYDRATE_CART"; payload: CartItem[] }
   | { type: "ADD_ITEM"; payload: CartItem }
   | { type: "REMOVE_ITEM"; payload: { id: string } }
   | { type: "UPDATE_QUANTITY"; payload: { id: string; quantity: number } }
   | { type: "CLEAR_CART" }
   | { type: "SET_DRAWER"; payload: boolean };
 
-function cartReducer(state: CartState, action: CartAction): CartState {
+function sanitizeHydratedItems(rawItems: unknown[]): CartItem[] {
+  const map = new Map<string, CartItem>();
+
+  for (const entry of rawItems) {
+    if (!entry || typeof entry !== "object") continue;
+    const item = entry as Partial<CartItem>;
+    if (
+      typeof item.id !== "string" ||
+      typeof item.itemId !== "string" ||
+      typeof item.variationId !== "string" ||
+      typeof item.name !== "string" ||
+      typeof item.unitPriceAmount !== "number" ||
+      !Number.isFinite(item.unitPriceAmount) ||
+      item.unitPriceAmount < 0 ||
+      typeof item.quantity !== "number" ||
+      !Number.isFinite(item.quantity) ||
+      item.quantity < 1
+    ) {
+      continue;
+    }
+
+    const clampedQty = Math.min(99, Math.max(1, Math.floor(item.quantity)));
+    const existing = map.get(item.id);
+    if (existing) {
+      existing.quantity = Math.min(99, existing.quantity + clampedQty);
+    } else {
+      map.set(item.id, {
+        id: item.id,
+        itemId: item.itemId,
+        variationId: item.variationId,
+        name: item.name,
+        variationName: typeof item.variationName === "string" ? item.variationName : "Regular",
+        unitPriceAmount: Math.round(item.unitPriceAmount),
+        currency: typeof item.currency === "string" ? item.currency : "USD",
+        imageUrl: typeof item.imageUrl === "string" ? item.imageUrl : undefined,
+        quantity: clampedQty,
+      });
+    }
+  }
+
+  return Array.from(map.values());
+}
+
+export function cartReducer(state: CartState, action: CartAction): CartState {
   switch (action.type) {
+    case "HYDRATE_CART": {
+      return {
+        ...state,
+        items: sanitizeHydratedItems(action.payload),
+        isOpen: false,
+      };
+    }
+
     case "ADD_ITEM": {
+      const addQty = Math.min(99, Math.max(1, Math.floor(action.payload.quantity || 1)));
       const existingIndex = state.items.findIndex((i) => i.id === action.payload.id);
       if (existingIndex > -1) {
         const updated = [...state.items];
         const current = updated[existingIndex];
-        const newQty = Math.min(99, current.quantity + action.payload.quantity);
+        const newQty = Math.min(99, current.quantity + addQty);
         updated[existingIndex] = { ...current, quantity: newQty };
         return { ...state, items: updated, isOpen: true };
       }
       return {
         ...state,
-        items: [...state.items, action.payload],
+        items: [...state.items, { ...action.payload, quantity: addQty }],
         isOpen: true,
       };
     }
@@ -107,13 +160,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     try {
       const stored = localStorage.getItem(CART_STORAGE_KEY);
       if (stored) {
-        const parsed: CartItem[] = JSON.parse(stored);
+        const parsed: unknown = JSON.parse(stored);
         if (Array.isArray(parsed)) {
-          parsed.forEach((item) => {
-            dispatch({ type: "ADD_ITEM", payload: item });
-          });
-          // Keep drawer closed initially after loading persisted cart
-          dispatch({ type: "SET_DRAWER", payload: false });
+          dispatch({ type: "HYDRATE_CART", payload: parsed as CartItem[] });
         }
       }
     } catch {

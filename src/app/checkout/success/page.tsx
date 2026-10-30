@@ -102,7 +102,6 @@ function SuccessContent() {
   // 2. Unverified, Failed or Canceled Payment (Do NOT simulate false success)
   const isCompleted = orderDetails?.paymentStatus === "COMPLETED";
   const isPending = orderDetails?.paymentStatus === "PENDING";
-  const isFailed = error || orderDetails?.paymentStatus === "FAILED" || orderDetails?.state === "CANCELED";
 
   if (!isCompleted) {
     return (

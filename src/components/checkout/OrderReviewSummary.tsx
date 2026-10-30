@@ -15,9 +15,9 @@ export function OrderReviewSummary({ items, subtotalAmount }: OrderReviewSummary
   return (
     <div className="bg-surface rounded-xl border border-border p-6 shadow-subtle space-y-5">
       <div className="border-b border-border-subtle pb-3">
-        <h3 className="font-serif font-bold text-lg text-brand-brown">
+        <h2 className="font-serif font-bold text-lg text-brand-brown">
           Order Items ({items.reduce((s, i) => s + i.quantity, 0)})
-        </h3>
+        </h2>
         <p className="text-xs text-stone-500 mt-0.5">
           Prepared freshly in our Dallas kitchen.
         </p>

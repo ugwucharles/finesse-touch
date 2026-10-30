@@ -70,7 +70,7 @@ export function QuickMenuCard({ item, priority = false }: QuickMenuCardProps) {
           {item.name}
         </h3>
         {item.description && (
-          <p className="text-[10px] sm:text-xs text-stone-500 line-clamp-1 leading-relaxed">
+          <p className="text-[10px] sm:text-xs text-stone-600 line-clamp-1 leading-relaxed">
             {item.description}
           </p>
         )}

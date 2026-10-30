@@ -23,6 +23,7 @@ export function MenuPageView({ initialItems, initialCategories }: MenuPageViewPr
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [addedItemId, setAddedItemId] = useState<string | null>(null);
+  const [selectedVariations, setSelectedVariations] = useState<Record<string, number>>({});
 
   // Combine provided items or fallback catalog
   const allItems = useMemo(() => {
@@ -247,13 +248,15 @@ export function MenuPageView({ initialItems, initialCategories }: MenuPageViewPr
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
               {filteredItems.map((item, idx) => {
-                const defaultVar = item.variations[0] || {
+                const selectedVarIdx = selectedVariations[item.id] ?? 0;
+                const activeVar = item.variations[selectedVarIdx] || item.variations[0] || {
                   id: "default",
                   name: "Regular",
                   priceAmount: item.priceAmount,
                   currency: item.currency,
                 };
                 const isAdded = addedItemId === item.id;
+                const hasMultipleVariations = item.variations && item.variations.length > 1;
 
                 return (
                   <article
@@ -295,6 +298,40 @@ export function MenuPageView({ initialItems, initialCategories }: MenuPageViewPr
                           </p>
                         )}
                       </div>
+
+                      {/* Variation Selector */}
+                      {hasMultipleVariations && (
+                        <div className="mt-3 pt-2.5 border-t border-stone-100/80 space-y-1.5">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400 block">
+                            Select Option
+                          </span>
+                          <div className="flex flex-wrap gap-1.5" role="group" aria-label={`Options for ${item.name}`}>
+                            {item.variations.map((v, vIdx) => {
+                              const isVarSelected = vIdx === selectedVarIdx;
+                              return (
+                                <button
+                                  key={v.id}
+                                  type="button"
+                                  aria-pressed={isVarSelected}
+                                  onClick={() =>
+                                    setSelectedVariations((prev) => ({
+                                      ...prev,
+                                      [item.id]: vIdx,
+                                    }))
+                                  }
+                                  className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange ${
+                                    isVarSelected
+                                      ? "bg-brand-brown text-white shadow-xs"
+                                      : "bg-stone-100 text-stone-700 hover:bg-brand-peach/30"
+                                  }`}
+                                >
+                                  {v.name}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
                     </div>
 
                     {/* Price & Add to Cart Action */}
@@ -304,14 +341,14 @@ export function MenuPageView({ initialItems, initialCategories }: MenuPageViewPr
                           Price
                         </span>
                         <span className="font-serif font-black text-brand-orange text-lg sm:text-xl">
-                          {formatCurrency(defaultVar.priceAmount || item.priceAmount)}
+                          {formatCurrency(activeVar.priceAmount || item.priceAmount)}
                         </span>
                       </div>
 
                       <button
                         type="button"
-                        aria-label={`Add ${item.name} to order`}
-                        onClick={() => handleAddToCart(item, 0)}
+                        aria-label={`Add ${item.name} (${activeVar.name}) to order`}
+                        onClick={() => handleAddToCart(item, selectedVarIdx)}
                         className={`px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-200 shadow-sm flex items-center gap-1.5 cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange ${
                           isAdded
                             ? "bg-emerald-600 text-white"

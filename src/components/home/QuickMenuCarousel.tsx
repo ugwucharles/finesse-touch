@@ -123,7 +123,7 @@ export function QuickMenuCarousel({ items }: QuickMenuCarouselProps) {
         </div>
 
         {/* Mobile Swipe Hint */}
-        <div className="flex sm:hidden items-center justify-between text-[11px] text-stone-400 pt-2 px-1">
+        <div className="flex sm:hidden items-center justify-between text-[11px] text-stone-600 pt-2 px-1">
           <span>Swipe horizontally to view more dishes</span>
           <span className="animate-pulse">→</span>
         </div>

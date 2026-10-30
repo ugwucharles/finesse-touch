@@ -69,9 +69,9 @@ export function Footer() {
 
           {/* Navigation Links */}
           <div className="space-y-3">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-stone-900">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-stone-900">
               Navigation
-            </h4>
+            </h3>
             <ul className="space-y-2.5 text-sm">
               <li>
                 <Link href="/" className="hover:text-brand-orange transition-colors">
@@ -103,9 +103,9 @@ export function Footer() {
 
           {/* Service & Operational Information */}
           <div className="space-y-3">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-stone-900">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-stone-900">
               Store & Pickup Hours
-            </h4>
+            </h3>
             <p className="text-xs text-stone-600 leading-relaxed">
               Pickup orders are prepared fresh at our Dallas store. Full catering coordination is available for all event venues across the DFW metroplex.
             </p>
@@ -123,11 +123,11 @@ export function Footer() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="mt-12 pt-8 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
+        <div className="mt-12 pt-8 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-600">
           <p>
             &copy; {currentYear} {siteConfig.name}. All rights reserved.
           </p>
-          <p className="text-stone-400">
+          <p className="text-stone-600">
             1499 Regal Row suite #107, Dallas, TX 75247
           </p>
         </div>

@@ -107,9 +107,9 @@ export default function CartPage() {
 
               {/* Cost Summary Box */}
               <div className="rounded-xl border border-border bg-surface p-6 shadow-subtle space-y-4">
-                <h3 className="font-serif font-bold text-lg text-brand-brown border-b border-border-subtle pb-3">
+                <h2 className="font-serif font-bold text-lg text-brand-brown border-b border-border-subtle pb-3">
                   Order Summary
-                </h3>
+                </h2>
 
                 <div className="space-y-2 text-sm">
                   <div className="flex items-center justify-between text-stone-600">
@@ -144,7 +144,7 @@ export default function CartPage() {
                 </div>
 
                 <div className="p-3 rounded bg-surface-muted border border-border-subtle text-center text-xs text-stone-500">
-                  🔒 Payments are processed securely via Square. You will be redirected to Square to finalize payment.
+                  🔒 Payments are processed securely on our checkout page via Square PCI-DSS Level 1 encryption.
                 </div>
               </div>
             </div>

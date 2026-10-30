@@ -103,6 +103,9 @@ export function SquarePaymentForm({
         }
       } catch (err) {
         console.warn("[SquarePaymentForm] Could not fetch public config:", err);
+        if (mounted) {
+          setConfig({ configured: false });
+        }
       }
     }
 
@@ -276,6 +279,7 @@ export function SquarePaymentForm({
   };
 
   const isBusy = isSubmitting || isTokenizing;
+  const isUnconfigured = config !== null && !config.configured;
 
   return (
     <div className="bg-surface rounded-xl border border-border p-6 shadow-subtle space-y-5">
@@ -296,70 +300,95 @@ export function SquarePaymentForm({
       </div>
 
       {formError && (
-        <div className="p-3.5 bg-red-50 border border-red-200 rounded-lg text-xs text-red-700 leading-relaxed">
+        <div role="alert" className="p-3.5 bg-red-50 border border-red-200 rounded-lg text-xs text-red-700 leading-relaxed">
           {formError}
         </div>
       )}
 
-      {/* Digital Wallets (if available) */}
-      <div
-        id="square-google-pay-container"
-        className={walletAvailable === "googlePay" ? "w-full mb-3" : "hidden"}
-      />
-      <div id="square-apple-pay-container" className="hidden" />
-
-      {walletAvailable && (
-        <div className="relative flex items-center justify-center my-3">
-          <div className="border-t border-border-subtle w-full" />
-          <span className="bg-surface px-3 text-[11px] font-semibold text-stone-400 uppercase tracking-wider">
-            or pay with card
-          </span>
-          <div className="border-t border-border-subtle w-full" />
+      {isUnconfigured ? (
+        <div
+          role="status"
+          className="p-5 bg-amber-50/90 border border-amber-200 rounded-xl text-xs sm:text-sm text-amber-900 space-y-3"
+        >
+          <p className="font-bold text-amber-950 flex items-center gap-2">
+            <span>⚠️</span>
+            <span>Online Payment Currently Unavailable</span>
+          </p>
+          <p className="leading-relaxed text-amber-800">
+            Square online payment processing is not yet active for live transactions. Your shopping cart has been preserved. Please call our Dallas storefront directly to complete your pickup order.
+          </p>
+          <div className="pt-1">
+            <a
+              href="tel:+14697337701"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-brand-orange text-white text-xs font-bold uppercase tracking-wider hover:bg-brand-orange-hover transition-colors shadow-xs"
+            >
+              Call Storefront: (469) 733-7701
+            </a>
+          </div>
         </div>
-      )}
-
-      {/* Square Hosted Card Container */}
-      <div className="space-y-2">
-        <label className="block text-xs font-semibold uppercase tracking-wider text-stone-700">
-          Credit or Debit Card
-        </label>
-
-        <div className="min-h-[90px] relative">
+      ) : (
+        <>
+          {/* Digital Wallets (if available) */}
           <div
-            id="square-card-container"
-            className={`w-full transition-opacity duration-200 ${
-              cardAttached ? "opacity-100" : "opacity-0"
-            }`}
+            id="square-google-pay-container"
+            className={walletAvailable === "googlePay" ? "w-full mb-3" : "hidden"}
           />
+          <div id="square-apple-pay-container" className="hidden" />
 
-          {!cardAttached && (
-            <div className="absolute inset-0 flex items-center justify-center bg-stone-50/80 rounded-lg border border-dashed border-stone-200">
-              <div className="flex items-center gap-2 text-xs text-stone-500 font-medium">
-                <span className="animate-spin text-brand-orange">⏳</span>
-                <span>Loading secure card field...</span>
-              </div>
+          {walletAvailable && (
+            <div className="relative flex items-center justify-center my-3">
+              <div className="border-t border-border-subtle w-full" />
+              <span className="bg-surface px-3 text-[11px] font-semibold text-stone-400 uppercase tracking-wider">
+                or pay with card
+              </span>
+              <div className="border-t border-border-subtle w-full" />
             </div>
           )}
-        </div>
-      </div>
 
-      {/* Pay Button */}
-      <div className="pt-2 space-y-3">
-        <Button
-          type="button"
-          onClick={handleCardPay}
-          fullWidth
-          size="lg"
-          variant="primary"
-          isLoading={isBusy}
-          disabled={!cardAttached || isBusy}
-          className="shadow-warm text-base font-medium"
-        >
-          {isBusy
-            ? "Processing Payment..."
-            : `Pay Now • ${formatCurrency(totalAmount)}`}
-        </Button>
-      </div>
+          {/* Square Hosted Card Container */}
+          <div className="space-y-2">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-stone-700">
+              Credit or Debit Card
+            </label>
+
+            <div className="min-h-[90px] relative">
+              <div
+                id="square-card-container"
+                className={`w-full transition-opacity duration-200 ${
+                  cardAttached ? "opacity-100" : "opacity-0"
+                }`}
+              />
+
+              {!cardAttached && (
+                <div className="absolute inset-0 flex items-center justify-center bg-stone-50/80 rounded-lg border border-dashed border-stone-200">
+                  <div className="flex items-center gap-2 text-xs text-stone-500 font-medium">
+                    <span className="animate-spin text-brand-orange">⏳</span>
+                    <span>Loading secure card field...</span>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Pay Button */}
+          <div className="pt-2 space-y-3">
+            <Button
+              type="button"
+              onClick={handleCardPay}
+              fullWidth
+              size="lg"
+              variant="primary"
+              isLoading={isBusy}
+              disabled={!cardAttached || isBusy}
+              className="shadow-warm text-base font-medium"
+            >
+              {isBusy
+                ? "Processing Payment..."
+                : `Pay Now • ${formatCurrency(totalAmount)}`}
+            </Button>
+          </div>
+        </>
+      )}
 
       <p className="text-[11px] text-center text-stone-400 leading-relaxed pt-1">
         Your card details are tokenized securely through Square and are never stored on our servers.

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { verifySquareWebhookSignature } from "@/services/square";
+import { verifySquareWebhookSignature, isDuplicateWebhookEvent } from "@/services/square";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +31,18 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Invalid webhook signature" }, { status: 403 });
     }
 
-    const event = JSON.parse(rawBody);
+    let event: { event_id?: string; type?: string; data?: unknown };
+    try {
+      event = JSON.parse(rawBody);
+    } catch {
+      return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+    }
+
+    // Duplicate webhook event protection
+    if (isDuplicateWebhookEvent(event.event_id)) {
+      return NextResponse.json({ success: true, duplicate: true });
+    }
+
     console.log(`[Square Webhook] Received verified event: ${event.type}`);
 
     // If event is payment.updated, order details are available in event.data.object

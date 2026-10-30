@@ -208,7 +208,7 @@ export default function HomePage() {
               <p className="text-xs sm:text-sm text-stone-600 font-semibold group-hover:text-brand-orange transition-colors">
                 {siteConfig.phoneDisplay}
               </p>
-              <p className="text-[11px] text-stone-400">Order pickup and catering inquiries</p>
+              <p className="text-[11px] text-stone-600">Order pickup and catering inquiries</p>
             </a>
 
             {/* Email */}
@@ -221,7 +221,7 @@ export default function HomePage() {
               <p className="text-xs sm:text-sm text-stone-600 break-all group-hover:text-brand-orange transition-colors">
                 {siteConfig.email}
               </p>
-              <p className="text-[11px] text-stone-400">Direct catering consultations</p>
+              <p className="text-[11px] text-stone-600">Direct catering consultations</p>
             </a>
           </div>
         </Container>
