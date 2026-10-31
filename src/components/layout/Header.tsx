@@ -50,22 +50,21 @@ export function Header({ className }: HeaderProps) {
 
       <Container size="wide">
         <div className="flex h-20 items-center justify-between">
-          {/* Brand Logo */}
+          {/* Brand Logo - Fits inside h-20 header without changing header height */}
           <Link
             href="/"
-            className="flex items-center group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange rounded-md py-1"
+            className="flex items-center group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange rounded-md py-1 shrink-0"
             aria-label={`${siteConfig.name} Home`}
           >
-            <div className="relative h-13 w-44 sm:h-15 sm:w-52 md:h-16 md:w-56 shrink-0 transition-transform duration-200 group-hover:scale-[1.03]">
-              <Image
-                src="/images/logo.png"
-                alt="Finesse Touch Catering Official Logo"
-                fill
-                sizes="(max-width: 640px) 176px, (max-width: 768px) 208px, 224px"
-                className="object-contain object-left"
-                priority
-              />
-            </div>
+            <Image
+              src="/images/logo.png"
+              alt="Finesse Touch Catering Official Logo"
+              width={224}
+              height={70}
+              sizes="(max-width: 640px) 180px, 224px"
+              className="h-14 sm:h-16 w-auto object-contain object-left transition-transform duration-200 group-hover:scale-[1.03]"
+              priority
+            />
           </Link>
 
           {/* Desktop Navigation */}

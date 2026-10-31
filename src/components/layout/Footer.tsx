@@ -14,15 +14,14 @@ export function Footer() {
           {/* Brand & Mission Column */}
           <div className="md:col-span-2 space-y-4">
             <Link href="/" className="inline-block" aria-label={`${siteConfig.name} Home`}>
-              <div className="relative h-16 w-52 sm:h-18 sm:w-60">
-                <Image
-                  src="/images/logo.png"
-                  alt="Finesse Touch Catering Logo"
-                  fill
-                  sizes="(max-width: 640px) 208px, 240px"
-                  className="object-contain object-left"
-                />
-              </div>
+              <Image
+                src="/images/logo.png"
+                alt="Finesse Touch Catering Logo"
+                width={240}
+                height={75}
+                sizes="(max-width: 640px) 208px, 240px"
+                className="h-16 sm:h-[72px] w-auto object-contain object-left"
+              />
             </Link>
             <p className="text-sm text-stone-600 max-w-md leading-relaxed">
               Authentic Nigerian culinary heritage, crafted with warmth, hospitality, and dedication.
