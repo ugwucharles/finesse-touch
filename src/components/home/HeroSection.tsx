@@ -33,7 +33,7 @@ export function HeroSection() {
   return (
     <div className="relative">
       {/* HERO BANNER WITH ON SCROLL PARALLAX ANIMATION */}
-      <section className="relative min-h-[500px] md:min-h-[560px] lg:min-h-[620px] bg-[#12100E] text-white overflow-hidden flex items-center">
+      <section className="relative min-h-[580px] md:min-h-[640px] lg:min-h-[700px] bg-[#12100E] text-white overflow-hidden flex items-center">
         {/* Animated Parallax Background Food Image */}
         <div
           ref={heroBgRef}
@@ -53,8 +53,8 @@ export function HeroSection() {
         <div className="absolute inset-0 bg-gradient-to-t from-[#12100E] via-[#12100E]/70 to-[#12100E]/35" />
         <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/50 to-transparent" />
 
-        {/* Hero Content */}
-        <Container size="wide" className="relative z-10 py-20 sm:py-28">
+        {/* Hero Content (padded at top so header contents sit cleanly inside the hero) */}
+        <Container size="wide" className="relative z-10 pt-32 pb-20 sm:pt-36 sm:pb-28">
           <div className="max-w-2xl space-y-6">
             <h1 className="font-serif text-5xl sm:text-6xl lg:text-7xl font-bold leading-[1.05] text-white drop-shadow-md">
               Welcome Home. <br />

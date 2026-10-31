@@ -39,7 +39,7 @@ export function CartButton({ className }: CartButtonProps) {
 
       {/* Badge Count */}
       {itemCount > 0 && (
-        <span className="absolute -top-1 -right-1 inline-flex items-center justify-center h-5 min-w-5 px-1 rounded-full bg-white text-brand-orange border border-brand-orange/30 text-[11px] font-bold shadow-subtle animate-in fade-in zoom-in duration-200">
+        <span className="absolute -top-1 -right-1 inline-flex items-center justify-center h-5 min-w-5 px-1 rounded-full bg-brand-orange text-white text-[11px] font-bold shadow-subtle animate-in fade-in zoom-in duration-200">
           {itemCount > 99 ? "99+" : itemCount}
         </span>
       )}

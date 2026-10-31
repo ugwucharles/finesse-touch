@@ -89,7 +89,7 @@ export default function RootLayout({
         <StructuredData />
         <CartProvider>
           <Header />
-          <div className="pt-20 flex-1 flex flex-col">
+          <div className="flex-1 flex flex-col">
             <main id="main-content" className="flex-1 focus:outline-none" tabIndex={-1}>
               {children}
             </main>
