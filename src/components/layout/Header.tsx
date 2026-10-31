@@ -17,13 +17,16 @@ export interface HeaderProps {
 export function Header({ className }: HeaderProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isOverDarkHero, setIsOverDarkHero] = useState(true);
   const pathname = usePathname();
   const isHome = pathname === "/";
-  const isHeroOverlay = isHome && !isScrolled && !isMobileMenuOpen;
+  const useLightText = isHome && isOverDarkHero;
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 24);
+      const y = window.scrollY;
+      setIsScrolled(y > 16);
+      setIsOverDarkHero(y < 520);
     };
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
@@ -49,10 +52,8 @@ export function Header({ className }: HeaderProps) {
     <>
       <header
         className={cn(
-          "fixed inset-x-0 top-0 z-50 w-full transition-all duration-300",
-          isHeroOverlay
-            ? "bg-transparent border-b border-white/10"
-            : "bg-white/95 backdrop-blur-md border-b border-stone-200/90 shadow-xs",
+          "fixed inset-x-0 top-0 z-50 w-full bg-transparent border-0 shadow-none transition-all duration-300",
+          (isScrolled || isMobileMenuOpen) && "backdrop-blur-md",
           className
         )}
       >
@@ -80,7 +81,7 @@ export function Header({ className }: HeaderProps) {
                 sizes="(max-width: 640px) 180px, 224px"
                 className={cn(
                   "h-14 sm:h-16 w-auto object-contain object-left transition-all duration-300 group-hover:scale-[1.03]",
-                  isHeroOverlay && "brightness-0 invert drop-shadow-sm"
+                  useLightText && "brightness-0 invert drop-shadow-sm"
                 )}
                 priority
               />
@@ -96,13 +97,13 @@ export function Header({ className }: HeaderProps) {
                     href={link.href}
                     className={cn(
                       "text-sm font-medium transition-colors relative py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange rounded-sm",
-                      isHeroOverlay
+                      useLightText
                         ? active
                           ? "text-brand-peach font-semibold"
                           : "text-white/90 hover:text-white"
                         : active
                           ? "text-brand-orange font-semibold"
-                          : "text-stone-700 hover:text-brand-orange"
+                          : "text-stone-800 hover:text-brand-orange"
                     )}
                   >
                     {link.label}
@@ -110,7 +111,7 @@ export function Header({ className }: HeaderProps) {
                       <span
                         className={cn(
                           "absolute bottom-0 left-0 right-0 h-0.5 rounded-full",
-                          isHeroOverlay ? "bg-brand-peach" : "bg-brand-orange"
+                          useLightText ? "bg-brand-peach" : "bg-brand-orange"
                         )}
                       />
                     )}
@@ -124,9 +125,9 @@ export function Header({ className }: HeaderProps) {
               {/* Cart Button */}
               <CartButton
                 className={
-                  isHeroOverlay
+                  useLightText
                     ? "text-white hover:text-brand-peach hover:bg-white/10"
-                    : undefined
+                    : "text-stone-800 hover:text-brand-orange hover:bg-stone-900/5"
                 }
               />
 
@@ -148,9 +149,9 @@ export function Header({ className }: HeaderProps) {
                 aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
                 className={cn(
                   "md:hidden relative flex flex-col items-center justify-center h-10 w-10 sm:h-11 sm:w-11 rounded-full transition-all duration-300 shadow-sm active:scale-95 cursor-pointer",
-                  isHeroOverlay
+                  useLightText
                     ? "bg-white/10 hover:bg-white/20 border border-white/25 text-white backdrop-blur-sm"
-                    : "bg-surface-muted hover:bg-brand-peach/30 border border-border-subtle text-stone-800"
+                    : "bg-stone-900/5 hover:bg-brand-peach/30 border border-stone-300/60 text-stone-800 backdrop-blur-sm"
                 )}
               >
                 <div className="w-4 h-3.5 flex flex-col justify-between items-center relative">
@@ -181,7 +182,7 @@ export function Header({ className }: HeaderProps) {
           {isMobileMenuOpen && (
             <nav
               id="mobile-nav"
-              className="md:hidden border-t border-border-subtle py-4 space-y-2"
+              className="md:hidden py-4 space-y-2"
               aria-label="Mobile navigation"
             >
               {navLinks.map((link) => {
@@ -193,9 +194,13 @@ export function Header({ className }: HeaderProps) {
                     onClick={() => setIsMobileMenuOpen(false)}
                     className={cn(
                       "block px-3 py-2.5 text-base font-medium rounded transition-colors",
-                      active
-                        ? "bg-brand-peach/20 text-brand-orange font-semibold"
-                        : "text-stone-700 hover:bg-surface-muted hover:text-brand-orange"
+                      useLightText
+                        ? active
+                          ? "bg-white/15 text-brand-peach font-semibold"
+                          : "text-white/90 hover:bg-white/10 hover:text-white"
+                        : active
+                          ? "bg-brand-peach/20 text-brand-orange font-semibold"
+                          : "text-stone-800 hover:bg-stone-900/5 hover:text-brand-orange"
                     )}
                   >
                     {link.label}
