@@ -25,13 +25,25 @@ export function Header({ className }: HeaderProps) {
   useEffect(() => {
     const handleScroll = () => {
       const y = window.scrollY;
-      setIsScrolled(y > 16);
-      setIsOverDarkHero(y < 520);
+      setIsScrolled(y > 4);
+      setIsOverDarkHero(y < 480);
     };
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  // Keep mobile browser status bar (time & battery) solid and synced with current section
+  useEffect(() => {
+    const color = useLightText ? "#12100E" : "#FDFBF7";
+    let meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) {
+      meta = document.createElement("meta");
+      meta.setAttribute("name", "theme-color");
+      document.head.appendChild(meta);
+    }
+    meta.setAttribute("content", color);
+  }, [useLightText]);
 
   const navLinks = [
     { label: "Home", href: "/" },
@@ -56,18 +68,23 @@ export function Header({ className }: HeaderProps) {
           className
         )}
       >
-        {/* Feathered Backdrop Blur Layer (extends above top-0 so nothing unblurs at the top edge, and fades smoothly at the bottom) */}
+        {/* Top Shield + Feathered Backdrop Blur Layer:
+            100% opaque at the top (so zero scrolled content shows above the header or behind the phone's time/battery status bar)
+            and smoothly feathers/blurs into transparency at the bottom with no hard line. */}
         <div
           aria-hidden="true"
           className={cn(
-            "pointer-events-none absolute -inset-x-6 -top-12 -bottom-8 backdrop-blur-xl transition-opacity duration-300",
+            "pointer-events-none absolute -inset-x-6 -top-24 -bottom-8 backdrop-blur-xl transition-all duration-300",
+            useLightText
+              ? "bg-gradient-to-b from-[#12100E] from-35% via-[#12100E]/85 via-70% to-transparent"
+              : "bg-gradient-to-b from-[#FDFBF7] from-35% via-[#FDFBF7]/90 via-70% to-transparent",
             isScrolled || isMobileMenuOpen ? "opacity-100" : "opacity-0"
           )}
           style={{
             WebkitMaskImage:
-              "linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 75%, rgba(0,0,0,0) 100%)",
+              "linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 78%, rgba(0,0,0,0) 100%)",
             maskImage:
-              "linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 75%, rgba(0,0,0,0) 100%)",
+              "linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 78%, rgba(0,0,0,0) 100%)",
           }}
         />
 
