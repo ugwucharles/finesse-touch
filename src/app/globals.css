@@ -78,3 +78,23 @@
     }
   }
 }
+
+@keyframes headerMorphGlow {
+  0%,
+  100% {
+    transform: translate3d(0%, 0%, 0) scale(1);
+    border-radius: 42% 58% 63% 37% / 45% 42% 58% 55%;
+  }
+  33% {
+    transform: translate3d(4%, -6%, 0) scale(1.06);
+    border-radius: 58% 42% 45% 55% / 53% 60% 40% 47%;
+  }
+  66% {
+    transform: translate3d(-3%, 5%, 0) scale(0.96);
+    border-radius: 47% 53% 58% 42% / 38% 48% 52% 62%;
+  }
+}
+
+.animate-header-morph {
+  animation: headerMorphGlow 10s ease-in-out infinite;
+}
