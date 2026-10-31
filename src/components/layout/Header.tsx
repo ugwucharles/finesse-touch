@@ -50,19 +50,19 @@ export function Header({ className }: HeaderProps) {
 
       <Container size="wide">
         <div className="flex h-20 items-center justify-between">
-          {/* Brand Logo - Bigger size without increasing header height */}
+          {/* Brand Logo */}
           <Link
             href="/"
-            className="flex items-center group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange rounded-full py-0.5 overflow-visible"
+            className="flex items-center group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange rounded-md py-1"
             aria-label={`${siteConfig.name} Home`}
           >
-            <div className="relative h-16 w-36 sm:h-17 sm:w-44 md:h-18 md:w-52 shrink-0 transition-transform duration-200 group-hover:scale-105">
+            <div className="relative h-13 w-44 sm:h-15 sm:w-52 md:h-16 md:w-56 shrink-0 transition-transform duration-200 group-hover:scale-[1.03]">
               <Image
                 src="/images/logo.png"
                 alt="Finesse Touch Catering Official Logo"
                 fill
-                sizes="(max-width: 640px) 144px, 208px"
-                className="object-contain object-left scale-110 sm:scale-120 origin-left"
+                sizes="(max-width: 640px) 176px, (max-width: 768px) 208px, 224px"
+                className="object-contain object-left"
                 priority
               />
             </div>

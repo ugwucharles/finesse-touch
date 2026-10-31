@@ -13,23 +13,17 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 lg:gap-12">
           {/* Brand & Mission Column */}
           <div className="md:col-span-2 space-y-4">
-            <Link href="/" className="flex items-center gap-3">
-              <div className="relative h-11 w-11 shrink-0 rounded overflow-hidden bg-white border border-border-subtle p-0.5">
+            <Link href="/" className="inline-block" aria-label={`${siteConfig.name} Home`}>
+              <div className="relative h-16 w-52 sm:h-18 sm:w-60">
                 <Image
                   src="/images/logo.png"
                   alt="Finesse Touch Catering Logo"
                   fill
-                  sizes="44px"
-                  className="object-contain"
+                  sizes="(max-width: 640px) 208px, 240px"
+                  className="object-contain object-left"
                 />
               </div>
-              <span className="font-serif text-2xl font-bold tracking-tight text-brand-brown block">
-                {siteConfig.name}
-              </span>
             </Link>
-            <p className="font-serif italic text-brand-orange text-sm">
-              &ldquo;{siteConfig.tagline}&rdquo;
-            </p>
             <p className="text-sm text-stone-600 max-w-md leading-relaxed">
               Authentic Nigerian culinary heritage, crafted with warmth, hospitality, and dedication.
               Serving Dallas Fort Worth with memorable dining and bespoke catering.
