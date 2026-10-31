@@ -56,18 +56,18 @@ export function Header({ className }: HeaderProps) {
           className
         )}
       >
-        {/* Feathered Backdrop Blur Layer (fades out smoothly at the bottom so there is no hard line) */}
+        {/* Feathered Backdrop Blur Layer (extends above top-0 so nothing unblurs at the top edge, and fades smoothly at the bottom) */}
         <div
           aria-hidden="true"
           className={cn(
-            "pointer-events-none absolute inset-x-0 top-0 -bottom-6 backdrop-blur-md transition-opacity duration-300",
+            "pointer-events-none absolute -inset-x-6 -top-12 -bottom-8 backdrop-blur-xl transition-opacity duration-300",
             isScrolled || isMobileMenuOpen ? "opacity-100" : "opacity-0"
           )}
           style={{
             WebkitMaskImage:
-              "linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.9) 50%, rgba(0,0,0,0) 100%)",
+              "linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 75%, rgba(0,0,0,0) 100%)",
             maskImage:
-              "linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.9) 50%, rgba(0,0,0,0) 100%)",
+              "linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 75%, rgba(0,0,0,0) 100%)",
           }}
         />
 
