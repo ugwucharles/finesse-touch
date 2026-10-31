@@ -53,10 +53,24 @@ export function Header({ className }: HeaderProps) {
       <header
         className={cn(
           "fixed inset-x-0 top-0 z-50 w-full bg-transparent border-0 shadow-none transition-all duration-300",
-          (isScrolled || isMobileMenuOpen) && "backdrop-blur-md",
           className
         )}
       >
+        {/* Feathered Backdrop Blur Layer (fades out smoothly at the bottom so there is no hard line) */}
+        <div
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none absolute inset-x-0 top-0 -bottom-6 backdrop-blur-md transition-opacity duration-300",
+            isScrolled || isMobileMenuOpen ? "opacity-100" : "opacity-0"
+          )}
+          style={{
+            WebkitMaskImage:
+              "linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.9) 50%, rgba(0,0,0,0) 100%)",
+            maskImage:
+              "linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.9) 50%, rgba(0,0,0,0) 100%)",
+          }}
+        />
+
         {/* Skip to Content Accessible Link */}
         <a
           href="#main-content"
@@ -65,7 +79,7 @@ export function Header({ className }: HeaderProps) {
           Skip to main content
         </a>
 
-        <Container size="wide">
+        <Container size="wide" className="relative z-10">
           <div className="flex h-20 items-center justify-between">
             {/* Brand Logo - Fits inside h-20 header without changing header height */}
             <Link
