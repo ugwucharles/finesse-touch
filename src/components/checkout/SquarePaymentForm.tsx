@@ -295,7 +295,7 @@ export function SquarePaymentForm({
         </div>
         <div className="flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
           <span>🔒</span>
-          <span>PCI-DSS Level 1</span>
+          <span>Secure Checkout</span>
         </div>
       </div>
 
@@ -342,6 +342,23 @@ export function SquarePaymentForm({
                 or pay with card
               </span>
               <div className="border-t border-border-subtle w-full" />
+            </div>
+          )}
+
+          {/* Square Sandbox Testing Helper */}
+          {config?.environment === "sandbox" && (
+            <div className="p-3.5 bg-amber-50/90 border border-amber-200/90 rounded-xl text-xs text-amber-900 space-y-1">
+              <p className="font-bold text-amber-950 flex items-center gap-1.5">
+                <span>🧪</span>
+                <span>Square Sandbox Mode</span>
+              </p>
+              <p className="text-[11px] text-amber-800 leading-relaxed">
+                Real payment cards are rejected in sandbox. Use Square&apos;s test card number:
+              </p>
+              <p className="font-mono text-xs bg-white/80 border border-amber-200 px-2 py-1 rounded inline-block font-semibold text-stone-900 select-all">
+                4111 1111 1111 1111
+              </p>
+              <span className="text-[11px] text-amber-700 ml-2">Exp: any future MM/YY &bull; CVV: any 3 digits &bull; Zip: 75247</span>
             </div>
           )}
 
