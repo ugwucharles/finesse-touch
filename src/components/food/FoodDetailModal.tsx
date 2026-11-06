@@ -49,12 +49,13 @@ export function FoodDetailModal() {
       if (item.modifierLists) {
         item.modifierLists.forEach((list) => {
           const set = new Set<string>();
+          const mods = list.modifiers || [];
           // If required single selection, default to the first available option so user is ready
-          if (list.selectionType === "SINGLE" && list.modifiers.length > 0) {
-            const defaultMod = list.modifiers.find((m) => m.onByDefault) || list.modifiers[0];
+          if (list.selectionType === "SINGLE" && mods.length > 0) {
+            const defaultMod = mods.find((m) => m.onByDefault) || mods[0];
             if (defaultMod) set.add(defaultMod.id);
           } else {
-            list.modifiers
+            mods
               .filter((m) => m.onByDefault)
               .forEach((m) => set.add(m.id));
           }
@@ -112,6 +113,37 @@ export function FoodDetailModal() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, closeFoodDetail]);
 
+  // Calculate modifier total price (MUST be called before early return to respect Rules of Hooks)
+  const totalModifierPrice = useMemo(() => {
+    let sum = 0;
+    if (item?.modifierLists) {
+      item.modifierLists.forEach((list) => {
+        const set = selectedModifiersByList[list.id];
+        if (set && list.modifiers) {
+          list.modifiers.forEach((mod) => {
+            if (set.has(mod.id)) {
+              sum += mod.priceAmount;
+            }
+          });
+        }
+      });
+    }
+    return sum;
+  }, [item, selectedModifiersByList]);
+
+  // Validate required selections (MUST be called before early return to respect Rules of Hooks)
+  const isCustomizationValid = useMemo(() => {
+    if (!item?.modifierLists) return true;
+    for (const list of item.modifierLists) {
+      const min = list.minSelected != null ? list.minSelected : (list.selectionType === "SINGLE" ? 1 : 0);
+      if (min > 0) {
+        const count = selectedModifiersByList[list.id]?.size || 0;
+        if (count < min) return false;
+      }
+    }
+    return true;
+  }, [item, selectedModifiersByList]);
+
   if (!isOpen || !item) return null;
 
   const variations = item.variations && item.variations.length > 0 ? item.variations : null;
@@ -122,38 +154,7 @@ export function FoodDetailModal() {
       ? activeVariation.priceAmount
       : item.priceAmount || 0;
 
-  // Calculate modifier total price
-  const totalModifierPrice = useMemo(() => {
-    let sum = 0;
-    if (item.modifierLists) {
-      item.modifierLists.forEach((list) => {
-        const set = selectedModifiersByList[list.id];
-        if (set) {
-          list.modifiers.forEach((mod) => {
-            if (set.has(mod.id)) {
-              sum += mod.priceAmount;
-            }
-          });
-        }
-      });
-    }
-    return sum;
-  }, [item.modifierLists, selectedModifiersByList]);
-
   const activeUnitPrice = basePrice + totalModifierPrice;
-
-  // Validate required selections
-  const isCustomizationValid = useMemo(() => {
-    if (!item.modifierLists) return true;
-    for (const list of item.modifierLists) {
-      const min = list.minSelected != null ? list.minSelected : (list.selectionType === "SINGLE" ? 1 : 0);
-      if (min > 0) {
-        const count = selectedModifiersByList[list.id]?.size || 0;
-        if (count < min) return false;
-      }
-    }
-    return true;
-  }, [item.modifierLists, selectedModifiersByList]);
 
   const displayDescription =
     item.description && item.description.trim().length > 0
@@ -196,7 +197,7 @@ export function FoodDetailModal() {
     if (item.modifierLists) {
       item.modifierLists.forEach((list) => {
         const set = selectedModifiersByList[list.id];
-        if (set) {
+        if (set && list.modifiers) {
           list.modifiers.forEach((mod) => {
             if (set.has(mod.id)) {
               chosenModifiers.push({
@@ -390,6 +391,7 @@ export function FoodDetailModal() {
                   const isSingle = list.selectionType === "SINGLE";
                   const isRequired = isSingle || (list.minSelected != null && list.minSelected > 0);
                   const selectedSet = selectedModifiersByList[list.id] || new Set();
+                  const mods = list.modifiers || [];
 
                   return (
                     <div
@@ -412,7 +414,7 @@ export function FoodDetailModal() {
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2" role="group" aria-label={list.name}>
-                        {list.modifiers.map((mod) => {
+                        {mods.map((mod) => {
                           const isSelected = selectedSet.has(mod.id);
                           return (
                             <button

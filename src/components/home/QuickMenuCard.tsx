@@ -10,12 +10,13 @@ import type { NormalizedMenuItem } from "@/types";
 interface QuickMenuCardProps {
   item: NormalizedMenuItem;
   priority?: boolean;
+  fullWidth?: boolean;
 }
 
-export function QuickMenuCard({ item, priority = false }: QuickMenuCardProps) {
+export function QuickMenuCard({ item, priority = false, fullWidth = false }: QuickMenuCardProps) {
   const { addItem } = useCart();
   const { openFoodDetail } = useFoodDetail();
-  const defaultVariation = item.variations[0] || {
+  const defaultVariation = item.variations?.[0] || {
     id: "default",
     name: "Regular",
     priceAmount: item.priceAmount,
@@ -56,7 +57,11 @@ export function QuickMenuCard({ item, priority = false }: QuickMenuCardProps) {
   return (
     <div
       onClick={handleOpenDetail}
-      className="w-[285px] sm:w-[325px] md:w-[350px] shrink-0 snap-start bg-white rounded-2xl p-3 sm:p-3.5 shadow-xs hover:shadow-md transition-all duration-300 border border-stone-200/90 flex gap-3 sm:gap-3.5 items-center group relative cursor-pointer"
+      className={`${
+        fullWidth
+          ? "w-full"
+          : "w-[285px] sm:w-[325px] md:w-[350px] shrink-0 snap-start"
+      } bg-white rounded-2xl p-3 sm:p-3.5 shadow-xs hover:shadow-md transition-all duration-300 border border-stone-200/90 flex gap-3 sm:gap-3.5 items-center group relative cursor-pointer`}
     >
       {/* Thumbnail with interactive tap */}
       <button
@@ -85,7 +90,7 @@ export function QuickMenuCard({ item, priority = false }: QuickMenuCardProps) {
 
       {/* Details */}
       <div className="flex-1 min-w-0 pr-1 space-y-0.5 sm:space-y-1">
-        <h3 className="text-xs sm:text-sm font-bold text-stone-900 leading-snug line-clamp-1 group-hover:text-brand-orange transition-colors">
+        <h3 className="text-xs sm:text-sm font-bold text-stone-900 leading-snug line-clamp-1 sm:line-clamp-2 group-hover:text-brand-orange transition-colors">
           {item.name}
         </h3>
         {item.description && (

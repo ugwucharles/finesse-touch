@@ -5,9 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
 import { Container } from "@/components/layout/Container";
-import { formatCurrency } from "@/lib/utils";
-import { useCart } from "@/hooks/useCart";
-import { useFoodDetail } from "@/context/FoodDetailContext";
+import { QuickMenuCard } from "@/components/home/QuickMenuCard";
 import { DEMO_MENU_ITEMS } from "@/data/demoMeals";
 import type { NormalizedMenuItem } from "@/types";
 
@@ -16,16 +14,9 @@ export interface MenuPageViewProps {
   initialCategories?: Array<{ id: string; name: string }>;
 }
 
-
-
-
-export function MenuPageView({ initialItems, initialCategories }: MenuPageViewProps) {
-  const { addItem } = useCart();
-  const { openFoodDetail } = useFoodDetail();
+export function MenuPageView({ initialItems }: MenuPageViewProps) {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [addedItemId, setAddedItemId] = useState<string | null>(null);
-  const [selectedVariations, setSelectedVariations] = useState<Record<string, number>>({});
 
   // Combine provided items or fallback catalog
   const allItems = useMemo(() => {
@@ -62,41 +53,13 @@ export function MenuPageView({ initialItems, initialCategories }: MenuPageViewPr
     });
   }, [allItems, selectedCategory, searchQuery]);
 
-  const handleAddToCart = (item: NormalizedMenuItem, variationIndex = 0) => {
-    if (item.modifierLists && item.modifierLists.length > 0) {
-      openFoodDetail(item);
-      return;
-    }
-    const variation = item.variations[variationIndex] || {
-      id: "default",
-      name: "Regular",
-      priceAmount: item.priceAmount,
-      currency: item.currency,
-    };
-
-    addItem({
-      id: `${item.id}:${variation.id}`,
-      itemId: item.id,
-      variationId: variation.id,
-      name: item.name,
-      variationName: variation.name,
-      unitPriceAmount: variation.priceAmount || item.priceAmount,
-      currency: item.currency || "USD",
-      imageUrl: item.imageUrl,
-      description: item.description,
-      categoryName: item.categoryName,
-      quantity: 1,
-    });
-
-    setAddedItemId(item.id);
-    setTimeout(() => {
-      setAddedItemId(null);
-    }, 1400);
-  };
+  const isShowingAll =
+    (selectedCategory === "all" || selectedCategory === "All Dishes") &&
+    searchQuery.trim() === "";
 
   return (
     <div className="bg-[#FDFBF7] min-h-screen">
-      {/* 1. HERO SECTION (5 SENSES DESIGN INSPIRATION) */}
+      {/* 1. HERO SECTION */}
       <section className="relative min-h-[340px] md:min-h-[400px] bg-[#12100E] text-white flex items-center overflow-hidden">
         <div className="absolute inset-0 opacity-40">
           <Image
@@ -215,23 +178,9 @@ export function MenuPageView({ initialItems, initialCategories }: MenuPageViewPr
         </Container>
       </div>
 
-      {/* 3. MENU ITEMS GRID */}
-      <section className="py-12 sm:py-16">
+      {/* 3. MENU ITEMS GRID (Compact Featured Menu Meal Cards) */}
+      <section className="py-10 sm:py-14">
         <Container size="wide">
-          {/* Header count indicator */}
-          <div className="flex items-center justify-between mb-8">
-            <div>
-              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-stone-900">
-                {selectedCategory === "all" || selectedCategory === "All Dishes"
-                  ? "All Menu Selections"
-                  : selectedCategory}
-              </h2>
-              <p className="text-xs text-stone-500 mt-1">
-                Showing {filteredItems.length} delicious {filteredItems.length === 1 ? "dish" : "dishes"}
-              </p>
-            </div>
-          </div>
-
           {filteredItems.length === 0 ? (
             <div className="text-center py-20 bg-white rounded-3xl border border-stone-200/80 p-8 max-w-lg mx-auto space-y-4">
               <span className="text-4xl">🍲</span>
@@ -250,161 +199,51 @@ export function MenuPageView({ initialItems, initialCategories }: MenuPageViewPr
                 View All Dishes
               </button>
             </div>
+          ) : isShowingAll && categories.length > 2 ? (
+            <div className="space-y-12">
+              {categories
+                .filter((cat) => cat !== "All Dishes")
+                .map((cat) => {
+                  const groupItems = filteredItems.filter(
+                    (item) => item.categoryName && item.categoryName.toLowerCase() === cat.toLowerCase()
+                  );
+                  if (groupItems.length === 0) return null;
+                  return (
+                    <div key={cat}>
+                      <div className="flex items-center gap-4 mb-5">
+                        <h2 className="font-serif text-xl sm:text-2xl font-bold text-stone-900 tracking-tight">
+                          {cat}
+                        </h2>
+                        <div className="flex-1 h-px bg-stone-200/90" />
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                        {groupItems.map((item, idx) => (
+                          <QuickMenuCard key={item.id} item={item} priority={idx < 3} fullWidth />
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+            </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-              {filteredItems.map((item, idx) => {
-                const selectedVarIdx = selectedVariations[item.id] ?? 0;
-                const activeVar = item.variations[selectedVarIdx] || item.variations[0] || {
-                  id: "default",
-                  name: "Regular",
-                  priceAmount: item.priceAmount,
-                  currency: item.currency,
-                };
-                const isAdded = addedItemId === item.id;
-                const hasMultipleVariations = item.variations && item.variations.length > 1;
-                const hasModifiers = Boolean(item.modifierLists && item.modifierLists.length > 0);
-
-                return (
-                  <article
-                    key={item.id}
-                    className="bg-white rounded-2xl p-4 sm:p-5 border border-stone-200/90 shadow-xs hover:shadow-md transition-all duration-300 flex flex-col justify-between group"
-                  >
-                    <div>
-                      {/* Image Thumbnail with Tap for Food Description Modal */}
-                      <button
-                        type="button"
-                        onClick={() => openFoodDetail(item)}
-                        aria-label={`View description for ${item.name}`}
-                        title="Tap image to view food description"
-                        className="relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-stone-100 mb-4 cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange group/img block"
-                      >
-                        {item.imageUrl ? (
-                          <Image
-                            src={item.imageUrl}
-                            alt={item.name}
-                            fill
-                            priority={idx < 3}
-                            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                            className="object-cover group-hover/img:scale-105 transition-transform duration-500"
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center bg-stone-50">
-                            <span className="text-3xl">🍲</span>
-                          </div>
-                        )}
-                        {item.categoryName && (
-                          <span className="absolute top-2.5 left-2.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-black/60 text-white backdrop-blur-sm z-10">
-                            {item.categoryName}
-                          </span>
-                        )}
-                        {/* Hover hint */}
-                        <span className="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-black/65 text-white backdrop-blur-sm opacity-90 sm:opacity-0 group-hover/img:opacity-100 transition-opacity z-10 flex items-center gap-1">
-                          <span>🔍</span>
-                          <span>Details</span>
-                        </span>
-                      </button>
-
-                      {/* Title & Description */}
-                      <div className="space-y-1.5">
-                        <h3
-                          onClick={() => openFoodDetail(item)}
-                          className="font-serif font-bold text-stone-900 text-lg hover:text-brand-orange transition-colors leading-snug cursor-pointer"
-                        >
-                          {item.name}
-                        </h3>
-                        {item.description && (
-                          <p
-                            onClick={() => openFoodDetail(item)}
-                            className="text-xs sm:text-sm text-stone-600 line-clamp-2 leading-relaxed cursor-pointer hover:text-stone-900 transition-colors"
-                          >
-                            {item.description}
-                          </p>
-                        )}
-                      </div>
-
-                      {/* Variation Selector */}
-                      {hasMultipleVariations && (
-                        <div className="mt-3 pt-2.5 border-t border-stone-100/80 space-y-1.5">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400 block">
-                            Select Option
-                          </span>
-                          <div className="flex flex-wrap gap-1.5" role="group" aria-label={`Options for ${item.name}`}>
-                            {item.variations.map((v, vIdx) => {
-                              const isVarSelected = vIdx === selectedVarIdx;
-                              return (
-                                <button
-                                  key={v.id}
-                                  type="button"
-                                  aria-pressed={isVarSelected}
-                                  onClick={() =>
-                                    setSelectedVariations((prev) => ({
-                                      ...prev,
-                                      [item.id]: vIdx,
-                                    }))
-                                  }
-                                  className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange ${
-                                    isVarSelected
-                                      ? "bg-brand-brown text-white shadow-xs"
-                                      : "bg-stone-100 text-stone-700 hover:bg-brand-peach/30"
-                                  }`}
-                                >
-                                  {v.name}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Price & Add to Cart Action */}
-                    <div className="pt-5 mt-4 border-t border-stone-100 flex items-center justify-between gap-3">
-                      <div>
-                        <span className="text-[10px] uppercase font-bold text-stone-400 block tracking-wider">
-                          Price
-                        </span>
-                        <span className="font-serif font-black text-brand-orange text-lg sm:text-xl">
-                          {formatCurrency(activeVar.priceAmount || item.priceAmount)}
-                        </span>
-                      </div>
-
-                      <button
-                        type="button"
-                        aria-label={hasModifiers ? `Customize ${item.name}` : `Add ${item.name} (${activeVar.name}) to order`}
-                        onClick={() => handleAddToCart(item, selectedVarIdx)}
-                        className={`px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-200 shadow-sm flex items-center gap-1.5 cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange ${
-                          isAdded
-                            ? "bg-emerald-600 text-white"
-                            : "bg-brand-orange text-white hover:bg-brand-orange-hover shadow-warm"
-                        }`}
-                      >
-                        {isAdded ? (
-                          <>
-                            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3}>
-                              <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                            </svg>
-                            <span>Added</span>
-                          </>
-                        ) : hasModifiers ? (
-                          <>
-                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-                              <path strokeLinecap="round" strokeLinejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
-                            </svg>
-                            <span>Customize</span>
-                          </>
-                        ) : (
-                          <>
-                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}>
-                              <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
-                            </svg>
-                            <span>Add to Cart</span>
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  </article>
-                );
-              })}
+            <div>
+              <div className="flex items-center justify-between mb-6">
+                <div>
+                  <h2 className="font-serif text-2xl sm:text-3xl font-bold text-stone-900">
+                    {selectedCategory === "all" || selectedCategory === "All Dishes"
+                      ? "All Menu Selections"
+                      : selectedCategory}
+                  </h2>
+                  <p className="text-xs text-stone-500 mt-1">
+                    Showing {filteredItems.length} delicious {filteredItems.length === 1 ? "dish" : "dishes"}
+                  </p>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                {filteredItems.map((item, idx) => (
+                  <QuickMenuCard key={item.id} item={item} priority={idx < 6} fullWidth />
+                ))}
+              </div>
             </div>
           )}
         </Container>
