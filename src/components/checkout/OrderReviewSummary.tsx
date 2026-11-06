@@ -73,6 +73,11 @@ export function OrderReviewSummary({ items, subtotalAmount }: OrderReviewSummary
                     <span>&bull; {item.variationName}</span>
                   )}
                 </div>
+                {item.optionsSummary && (
+                  <p className="text-[11px] text-brand-orange font-medium mt-0.5 line-clamp-2">
+                    {item.optionsSummary}
+                  </p>
+                )}
               </div>
             </div>
 

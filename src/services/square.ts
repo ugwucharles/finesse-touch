@@ -18,6 +18,9 @@ import type {
   NormalizedMenuItem,
   NormalizedCategory,
   NormalizedVariation,
+  NormalizedModifier,
+  NormalizedModifierList,
+  CartItemModifier,
   CustomerDetails,
   VerifiedOrderDetails,
   VerifiedOrderItem,
@@ -82,6 +85,38 @@ interface SquareItemVariation {
   item_variation_data?: SquareItemVariationData | null;
 }
 
+interface SquareModifierData {
+  name?: string | null;
+  price_money?: SquareMoney | null;
+  on_by_default?: boolean | null;
+  ordinal?: number | null;
+  modifier_list_id?: string | null;
+  hidden_online?: boolean | null;
+}
+
+interface SquareModifierObject {
+  id?: string | null;
+  type?: string | null;
+  is_deleted?: boolean | null;
+  modifier_data?: SquareModifierData | null;
+}
+
+interface SquareModifierListData {
+  name?: string | null;
+  ordinal?: number | null;
+  selection_type?: "SINGLE" | "MULTIPLE" | null;
+  min_selected_modifiers?: number | null;
+  max_selected_modifiers?: number | null;
+  modifiers?: SquareModifierObject[] | null;
+}
+
+interface SquareItemModifierListInfo {
+  modifier_list_id?: string | null;
+  min_selected_modifiers?: number | null;
+  max_selected_modifiers?: number | null;
+  enabled?: boolean | null;
+}
+
 interface SquareItemData {
   name?: string | null;
   description?: string | null;
@@ -89,6 +124,7 @@ interface SquareItemData {
   categories?: Array<{ id: string; ordinal?: number }> | null;
   image_ids?: string[] | null;
   variations?: SquareItemVariation[] | null;
+  modifier_list_info?: SquareItemModifierListInfo[] | null;
 }
 
 interface SquareCategoryData {
@@ -103,9 +139,12 @@ interface SquareImageData {
 interface SquareCatalogObject {
   id?: string | null;
   type?: string | null;
+  is_deleted?: boolean | null;
   item_data?: SquareItemData | null;
   category_data?: SquareCategoryData | null;
   image_data?: SquareImageData | null;
+  modifier_list_data?: SquareModifierListData | null;
+  modifier_data?: SquareModifierData | null;
 }
 
 interface SquareSearchResponse {
@@ -214,9 +253,12 @@ function normalizeCatalogObjects(
 ): { items: NormalizedMenuItem[]; categories: NormalizedCategory[] } {
   const imageMap = new Map<string, string>();
   const categoryMap = new Map<string, NormalizedCategory>();
+  const modifierListMap = new Map<string, NormalizedModifierList>();
 
-  for (const obj of relatedObjects) {
-    if (!obj.id) continue;
+  const allObjects = [...relatedObjects, ...objects];
+
+  for (const obj of allObjects) {
+    if (!obj.id || obj.is_deleted) continue;
     if (obj.type === "IMAGE" && obj.image_data?.url) {
       imageMap.set(obj.id, obj.image_data.url);
     }
@@ -227,19 +269,27 @@ function normalizeCatalogObjects(
         ordinal: obj.category_data.ordinal ?? 0,
       });
     }
-  }
+    if (obj.type === "MODIFIER_LIST" && obj.modifier_list_data) {
+      const data = obj.modifier_list_data;
+      const rawMods = data.modifiers || [];
+      const modifiers: NormalizedModifier[] = rawMods
+        .filter((m) => !m.is_deleted && m.modifier_data && !m.modifier_data.hidden_online)
+        .map((m) => ({
+          id: m.id ?? "",
+          name: m.modifier_data?.name?.trim() || "Option",
+          priceAmount: toAmountCents(m.modifier_data?.price_money?.amount),
+          currency: m.modifier_data?.price_money?.currency ?? "USD",
+          onByDefault: m.modifier_data?.on_by_default ?? false,
+        }));
 
-  for (const obj of objects) {
-    if (!obj.id) continue;
-    if (obj.type === "CATEGORY" && obj.category_data?.name) {
-      categoryMap.set(obj.id, {
+      modifierListMap.set(obj.id, {
         id: obj.id,
-        name: obj.category_data.name,
-        ordinal: obj.category_data.ordinal ?? 0,
+        name: data.name?.trim() || "Customization",
+        selectionType: data.selection_type === "SINGLE" ? "SINGLE" : "MULTIPLE",
+        minSelected: data.min_selected_modifiers ?? undefined,
+        maxSelected: data.max_selected_modifiers ?? undefined,
+        modifiers,
       });
-    }
-    if (obj.type === "IMAGE" && obj.image_data?.url) {
-      imageMap.set(obj.id, obj.image_data.url);
     }
   }
 
@@ -261,6 +311,21 @@ function normalizeCatalogObjects(
     const categoryId = data.category_id || data.categories?.[0]?.id;
     const category = categoryId ? categoryMap.get(categoryId) : undefined;
 
+    const itemModifierLists: NormalizedModifierList[] = [];
+    if (data.modifier_list_info) {
+      for (const info of data.modifier_list_info) {
+        if (!info.modifier_list_id || info.enabled === false) continue;
+        const foundList = modifierListMap.get(info.modifier_list_id);
+        if (foundList && foundList.modifiers.length > 0) {
+          itemModifierLists.push({
+            ...foundList,
+            minSelected: info.min_selected_modifiers ?? foundList.minSelected,
+            maxSelected: info.max_selected_modifiers ?? foundList.maxSelected,
+          });
+        }
+      }
+    }
+
     items.push({
       id: obj.id,
       name: data.name ?? "Unnamed Item",
@@ -271,6 +336,7 @@ function normalizeCatalogObjects(
       priceAmount: primaryVariation?.priceAmount ?? 0,
       currency: primaryVariation?.currency ?? "USD",
       variations,
+      modifierLists: itemModifierLists.length > 0 ? itemModifierLists : undefined,
       isAvailable: true,
     });
   }
@@ -408,6 +474,7 @@ export interface ValidatedCartItem {
   quantity: number;
   unitPriceAmount: number; // in cents
   totalPriceAmount: number; // in cents
+  modifiers?: CartItemModifier[];
 }
 
 export interface ValidatedCart {
@@ -419,7 +486,7 @@ export interface ValidatedCart {
 
 export const SquareService = {
   /**
-   * Retrieves all catalog items and categories.
+   * Retrieves all catalog items, categories, images, and modifier lists.
    */
   async getCatalog(config: SquareConfig): Promise<MenuCatalogData> {
     const allObjects: SquareCatalogObject[] = [];
@@ -428,7 +495,7 @@ export const SquareService = {
 
     do {
       const body: Record<string, unknown> = {
-        object_types: ["ITEM", "CATEGORY", "IMAGE"],
+        object_types: ["ITEM", "CATEGORY", "IMAGE", "MODIFIER_LIST"],
         include_related_objects: true,
         include_deleted_objects: false,
       };
@@ -463,10 +530,15 @@ export const SquareService = {
   /**
    * Server-side cart revalidation:
    * Ignores any client-submitted prices and verifies current catalog existence,
-   * variation existence, and authoritative prices in integer cents.
+   * variation existence, authoritative modifier prices, and total in integer cents.
    */
   async validateAndPriceCart(
-    itemsToValidate: { itemId: string; variationId: string; quantity: number }[],
+    itemsToValidate: {
+      itemId: string;
+      variationId: string;
+      quantity: number;
+      modifierIds?: string[];
+    }[],
     config: SquareConfig
   ): Promise<ValidatedCart> {
     if (!itemsToValidate || itemsToValidate.length === 0) {
@@ -509,12 +581,43 @@ export const SquareService = {
         throw new Error(`Variation for ${item.name} is no longer available.`);
       }
 
-      const unitPriceCents = variation.priceAmount;
+      // Validate modifiers against the item's modifier lists
+      const validatedModifiers: CartItemModifier[] = [];
+      let modifiersPriceCents = 0;
+
+      if (entry.modifierIds && Array.isArray(entry.modifierIds) && item.modifierLists) {
+        const availableModifiersMap = new Map<string, NormalizedModifier>();
+        for (const mList of item.modifierLists) {
+          for (const mod of mList.modifiers) {
+            availableModifiersMap.set(mod.id, mod);
+          }
+        }
+
+        for (const modId of entry.modifierIds) {
+          const modObj = availableModifiersMap.get(modId);
+          if (modObj) {
+            validatedModifiers.push({
+              id: modObj.id,
+              name: modObj.name,
+              priceAmount: modObj.priceAmount,
+            });
+            modifiersPriceCents += modObj.priceAmount;
+          }
+        }
+      }
+
+      const unitPriceCents = variation.priceAmount + modifiersPriceCents;
       const lineTotalCents = unitPriceCents * entry.quantity;
 
+      const modSignature = validatedModifiers.map((m) => m.id).sort().join(",");
+
       const existing = validatedItems.find(
-        (vi) => vi.itemId === item.id && vi.variationId === variation.id
+        (vi) =>
+          vi.itemId === item.id &&
+          vi.variationId === variation.id &&
+          (vi.modifiers?.map((m) => m.id).sort().join(",") || "") === modSignature
       );
+
       if (existing) {
         const mergedQty = existing.quantity + entry.quantity;
         if (mergedQty > 99) {
@@ -531,6 +634,7 @@ export const SquareService = {
           quantity: entry.quantity,
           unitPriceAmount: unitPriceCents,
           totalPriceAmount: lineTotalCents,
+          modifiers: validatedModifiers.length > 0 ? validatedModifiers : undefined,
         });
       }
 
@@ -547,7 +651,7 @@ export const SquareService = {
 
   /**
    * Creates a Square Order and associated hosted Payment Link.
-   * Includes customer pickup fulfillment details directly in the Square order.
+   * Includes customer pickup fulfillment details and modifiers directly in the Square order.
    */
   async createPaymentLink(
     payload: {
@@ -560,16 +664,27 @@ export const SquareService = {
   ): Promise<{ checkoutUrl: string; orderId: string; referenceId: string }> {
     const referenceId = `FT-${Date.now().toString(36).toUpperCase()}`;
 
-    const lineItems = payload.cart.items.map((item) => ({
-      name: item.name,
-      variation_name: item.variationName !== "Regular" ? item.variationName : undefined,
-      catalog_object_id: item.variationId.startsWith("var-") ? undefined : item.variationId,
-      quantity: item.quantity.toString(),
-      base_price_money: {
-        amount: item.unitPriceAmount,
-        currency: "USD",
-      },
-    }));
+    const lineItems = payload.cart.items.map((item) => {
+      const lineItem: Record<string, unknown> = {
+        name: item.name,
+        variation_name: item.variationName !== "Regular" ? item.variationName : undefined,
+        catalog_object_id: item.variationId.startsWith("var-") || item.variationId === "default" ? undefined : item.variationId,
+        quantity: item.quantity.toString(),
+        base_price_money: {
+          amount: item.unitPriceAmount,
+          currency: "USD",
+        },
+      };
+
+      if (item.modifiers && item.modifiers.length > 0) {
+        lineItem.modifiers = item.modifiers.map((m) => ({
+          catalog_object_id: m.id,
+        }));
+        lineItem.note = item.modifiers.map((m) => m.name).join(", ");
+      }
+
+      return lineItem;
+    });
 
     const orderBody = {
       location_id: config.locationId,
@@ -643,16 +758,27 @@ export const SquareService = {
   ): Promise<SquareOrderResponse> {
     const referenceId = payload.referenceId || `FT-${Date.now().toString(36).toUpperCase()}`;
 
-    const lineItems = payload.cart.items.map((item) => ({
-      name: item.name,
-      variation_name: item.variationName !== "Regular" ? item.variationName : undefined,
-      catalog_object_id: item.variationId.startsWith("var-") ? undefined : item.variationId,
-      quantity: item.quantity.toString(),
-      base_price_money: {
-        amount: item.unitPriceAmount,
-        currency: "USD",
-      },
-    }));
+    const lineItems = payload.cart.items.map((item) => {
+      const lineItem: Record<string, unknown> = {
+        name: item.name,
+        variation_name: item.variationName !== "Regular" ? item.variationName : undefined,
+        catalog_object_id: item.variationId.startsWith("var-") || item.variationId === "default" ? undefined : item.variationId,
+        quantity: item.quantity.toString(),
+        base_price_money: {
+          amount: item.unitPriceAmount,
+          currency: "USD",
+        },
+      };
+
+      if (item.modifiers && item.modifiers.length > 0) {
+        lineItem.modifiers = item.modifiers.map((m) => ({
+          catalog_object_id: m.id,
+        }));
+        lineItem.note = item.modifiers.map((m) => m.name).join(", ");
+      }
+
+      return lineItem;
+    });
 
     const orderBody = {
       location_id: config.locationId,

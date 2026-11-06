@@ -46,6 +46,16 @@ function sanitizeHydratedItems(rawItems: unknown[]): CartItem[] {
     if (existing) {
       existing.quantity = Math.min(99, existing.quantity + clampedQty);
     } else {
+      const modifiers = Array.isArray(item.modifiers)
+        ? (item.modifiers.filter(
+            (m): m is { id: string; name: string; priceAmount: number } =>
+              Boolean(m) &&
+              typeof m.id === "string" &&
+              typeof m.name === "string" &&
+              typeof m.priceAmount === "number"
+          ) as { id: string; name: string; priceAmount: number }[])
+        : undefined;
+
       map.set(item.id, {
         id: item.id,
         itemId: item.itemId,
@@ -53,10 +63,13 @@ function sanitizeHydratedItems(rawItems: unknown[]): CartItem[] {
         name: item.name,
         variationName: typeof item.variationName === "string" ? item.variationName : "Regular",
         unitPriceAmount: Math.round(item.unitPriceAmount),
+        basePriceAmount: typeof item.basePriceAmount === "number" ? Math.round(item.basePriceAmount) : undefined,
         currency: typeof item.currency === "string" ? item.currency : "USD",
         imageUrl: typeof item.imageUrl === "string" ? item.imageUrl : undefined,
         description: typeof item.description === "string" ? item.description : undefined,
         categoryName: typeof item.categoryName === "string" ? item.categoryName : undefined,
+        modifiers: modifiers && modifiers.length > 0 ? modifiers : undefined,
+        optionsSummary: typeof item.optionsSummary === "string" ? item.optionsSummary : undefined,
         quantity: clampedQty,
       });
     }

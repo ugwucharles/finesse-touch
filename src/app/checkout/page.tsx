@@ -117,6 +117,7 @@ export default function CheckoutPage() {
             itemId: i.itemId,
             variationId: i.variationId,
             quantity: i.quantity,
+            modifierIds: i.modifiers ? i.modifiers.map((m) => m.id) : undefined,
           })),
           customer: {
             fullName: customer.fullName.trim(),

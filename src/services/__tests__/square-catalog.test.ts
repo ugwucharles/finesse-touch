@@ -409,4 +409,76 @@ describe("SquareService.getCatalog", () => {
     expect(result.items[0].variations).toHaveLength(1);
     expect(result.items[0].variations[0].name).toBe("Regular");
   });
+  // TEST 14: Modifier lists normalization
+  test("normalizes MODIFIER_LIST objects and links them to items", async () => {
+    const modifierList = {
+      id: "modlist-swallow",
+      type: "MODIFIER_LIST",
+      modifier_list_data: {
+        name: "Swallow Of Choice",
+        selection_type: "SINGLE",
+        modifiers: [
+          {
+            id: "mod-poundo",
+            type: "MODIFIER",
+            modifier_data: {
+              name: "Poundo / Fufu",
+              price_money: { amount: 0, currency: "USD" },
+              on_by_default: true,
+            },
+          },
+          {
+            id: "mod-eba",
+            type: "MODIFIER",
+            modifier_data: {
+              name: "Eba",
+              price_money: { amount: 0, currency: "USD" },
+            },
+          },
+        ],
+      },
+    };
+
+    const item = {
+      id: "item-soup",
+      type: "ITEM",
+      item_data: {
+        name: "Egusi Soup",
+        variations: [
+          {
+            id: "var-soup",
+            type: "ITEM_VARIATION",
+            item_variation_data: {
+              name: "Regular",
+              price_money: { amount: 2000, currency: "USD" },
+            },
+          },
+        ],
+        modifier_list_info: [
+          {
+            modifier_list_id: "modlist-swallow",
+            enabled: true,
+            min_selected_modifiers: 1,
+            max_selected_modifiers: 1,
+          },
+        ],
+      },
+    };
+
+    mockFetchResponse({
+      objects: [item, modifierList],
+    });
+
+    const { SquareService } = await import("../square");
+    const result = await SquareService.getCatalog(mockConfig);
+
+    expect(result.items).toHaveLength(1);
+    const egusi = result.items[0];
+    expect(egusi.modifierLists).toBeDefined();
+    expect(egusi.modifierLists).toHaveLength(1);
+    expect(egusi.modifierLists![0].name).toBe("Swallow Of Choice");
+    expect(egusi.modifierLists![0].selectionType).toBe("SINGLE");
+    expect(egusi.modifierLists![0].modifiers).toHaveLength(2);
+    expect(egusi.modifierLists![0].modifiers[0].name).toBe("Poundo / Fufu");
+  });
 });

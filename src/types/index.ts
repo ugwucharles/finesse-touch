@@ -26,6 +26,23 @@ export interface NormalizedVariation {
   currency: string;
 }
 
+export interface NormalizedModifier {
+  id: string;
+  name: string;
+  priceAmount: number; // in cents
+  currency: string;
+  onByDefault?: boolean;
+}
+
+export interface NormalizedModifierList {
+  id: string;
+  name: string;
+  selectionType: "SINGLE" | "MULTIPLE";
+  minSelected?: number;
+  maxSelected?: number;
+  modifiers: NormalizedModifier[];
+}
+
 export interface NormalizedMenuItem {
   id: string;
   name: string;
@@ -37,6 +54,7 @@ export interface NormalizedMenuItem {
   priceAmount: number;
   currency: string;
   variations: NormalizedVariation[];
+  modifierLists?: NormalizedModifierList[];
   isAvailable: boolean;
 }
 
@@ -57,17 +75,26 @@ export type CatalogState =
 // Shopping Cart Domain Types
 // ---------------------------------------------------------------------------
 
+export interface CartItemModifier {
+  id: string;
+  name: string;
+  priceAmount: number; // in cents
+}
+
 export interface CartItem {
-  id: string; // Unique composite key: `${itemId}:${variationId || 'default'}`
+  id: string; // Unique composite key: `${itemId}:${variationId || 'default'}:${modifierIds}`
   itemId: string;
   variationId: string;
   name: string;
   variationName: string;
-  unitPriceAmount: number; // in cents
+  unitPriceAmount: number; // in cents (variation price + sum of modifiers)
+  basePriceAmount?: number; // base variation price
   currency: string;
   imageUrl?: string;
   description?: string;
   categoryName?: string;
+  modifiers?: CartItemModifier[];
+  optionsSummary?: string;
   quantity: number;
 }
 
@@ -81,6 +108,7 @@ export interface FoodDetailItem {
   categoryName?: string;
   variationName?: string;
   variations?: NormalizedVariation[];
+  modifierLists?: NormalizedModifierList[];
 }
 
 export interface CartState {
@@ -104,6 +132,7 @@ export interface CheckoutClientPayload {
     itemId: string;
     variationId: string;
     quantity: number;
+    modifierIds?: string[];
   }[];
   customer: CustomerDetails;
   checkoutAttemptId?: string;

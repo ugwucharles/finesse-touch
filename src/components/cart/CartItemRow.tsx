@@ -88,6 +88,11 @@ export function CartItemRow({
                 {item.variationName}
               </span>
             )}
+            {item.optionsSummary && (
+              <p className="mt-1 text-[11px] text-brand-orange font-medium line-clamp-2 leading-tight">
+                {item.optionsSummary}
+              </p>
+            )}
           </div>
           <span
             className={`font-semibold text-stone-900 tabular-nums shrink-0 ${

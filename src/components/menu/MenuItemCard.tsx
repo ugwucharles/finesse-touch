@@ -37,6 +37,10 @@ export function MenuItemCard({ item }: MenuItemCardProps) {
   };
 
   const handleAddToCart = () => {
+    if (item.modifierLists && item.modifierLists.length > 0) {
+      openFoodDetail(item);
+      return;
+    }
     addItem({
       id: `${item.id}:${selectedVariation.id}`,
       itemId: item.id,

@@ -32,6 +32,10 @@ export function QuickMenuCard({ item, priority = false }: QuickMenuCardProps) {
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.stopPropagation();
+    if (item.modifierLists && item.modifierLists.length > 0) {
+      openFoodDetail(item);
+      return;
+    }
     addItem({
       id: `${item.id}:${defaultVariation.id}`,
       itemId: item.id,

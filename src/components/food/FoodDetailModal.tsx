@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useMemo } from "react";
 import Image from "next/image";
 import { useFoodDetail } from "@/context/FoodDetailContext";
 import { useCart } from "@/hooks/useCart";
 import { formatCurrency } from "@/lib/utils";
 import { QuantityControl } from "@/components/commerce/QuantityControl";
 import { Button } from "@/components/ui/Button";
+import type { NormalizedModifierList, NormalizedModifier, CartItemModifier } from "@/types";
 
 export function FoodDetailModal() {
   const { item, isOpen, closeFoodDetail } = useFoodDetail();
@@ -16,6 +17,7 @@ export function FoodDetailModal() {
   const [selectedVariationIndex, setSelectedVariationIndex] = useState(0);
   const [isAdded, setIsAdded] = useState(false);
   const [imgError, setImgError] = useState(false);
+  const [selectedModifiersByList, setSelectedModifiersByList] = useState<Record<string, Set<string>>>({});
 
   const modalRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
@@ -35,13 +37,32 @@ export function FoodDetailModal() {
     };
   }, [isOpen, isCartOpen]);
 
-  // Reset local state whenever a new item is opened
+  // Reset local state & initialize default modifiers whenever a new item is opened
   useEffect(() => {
-    if (isOpen) {
+    if (isOpen && item) {
       setQuantity(1);
       setSelectedVariationIndex(0);
       setIsAdded(false);
       setImgError(false);
+
+      const initialMap: Record<string, Set<string>> = {};
+      if (item.modifierLists) {
+        item.modifierLists.forEach((list) => {
+          const set = new Set<string>();
+          // If required single selection, default to the first available option so user is ready
+          if (list.selectionType === "SINGLE" && list.modifiers.length > 0) {
+            const defaultMod = list.modifiers.find((m) => m.onByDefault) || list.modifiers[0];
+            if (defaultMod) set.add(defaultMod.id);
+          } else {
+            list.modifiers
+              .filter((m) => m.onByDefault)
+              .forEach((m) => set.add(m.id));
+          }
+          initialMap[list.id] = set;
+        });
+      }
+      setSelectedModifiersByList(initialMap);
+
       previousActiveElementRef.current = document.activeElement as HTMLElement | null;
       requestAnimationFrame(() => {
         closeBtnRef.current?.focus();
@@ -96,32 +117,120 @@ export function FoodDetailModal() {
   const variations = item.variations && item.variations.length > 0 ? item.variations : null;
   const activeVariation = variations ? variations[selectedVariationIndex] || variations[0] : null;
 
-  const currentPrice =
+  const basePrice =
     activeVariation && activeVariation.priceAmount > 0
       ? activeVariation.priceAmount
       : item.priceAmount || 0;
+
+  // Calculate modifier total price
+  const totalModifierPrice = useMemo(() => {
+    let sum = 0;
+    if (item.modifierLists) {
+      item.modifierLists.forEach((list) => {
+        const set = selectedModifiersByList[list.id];
+        if (set) {
+          list.modifiers.forEach((mod) => {
+            if (set.has(mod.id)) {
+              sum += mod.priceAmount;
+            }
+          });
+        }
+      });
+    }
+    return sum;
+  }, [item.modifierLists, selectedModifiersByList]);
+
+  const activeUnitPrice = basePrice + totalModifierPrice;
+
+  // Validate required selections
+  const isCustomizationValid = useMemo(() => {
+    if (!item.modifierLists) return true;
+    for (const list of item.modifierLists) {
+      const min = list.minSelected != null ? list.minSelected : (list.selectionType === "SINGLE" ? 1 : 0);
+      if (min > 0) {
+        const count = selectedModifiersByList[list.id]?.size || 0;
+        if (count < min) return false;
+      }
+    }
+    return true;
+  }, [item.modifierLists, selectedModifiersByList]);
 
   const displayDescription =
     item.description && item.description.trim().length > 0
       ? item.description
       : "Authentic West African specialty prepared fresh daily with traditional ingredients, herbs, and time-honored seasoning by Finesse Touch Catering.";
 
+  const handleToggleModifier = (list: NormalizedModifierList, mod: NormalizedModifier) => {
+    setSelectedModifiersByList((prev) => {
+      const currentSet = new Set(prev[list.id] || []);
+
+      if (list.selectionType === "SINGLE") {
+        currentSet.clear();
+        currentSet.add(mod.id);
+      } else {
+        if (currentSet.has(mod.id)) {
+          currentSet.delete(mod.id);
+        } else {
+          if (list.maxSelected && currentSet.size >= list.maxSelected) {
+            return prev;
+          }
+          currentSet.add(mod.id);
+        }
+      }
+
+      return {
+        ...prev,
+        [list.id]: currentSet,
+      };
+    });
+  };
+
   const handleAddToCart = () => {
+    if (!isCustomizationValid) return;
+
     const varId = activeVariation?.id || "default";
     const varName = activeVariation?.name || item.variationName || "Regular";
     const itemId = item.id || `dish-${item.name.toLowerCase().replace(/\s+/g, "-")}`;
 
+    const chosenModifiers: CartItemModifier[] = [];
+    if (item.modifierLists) {
+      item.modifierLists.forEach((list) => {
+        const set = selectedModifiersByList[list.id];
+        if (set) {
+          list.modifiers.forEach((mod) => {
+            if (set.has(mod.id)) {
+              chosenModifiers.push({
+                id: mod.id,
+                name: mod.name,
+                priceAmount: mod.priceAmount,
+              });
+            }
+          });
+        }
+      });
+    }
+
+    const sortedModIds = chosenModifiers.map((m) => m.id).sort().join(",");
+    const cartId = sortedModIds ? `${itemId}:${varId}:${sortedModIds}` : `${itemId}:${varId}`;
+
+    const optionsSummary = chosenModifiers.length > 0
+      ? chosenModifiers.map((m) => m.name + (m.priceAmount > 0 ? ` (+${formatCurrency(m.priceAmount)})` : "")).join(" · ")
+      : undefined;
+
     addItem({
-      id: `${itemId}:${varId}`,
+      id: cartId,
       itemId,
       variationId: varId,
       name: item.name,
       variationName: varName,
-      unitPriceAmount: currentPrice,
+      unitPriceAmount: activeUnitPrice,
+      basePriceAmount: basePrice,
       currency: item.currency || "USD",
       imageUrl: item.imageUrl,
       description: item.description,
       categoryName: item.categoryName,
+      modifiers: chosenModifiers.length > 0 ? chosenModifiers : undefined,
+      optionsSummary,
       quantity,
     });
 
@@ -209,13 +318,13 @@ export function FoodDetailModal() {
                   </span>
                 )}
               </div>
-              {currentPrice > 0 && (
+              {activeUnitPrice > 0 && (
                 <div className="text-right shrink-0">
                   <span className="text-[10px] uppercase font-bold text-stone-400 block tracking-wider">
                     Price
                   </span>
                   <span className="font-serif font-black text-brand-orange text-xl sm:text-2xl tabular-nums">
-                    {formatCurrency(currentPrice)}
+                    {formatCurrency(activeUnitPrice)}
                   </span>
                 </div>
               )}
@@ -264,6 +373,86 @@ export function FoodDetailModal() {
                 </div>
               </div>
             )}
+
+            {/* Customize Your Order Section (Square Modifiers) */}
+            {item.modifierLists && item.modifierLists.length > 0 && (
+              <div className="space-y-4 pt-3 border-t border-stone-100">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-serif font-bold text-base sm:text-lg text-stone-900">
+                    Customize Your Order
+                  </h3>
+                  <span className="text-[11px] font-semibold text-brand-orange bg-brand-peach/30 px-2.5 py-0.5 rounded-full">
+                    Kitchen Selections
+                  </span>
+                </div>
+
+                {item.modifierLists.map((list) => {
+                  const isSingle = list.selectionType === "SINGLE";
+                  const isRequired = isSingle || (list.minSelected != null && list.minSelected > 0);
+                  const selectedSet = selectedModifiersByList[list.id] || new Set();
+
+                  return (
+                    <div
+                      key={list.id}
+                      className="bg-stone-50/70 border border-stone-200/80 rounded-2xl p-3.5 sm:p-4 space-y-2.5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-serif font-bold text-sm text-stone-900">
+                          {list.name}
+                        </span>
+                        <span
+                          className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                            isRequired
+                              ? "bg-amber-100 text-amber-900 border border-amber-200"
+                              : "bg-stone-200/80 text-stone-600"
+                          }`}
+                        >
+                          {isRequired ? "Required · Choose 1" : "Optional Add-On"}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2" role="group" aria-label={list.name}>
+                        {list.modifiers.map((mod) => {
+                          const isSelected = selectedSet.has(mod.id);
+                          return (
+                            <button
+                              key={mod.id}
+                              type="button"
+                              onClick={() => handleToggleModifier(list, mod)}
+                              className={`p-2.5 rounded-xl text-left border transition-all cursor-pointer flex items-center justify-between gap-2 ${
+                                isSelected
+                                  ? "border-brand-orange bg-brand-peach/25 text-brand-brown ring-1 ring-brand-orange shadow-xs font-semibold"
+                                  : "border-stone-200 bg-white hover:bg-stone-50 text-stone-800"
+                              }`}
+                            >
+                              <div className="flex items-center gap-2 min-w-0">
+                                <div
+                                  className={`w-4 h-4 rounded-${isSingle ? "full" : "md"} border flex items-center justify-center shrink-0 transition-colors ${
+                                    isSelected
+                                      ? "border-brand-orange bg-brand-orange text-white"
+                                      : "border-stone-300 bg-white"
+                                  }`}
+                                >
+                                  {isSelected && (
+                                    <svg className="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3.5}>
+                                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                  )}
+                                </div>
+                                <span className="text-xs truncate">{mod.name}</span>
+                              </div>
+                              <span className="text-xs shrink-0 font-medium text-stone-600">
+                                {mod.priceAmount > 0 ? `+${formatCurrency(mod.priceAmount)}` : "Free"}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </div>
 
@@ -288,9 +477,12 @@ export function FoodDetailModal() {
           <div className="flex-1 w-full flex items-center gap-2">
             <button
               type="button"
+              disabled={!isCustomizationValid}
               onClick={handleAddToCart}
               className={`flex-1 py-3 px-5 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-200 shadow-warm flex items-center justify-center gap-2 cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange ${
-                isAdded
+                !isCustomizationValid
+                  ? "bg-stone-300 text-stone-500 cursor-not-allowed opacity-70"
+                  : isAdded
                   ? "bg-emerald-600 text-white"
                   : "bg-brand-orange text-white hover:bg-brand-orange-hover"
               }`}
@@ -308,7 +500,7 @@ export function FoodDetailModal() {
                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
                   </svg>
                   <span>
-                    Add to Cart · {currentPrice > 0 ? formatCurrency(currentPrice * quantity) : ""}
+                    Add to Cart · {activeUnitPrice > 0 ? formatCurrency(activeUnitPrice * quantity) : ""}
                   </span>
                 </>
               )}
