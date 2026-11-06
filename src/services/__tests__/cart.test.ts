@@ -132,4 +132,26 @@ describe("Cart Operations & Calculations", () => {
     expect(hydrated.items).toHaveLength(1);
     expect(hydrated.items[0].id).toBe(sampleItem1.id);
   });
+
+  test("preserves food description and category name in cart items and hydration", () => {
+    const richItem: CartItem = {
+      ...sampleItem1,
+      description: "Smoky seasoned party jollof cooked in rich tomato stew.",
+      categoryName: "Main Dishes",
+      imageUrl: "https://items.squarecdn.com/jollof.jpg",
+    };
+
+    const state = cartReducer(initialCart, { type: "ADD_ITEM", payload: richItem });
+    expect(state.items[0].description).toBe("Smoky seasoned party jollof cooked in rich tomato stew.");
+    expect(state.items[0].categoryName).toBe("Main Dishes");
+    expect(state.items[0].imageUrl).toBe("https://items.squarecdn.com/jollof.jpg");
+
+    const hydrated = cartReducer(initialCart, {
+      type: "HYDRATE_CART",
+      payload: [richItem],
+    });
+    expect(hydrated.items[0].description).toBe("Smoky seasoned party jollof cooked in rich tomato stew.");
+    expect(hydrated.items[0].categoryName).toBe("Main Dishes");
+    expect(hydrated.items[0].imageUrl).toBe("https://items.squarecdn.com/jollof.jpg");
+  });
 });

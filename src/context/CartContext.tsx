@@ -55,6 +55,8 @@ function sanitizeHydratedItems(rawItems: unknown[]): CartItem[] {
         unitPriceAmount: Math.round(item.unitPriceAmount),
         currency: typeof item.currency === "string" ? item.currency : "USD",
         imageUrl: typeof item.imageUrl === "string" ? item.imageUrl : undefined,
+        description: typeof item.description === "string" ? item.description : undefined,
+        categoryName: typeof item.categoryName === "string" ? item.categoryName : undefined,
         quantity: clampedQty,
       });
     }

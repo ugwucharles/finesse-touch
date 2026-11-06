@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import { formatCurrency } from "@/lib/utils";
 import { useCart } from "@/hooks/useCart";
+import { useFoodDetail } from "@/context/FoodDetailContext";
 import { Button } from "@/components/ui/Button";
 import type { NormalizedMenuItem } from "@/types";
 
@@ -13,6 +14,7 @@ interface MenuItemCardProps {
 
 export function MenuItemCard({ item }: MenuItemCardProps) {
   const { addItem } = useCart();
+  const { openFoodDetail } = useFoodDetail();
   const variations = item.variations || [];
   const defaultVariation = variations[0] || {
     id: "default",
@@ -30,6 +32,10 @@ export function MenuItemCard({ item }: MenuItemCardProps) {
   const currentPrice = selectedVariation.priceAmount || item.priceAmount;
   const hasMultipleVariations = variations.length > 1;
 
+  const handleOpenDetail = () => {
+    openFoodDetail(item);
+  };
+
   const handleAddToCart = () => {
     addItem({
       id: `${item.id}:${selectedVariation.id}`,
@@ -40,6 +46,8 @@ export function MenuItemCard({ item }: MenuItemCardProps) {
       unitPriceAmount: currentPrice,
       currency: item.currency || "USD",
       imageUrl: item.imageUrl,
+      description: item.description,
+      categoryName: item.categoryName,
       quantity: 1,
     });
 
@@ -51,8 +59,14 @@ export function MenuItemCard({ item }: MenuItemCardProps) {
 
   return (
     <div className="group flex flex-col bg-surface rounded-xl border border-border overflow-hidden shadow-subtle hover:shadow-warm transition-shadow duration-300">
-      {/* Image */}
-      <div className="relative w-full aspect-[4/3] bg-brand-peach/20 overflow-hidden">
+      {/* Image with interactive tap */}
+      <button
+        type="button"
+        onClick={handleOpenDetail}
+        aria-label={`View description for ${item.name}`}
+        title="Tap image to view food description"
+        className="relative w-full aspect-[4/3] bg-brand-peach/20 overflow-hidden cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange block"
+      >
         {item.imageUrl ? (
           <Image
             src={item.imageUrl}
@@ -69,24 +83,36 @@ export function MenuItemCard({ item }: MenuItemCardProps) {
 
         {/* Category label */}
         {item.categoryName && (
-          <span className="absolute top-2 left-2 px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-black/60 text-white backdrop-blur-sm">
+          <span className="absolute top-2 left-2 px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-black/60 text-white backdrop-blur-sm z-10">
             {item.categoryName}
           </span>
         )}
 
-        <span className="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-brand-brown/85 text-brand-peach backdrop-blur-sm">
+        <span className="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-brand-brown/85 text-brand-peach backdrop-blur-sm z-10">
           Pickup Only
         </span>
-      </div>
+
+        {/* Tap indicator */}
+        <span className="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-black/65 text-white backdrop-blur-sm opacity-90 sm:opacity-0 group-hover:opacity-100 transition-opacity z-10 flex items-center gap-1">
+          <span>🔍</span>
+          <span>Details</span>
+        </span>
+      </button>
 
       {/* Body */}
       <div className="flex flex-col flex-1 p-4 sm:p-5">
-        <h3 className="font-serif font-bold text-stone-900 text-base sm:text-lg leading-snug mb-1.5">
+        <h3
+          onClick={handleOpenDetail}
+          className="font-serif font-bold text-stone-900 text-base sm:text-lg leading-snug mb-1.5 hover:text-brand-orange transition-colors cursor-pointer"
+        >
           {item.name}
         </h3>
 
         {item.description && (
-          <p className="text-xs sm:text-sm text-stone-500 leading-relaxed line-clamp-3 mb-3 flex-1">
+          <p
+            onClick={handleOpenDetail}
+            className="text-xs sm:text-sm text-stone-500 leading-relaxed line-clamp-3 mb-3 flex-1 cursor-pointer hover:text-stone-800 transition-colors"
+          >
             {item.description}
           </p>
         )}

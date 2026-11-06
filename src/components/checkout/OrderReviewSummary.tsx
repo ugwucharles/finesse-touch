@@ -4,6 +4,7 @@ import React from "react";
 import Image from "next/image";
 import { formatCurrency } from "@/lib/utils";
 import { siteConfig } from "@/config/site";
+import { useFoodDetail } from "@/context/FoodDetailContext";
 import type { CartItem } from "@/types";
 
 interface OrderReviewSummaryProps {
@@ -12,6 +13,21 @@ interface OrderReviewSummaryProps {
 }
 
 export function OrderReviewSummary({ items, subtotalAmount }: OrderReviewSummaryProps) {
+  const { openFoodDetail } = useFoodDetail();
+
+  const handleOpenDetail = (item: CartItem) => {
+    openFoodDetail({
+      id: item.itemId,
+      name: item.name,
+      description: item.description,
+      imageUrl: item.imageUrl,
+      priceAmount: item.unitPriceAmount,
+      currency: item.currency,
+      variationName: item.variationName,
+      categoryName: item.categoryName,
+    });
+  };
+
   return (
     <div className="bg-surface rounded-xl border border-border p-6 shadow-subtle space-y-5">
       <div className="border-b border-border-subtle pb-3">
@@ -28,17 +44,29 @@ export function OrderReviewSummary({ items, subtotalAmount }: OrderReviewSummary
         {items.map((item) => (
           <div key={item.id} className="py-3 flex items-center justify-between gap-3 text-sm">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="relative h-12 w-12 shrink-0 rounded overflow-hidden bg-brand-peach/20 border border-border-subtle">
+              <button
+                type="button"
+                onClick={() => handleOpenDetail(item)}
+                aria-label={`View description for ${item.name}`}
+                title="Tap image to view food description"
+                className="relative h-12 w-12 shrink-0 rounded overflow-hidden bg-brand-peach/20 border border-border-subtle cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange hover:border-brand-orange transition-all group/item"
+              >
                 {item.imageUrl ? (
-                  <Image src={item.imageUrl} alt={item.name} fill sizes="48px" className="object-cover" />
+                  <Image src={item.imageUrl} alt={item.name} fill sizes="48px" className="object-cover group-hover/item:scale-110 transition-transform duration-300" />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center text-sm opacity-40">
                     🍽️
                   </div>
                 )}
-              </div>
+              </button>
               <div className="min-w-0">
-                <p className="font-semibold text-stone-900 truncate">{item.name}</p>
+                <button
+                  type="button"
+                  onClick={() => handleOpenDetail(item)}
+                  className="font-semibold text-stone-900 truncate hover:text-brand-orange transition-colors text-left block w-full cursor-pointer"
+                >
+                  {item.name}
+                </button>
                 <div className="flex items-center gap-2 text-xs text-stone-500">
                   <span>Qty: {item.quantity}</span>
                   {item.variationName && item.variationName !== "Regular" && (

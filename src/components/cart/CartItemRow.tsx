@@ -4,6 +4,7 @@ import React from "react";
 import Image from "next/image";
 import { formatCurrency } from "@/lib/utils";
 import { QuantityControl } from "@/components/commerce/QuantityControl";
+import { useFoodDetail } from "@/context/FoodDetailContext";
 import type { CartItem } from "@/types";
 
 interface CartItemRowProps {
@@ -20,6 +21,20 @@ export function CartItemRow({
   compact = false,
 }: CartItemRowProps) {
   const lineTotal = item.unitPriceAmount * item.quantity;
+  const { openFoodDetail } = useFoodDetail();
+
+  const handleOpenDetail = () => {
+    openFoodDetail({
+      id: item.itemId,
+      name: item.name,
+      description: item.description,
+      imageUrl: item.imageUrl,
+      priceAmount: item.unitPriceAmount,
+      currency: item.currency,
+      variationName: item.variationName,
+      categoryName: item.categoryName,
+    });
+  };
 
   return (
     <div
@@ -27,9 +42,13 @@ export function CartItemRow({
         compact ? "gap-3 py-2.5" : "gap-3.5 py-3"
       }`}
     >
-      {/* Thumbnail */}
-      <div
-        className={`relative shrink-0 rounded-lg overflow-hidden bg-brand-peach/20 border border-border-subtle ${
+      {/* Thumbnail with interactive tap to view food description */}
+      <button
+        type="button"
+        onClick={handleOpenDetail}
+        aria-label={`View description for ${item.name}`}
+        title="Tap to view food description"
+        className={`relative shrink-0 rounded-lg overflow-hidden bg-brand-peach/20 border border-border-subtle group/thumb cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange hover:border-brand-orange transition-all ${
           compact ? "h-12 w-12" : "h-16 w-16"
         }`}
       >
@@ -39,14 +58,19 @@ export function CartItemRow({
             alt={item.name}
             fill
             sizes={compact ? "48px" : "64px"}
-            className="object-cover"
+            className="object-cover group-hover/thumb:scale-110 transition-transform duration-300"
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center text-lg opacity-40">
             🍽️
           </div>
         )}
-      </div>
+        <div className="absolute inset-0 bg-black/0 group-hover/thumb:bg-black/15 transition-colors flex items-center justify-center">
+          <span className="opacity-0 group-hover/thumb:opacity-100 transition-opacity text-[10px] bg-black/70 text-white rounded px-1 font-semibold">
+            Info
+          </span>
+        </div>
+      </button>
 
       {/* Info & Quantity */}
       <div className="flex-1 min-w-0">

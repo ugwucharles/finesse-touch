@@ -5,6 +5,8 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CartProvider } from "@/context/CartContext";
 import { CartModal } from "@/components/cart/CartModal";
+import { FoodDetailProvider } from "@/context/FoodDetailContext";
+import { FoodDetailModal } from "@/components/food/FoodDetailModal";
 import { StructuredData } from "@/components/StructuredData";
 import "./globals.css";
 
@@ -94,14 +96,17 @@ export default function RootLayout({
       <body className="min-h-screen antialiased flex flex-col bg-[#FDFBF7] text-stone-900 font-sans selection:bg-brand-peach/30 selection:text-brand-brown">
         <StructuredData />
         <CartProvider>
-          <Header />
-          <div className="flex-1 flex flex-col">
-            <main id="main-content" className="flex-1 focus:outline-none" tabIndex={-1}>
-              {children}
-            </main>
-            <Footer />
-          </div>
-          <CartModal />
+          <FoodDetailProvider>
+            <Header />
+            <div className="flex-1 flex flex-col">
+              <main id="main-content" className="flex-1 focus:outline-none" tabIndex={-1}>
+                {children}
+              </main>
+              <Footer />
+            </div>
+            <CartModal />
+            <FoodDetailModal />
+          </FoodDetailProvider>
         </CartProvider>
       </body>
     </html>

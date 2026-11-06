@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import { formatCurrency } from "@/lib/utils";
 import { useCart } from "@/hooks/useCart";
+import { useFoodDetail } from "@/context/FoodDetailContext";
 import type { NormalizedMenuItem } from "@/types";
 
 interface QuickMenuCardProps {
@@ -13,6 +14,7 @@ interface QuickMenuCardProps {
 
 export function QuickMenuCard({ item, priority = false }: QuickMenuCardProps) {
   const { addItem } = useCart();
+  const { openFoodDetail } = useFoodDetail();
   const defaultVariation = item.variations[0] || {
     id: "default",
     name: "Regular",
@@ -22,6 +24,11 @@ export function QuickMenuCard({ item, priority = false }: QuickMenuCardProps) {
 
   const [isAdded, setIsAdded] = useState(false);
   const [imgError, setImgError] = useState(false);
+
+  const handleOpenDetail = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    openFoodDetail(item);
+  };
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -34,6 +41,8 @@ export function QuickMenuCard({ item, priority = false }: QuickMenuCardProps) {
       unitPriceAmount: defaultVariation.priceAmount || item.priceAmount,
       currency: item.currency || "USD",
       imageUrl: item.imageUrl,
+      description: item.description,
+      categoryName: item.categoryName,
       quantity: 1,
     });
     setIsAdded(true);
@@ -42,11 +51,17 @@ export function QuickMenuCard({ item, priority = false }: QuickMenuCardProps) {
 
   return (
     <div
-      onClick={handleAddToCart}
+      onClick={handleOpenDetail}
       className="w-[285px] sm:w-[325px] md:w-[350px] shrink-0 snap-start bg-white rounded-2xl p-3 sm:p-3.5 shadow-xs hover:shadow-md transition-all duration-300 border border-stone-200/90 flex gap-3 sm:gap-3.5 items-center group relative cursor-pointer"
     >
-      {/* Thumbnail */}
-      <div className="relative shrink-0 rounded-xl overflow-hidden bg-stone-100 w-[72px] h-[72px] sm:w-[80px] sm:h-[80px]">
+      {/* Thumbnail with interactive tap */}
+      <button
+        type="button"
+        onClick={handleOpenDetail}
+        aria-label={`View description for ${item.name}`}
+        title="Tap to view food description"
+        className="relative shrink-0 rounded-xl overflow-hidden bg-stone-100 w-[72px] h-[72px] sm:w-[80px] sm:h-[80px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
+      >
         {item.imageUrl && !imgError ? (
           <Image
             src={item.imageUrl}
@@ -62,7 +77,7 @@ export function QuickMenuCard({ item, priority = false }: QuickMenuCardProps) {
             <span className="text-xl">🍲</span>
           </div>
         )}
-      </div>
+      </button>
 
       {/* Details */}
       <div className="flex-1 min-w-0 pr-1 space-y-0.5 sm:space-y-1">

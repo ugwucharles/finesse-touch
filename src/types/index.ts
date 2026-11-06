@@ -66,7 +66,21 @@ export interface CartItem {
   unitPriceAmount: number; // in cents
   currency: string;
   imageUrl?: string;
+  description?: string;
+  categoryName?: string;
   quantity: number;
+}
+
+export interface FoodDetailItem {
+  id?: string;
+  name: string;
+  description?: string;
+  imageUrl?: string;
+  priceAmount?: number; // in cents
+  currency?: string;
+  categoryName?: string;
+  variationName?: string;
+  variations?: NormalizedVariation[];
 }
 
 export interface CartState {

@@ -7,6 +7,7 @@ import { siteConfig } from "@/config/site";
 import { Container } from "@/components/layout/Container";
 import { formatCurrency } from "@/lib/utils";
 import { useCart } from "@/hooks/useCart";
+import { useFoodDetail } from "@/context/FoodDetailContext";
 import { DEMO_MENU_ITEMS } from "@/data/demoMeals";
 import type { NormalizedMenuItem } from "@/types";
 
@@ -20,6 +21,7 @@ export interface MenuPageViewProps {
 
 export function MenuPageView({ initialItems, initialCategories }: MenuPageViewProps) {
   const { addItem } = useCart();
+  const { openFoodDetail } = useFoodDetail();
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [addedItemId, setAddedItemId] = useState<string | null>(null);
@@ -77,6 +79,8 @@ export function MenuPageView({ initialItems, initialCategories }: MenuPageViewPr
       unitPriceAmount: variation.priceAmount || item.priceAmount,
       currency: item.currency || "USD",
       imageUrl: item.imageUrl,
+      description: item.description,
+      categoryName: item.categoryName,
       quantity: 1,
     });
 
@@ -261,8 +265,14 @@ export function MenuPageView({ initialItems, initialCategories }: MenuPageViewPr
                     className="bg-white rounded-2xl p-4 sm:p-5 border border-stone-200/90 shadow-xs hover:shadow-md transition-all duration-300 flex flex-col justify-between group"
                   >
                     <div>
-                      {/* Image Thumbnail */}
-                      <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-stone-100 mb-4">
+                      {/* Image Thumbnail with Tap for Food Description Modal */}
+                      <button
+                        type="button"
+                        onClick={() => openFoodDetail(item)}
+                        aria-label={`View description for ${item.name}`}
+                        title="Tap image to view food description"
+                        className="relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-stone-100 mb-4 cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange group/img block"
+                      >
                         {item.imageUrl ? (
                           <Image
                             src={item.imageUrl}
@@ -270,7 +280,7 @@ export function MenuPageView({ initialItems, initialCategories }: MenuPageViewPr
                             fill
                             priority={idx < 3}
                             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                            className="object-cover group-hover:scale-105 transition-transform duration-500"
+                            className="object-cover group-hover/img:scale-105 transition-transform duration-500"
                           />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center bg-stone-50">
@@ -278,19 +288,30 @@ export function MenuPageView({ initialItems, initialCategories }: MenuPageViewPr
                           </div>
                         )}
                         {item.categoryName && (
-                          <span className="absolute top-2.5 left-2.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-black/60 text-white backdrop-blur-sm">
+                          <span className="absolute top-2.5 left-2.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-black/60 text-white backdrop-blur-sm z-10">
                             {item.categoryName}
                           </span>
                         )}
-                      </div>
+                        {/* Hover hint */}
+                        <span className="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-black/65 text-white backdrop-blur-sm opacity-90 sm:opacity-0 group-hover/img:opacity-100 transition-opacity z-10 flex items-center gap-1">
+                          <span>🔍</span>
+                          <span>Details</span>
+                        </span>
+                      </button>
 
                       {/* Title & Description */}
                       <div className="space-y-1.5">
-                        <h3 className="font-serif font-bold text-stone-900 text-lg group-hover:text-brand-orange transition-colors leading-snug">
+                        <h3
+                          onClick={() => openFoodDetail(item)}
+                          className="font-serif font-bold text-stone-900 text-lg hover:text-brand-orange transition-colors leading-snug cursor-pointer"
+                        >
                           {item.name}
                         </h3>
                         {item.description && (
-                          <p className="text-xs sm:text-sm text-stone-600 line-clamp-2 leading-relaxed">
+                          <p
+                            onClick={() => openFoodDetail(item)}
+                            className="text-xs sm:text-sm text-stone-600 line-clamp-2 leading-relaxed cursor-pointer hover:text-stone-900 transition-colors"
+                          >
                             {item.description}
                           </p>
                         )}
