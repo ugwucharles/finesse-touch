@@ -190,18 +190,6 @@ export function FoodDetailModal() {
                 </span>
               </div>
             )}
-
-            {/* Badges on Image */}
-            <div className="absolute top-3 left-3 flex flex-wrap gap-2">
-              {item.categoryName && (
-                <span className="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-black/75 text-white backdrop-blur-md shadow-sm">
-                  {item.categoryName}
-                </span>
-              )}
-              <span className="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-brand-brown/85 text-brand-peach backdrop-blur-md shadow-sm">
-                Pickup Only · Dallas, TX
-              </span>
-            </div>
           </div>
 
           {/* Details Body */}
