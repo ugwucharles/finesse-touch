@@ -182,5 +182,4 @@ export function MenuItemCard({ item }: MenuItemCardProps) {
       </div>
     </article>
   );
-  );
 }
