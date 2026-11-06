@@ -44,9 +44,14 @@ export function FeaturedMealCard({ item }: FeaturedMealCardProps) {
             className="object-cover group-hover:scale-105 transition-transform duration-300"
           />
         ) : (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-surface to-surface-muted text-stone-300 p-4 text-center">
-            <span className="text-3xl mb-1">🍲</span>
-            <span className="text-xs font-serif text-stone-400">Authentic West African Dish</span>
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-[#FDFBF7] to-amber-50/70 p-6 text-center">
+            <Image
+              src="/images/logo.png"
+              alt={item.name}
+              width={140}
+              height={70}
+              className="w-36 h-20 object-contain"
+            />
           </div>
         )}
 

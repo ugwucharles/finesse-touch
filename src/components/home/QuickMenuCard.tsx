@@ -82,8 +82,14 @@ export function QuickMenuCard({ item, priority = false, fullWidth = false }: Qui
             className="object-cover group-hover:scale-105 transition-transform duration-300"
           />
         ) : (
-          <div className="w-full h-full bg-gradient-to-br from-amber-50 to-orange-50 flex flex-col items-center justify-center p-1 text-center">
-            <span className="text-xl">🍲</span>
+          <div className="w-full h-full bg-gradient-to-br from-[#FDFBF7] to-amber-50/70 flex items-center justify-center p-1.5">
+            <Image
+              src="/images/logo.png"
+              alt={item.name}
+              width={72}
+              height={72}
+              className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
+            />
           </div>
         )}
       </button>

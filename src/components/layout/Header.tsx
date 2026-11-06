@@ -23,6 +23,34 @@ export function Header({ className }: HeaderProps) {
   const useLightText = isHome && isOverDarkHero;
 
   useEffect(() => {
+    const preventPinch = (e: TouchEvent) => {
+      if (e.touches.length > 1) {
+        e.preventDefault();
+      }
+    };
+    const preventGesture = (e: Event) => {
+      e.preventDefault();
+    };
+    const preventWheelZoom = (e: WheelEvent) => {
+      if (e.ctrlKey) {
+        e.preventDefault();
+      }
+    };
+
+    document.addEventListener("touchmove", preventPinch, { passive: false });
+    document.addEventListener("gesturestart", preventGesture, { passive: false } as AddEventListenerOptions);
+    document.addEventListener("gesturechange", preventGesture, { passive: false } as AddEventListenerOptions);
+    document.addEventListener("wheel", preventWheelZoom, { passive: false });
+
+    return () => {
+      document.removeEventListener("touchmove", preventPinch);
+      document.removeEventListener("gesturestart", preventGesture);
+      document.removeEventListener("gesturechange", preventGesture);
+      document.removeEventListener("wheel", preventWheelZoom);
+    };
+  }, []);
+
+  useEffect(() => {
     const handleScroll = () => {
       const y = window.scrollY;
       setIsScrolled(y > 4);

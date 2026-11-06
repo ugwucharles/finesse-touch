@@ -61,8 +61,14 @@ export function CartItemRow({
             className="object-cover group-hover/thumb:scale-110 transition-transform duration-300"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-lg opacity-40">
-            🍽️
+          <div className="flex h-full w-full items-center justify-center bg-[#FDFBF7] p-1">
+            <Image
+              src="/images/logo.png"
+              alt={item.name}
+              width={48}
+              height={48}
+              className="w-full h-full object-contain"
+            />
           </div>
         )}
         <div className="absolute inset-0 bg-black/0 group-hover/thumb:bg-black/15 transition-colors flex items-center justify-center">

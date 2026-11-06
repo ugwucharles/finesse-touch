@@ -296,11 +296,16 @@ export function FoodDetailModal() {
                 className="object-cover"
               />
             ) : (
-              <div className="w-full h-full bg-gradient-to-br from-amber-50 to-orange-100 flex flex-col items-center justify-center p-6 text-center">
-                <span className="text-5xl mb-2">🍲</span>
-                <span className="text-xs font-serif text-brand-brown font-semibold tracking-wider uppercase">
-                  Finesse Touch Catering
-                </span>
+              <div className="w-full h-full bg-gradient-to-br from-[#FDFBF7] via-amber-50/50 to-orange-50/70 flex flex-col items-center justify-center p-8 text-center">
+                <div className="relative w-44 h-24 sm:w-52 sm:h-28">
+                  <Image
+                    src="/images/logo.png"
+                    alt={item.name}
+                    fill
+                    sizes="220px"
+                    className="object-contain"
+                  />
+                </div>
               </div>
             )}
           </div>
