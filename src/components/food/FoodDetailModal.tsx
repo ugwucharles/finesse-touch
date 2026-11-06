@@ -276,14 +276,6 @@ export function FoodDetailModal() {
                 </div>
               </div>
             )}
-
-            {/* Preparation Guarantee Card */}
-            <div className="bg-brand-peach/10 border border-brand-peach/30 rounded-xl p-3 flex items-center gap-3 text-xs text-brand-brown">
-              <span className="text-lg shrink-0">✨</span>
-              <p className="leading-snug">
-                Freshly prepared per order with authentic Nigerian ingredients and spices. Pick up hot & ready in Dallas, TX.
-              </p>
-            </div>
           </div>
         </div>
 
