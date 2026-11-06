@@ -103,7 +103,7 @@ export function MenuPageView({ initialItems }: MenuPageViewProps) {
       </section>
 
       {/* 2. STICKY CATEGORY FILTER BAR */}
-      <div className="sticky top-14 sm:top-16 z-40 bg-[#FDFBF7]/95 backdrop-blur-md pt-1.5 pb-2.5 border-b border-stone-200/80 shadow-xs">
+      <div className="sticky top-14 sm:top-16 z-40 bg-[#FDFBF7] pt-1.5 pb-2.5 border-b border-stone-200/80 shadow-xs">
         <Container size="wide">
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
             {/* Horizontal Filter Pill Tabs */}

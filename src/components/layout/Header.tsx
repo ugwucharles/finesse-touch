@@ -68,24 +68,15 @@ export function Header({ className }: HeaderProps) {
           className
         )}
       >
-        {/* Top Shield + Feathered Backdrop Blur Layer:
-            100% opaque at the top (so zero scrolled content shows above the header or behind the phone's time/battery status bar)
-            and smoothly feathers/blurs into transparency at the bottom with no hard line. */}
+        {/* Top Shield Layer: solid header background with zero blur hanging below the header */}
         <div
           aria-hidden="true"
           className={cn(
-            "pointer-events-none absolute -inset-x-6 -top-24 -bottom-8 backdrop-blur-xl transition-all duration-300",
-            useLightText
-              ? "bg-gradient-to-b from-[#12100E] from-35% via-[#12100E]/85 via-70% to-transparent"
-              : "bg-gradient-to-b from-[#FDFBF7] from-35% via-[#FDFBF7]/90 via-70% to-transparent",
+            "pointer-events-none absolute inset-x-0 -top-24 transition-all duration-300",
+            isMobileMenuOpen ? "bottom-0" : "bottom-4 sm:bottom-3",
+            useLightText ? "bg-[#12100E]" : "bg-[#FDFBF7]",
             isScrolled || isMobileMenuOpen ? "opacity-100" : "opacity-0"
           )}
-          style={{
-            WebkitMaskImage:
-              "linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 78%, rgba(0,0,0,0) 100%)",
-            maskImage:
-              "linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 78%, rgba(0,0,0,0) 100%)",
-          }}
         />
 
         {/* Skip to Content Accessible Link */}
