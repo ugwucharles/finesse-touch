@@ -135,7 +135,9 @@ export function FoodDetailModal() {
   const isCustomizationValid = useMemo(() => {
     if (!item?.modifierLists) return true;
     for (const list of item.modifierLists) {
-      const min = list.minSelected != null ? list.minSelected : (list.selectionType === "SINGLE" ? 1 : 0);
+      const min = list.minSelected != null && list.minSelected > 0
+        ? list.minSelected
+        : (list.selectionType === "SINGLE" ? 1 : 0);
       if (min > 0) {
         const count = selectedModifiersByList[list.id]?.size || 0;
         if (count < min) return false;
@@ -164,15 +166,16 @@ export function FoodDetailModal() {
   const handleToggleModifier = (list: NormalizedModifierList, mod: NormalizedModifier) => {
     setSelectedModifiersByList((prev) => {
       const currentSet = new Set(prev[list.id] || []);
+      const isSingle = list.selectionType === "SINGLE" || list.maxSelected === 1;
 
-      if (list.selectionType === "SINGLE") {
+      if (isSingle) {
         currentSet.clear();
         currentSet.add(mod.id);
       } else {
         if (currentSet.has(mod.id)) {
           currentSet.delete(mod.id);
         } else {
-          if (list.maxSelected && currentSet.size >= list.maxSelected) {
+          if (list.maxSelected != null && list.maxSelected > 0 && currentSet.size >= list.maxSelected) {
             return prev;
           }
           currentSet.add(mod.id);
@@ -387,8 +390,14 @@ export function FoodDetailModal() {
                   </span>
                 </div>
 
-                {item.modifierLists.map((list) => {
-                  const isSingle = list.selectionType === "SINGLE";
+                {[...item.modifierLists]
+                  .sort((a, b) => {
+                    const aReq = a.selectionType === "SINGLE" || (a.minSelected != null && a.minSelected > 0) ? 0 : 1;
+                    const bReq = b.selectionType === "SINGLE" || (b.minSelected != null && b.minSelected > 0) ? 0 : 1;
+                    return aReq - bReq;
+                  })
+                  .map((list) => {
+                  const isSingle = list.selectionType === "SINGLE" || list.maxSelected === 1;
                   const isRequired = isSingle || (list.minSelected != null && list.minSelected > 0);
                   const selectedSet = selectedModifiersByList[list.id] || new Set();
                   const mods = list.modifiers || [];

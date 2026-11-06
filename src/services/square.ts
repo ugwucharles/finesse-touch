@@ -167,6 +167,14 @@ export interface SquareOrderResponse {
       quantity: string;
       base_price_money?: SquareMoney;
       total_money?: SquareMoney;
+      note?: string;
+      modifiers?: Array<{
+        uid?: string;
+        name?: string;
+        catalog_object_id?: string;
+        base_price_money?: SquareMoney;
+        total_price_money?: SquareMoney;
+      }>;
     }>;
     fulfillments?: Array<{
       type: string;
@@ -286,8 +294,8 @@ function normalizeCatalogObjects(
         id: obj.id,
         name: data.name?.trim() || "Customization",
         selectionType: data.selection_type === "SINGLE" ? "SINGLE" : "MULTIPLE",
-        minSelected: data.min_selected_modifiers ?? undefined,
-        maxSelected: data.max_selected_modifiers ?? undefined,
+        minSelected: data.min_selected_modifiers != null && data.min_selected_modifiers > 0 ? data.min_selected_modifiers : undefined,
+        maxSelected: data.max_selected_modifiers != null && data.max_selected_modifiers > 0 ? data.max_selected_modifiers : undefined,
         modifiers,
       });
     }
@@ -317,10 +325,12 @@ function normalizeCatalogObjects(
         if (!info.modifier_list_id || info.enabled === false) continue;
         const foundList = modifierListMap.get(info.modifier_list_id);
         if (foundList && foundList.modifiers.length > 0) {
+          const overrideMin = info.min_selected_modifiers != null && info.min_selected_modifiers > 0 ? info.min_selected_modifiers : undefined;
+          const overrideMax = info.max_selected_modifiers != null && info.max_selected_modifiers > 0 ? info.max_selected_modifiers : undefined;
           itemModifierLists.push({
             ...foundList,
-            minSelected: info.min_selected_modifiers ?? foundList.minSelected,
-            maxSelected: info.max_selected_modifiers ?? foundList.maxSelected,
+            minSelected: overrideMin ?? foundList.minSelected,
+            maxSelected: overrideMax ?? foundList.maxSelected,
           });
         }
       }
@@ -336,7 +346,13 @@ function normalizeCatalogObjects(
       priceAmount: primaryVariation?.priceAmount ?? 0,
       currency: primaryVariation?.currency ?? "USD",
       variations,
-      modifierLists: itemModifierLists.length > 0 ? itemModifierLists : undefined,
+      modifierLists: itemModifierLists.length > 0
+        ? itemModifierLists.sort((a, b) => {
+            const aReq = a.selectionType === "SINGLE" || (a.minSelected != null && a.minSelected > 0) ? 0 : 1;
+            const bReq = b.selectionType === "SINGLE" || (b.minSelected != null && b.minSelected > 0) ? 0 : 1;
+            return aReq - bReq;
+          })
+        : undefined,
       isAvailable: true,
     });
   }
@@ -472,7 +488,8 @@ export interface ValidatedCartItem {
   name: string;
   variationName: string;
   quantity: number;
-  unitPriceAmount: number; // in cents
+  basePriceAmount?: number; // base variation price in cents before modifiers
+  unitPriceAmount: number; // in cents (base + modifiers)
   totalPriceAmount: number; // in cents
   modifiers?: CartItemModifier[];
 }
@@ -632,6 +649,7 @@ export const SquareService = {
           name: item.name,
           variationName: variation.name,
           quantity: entry.quantity,
+          basePriceAmount: variation.priceAmount,
           unitPriceAmount: unitPriceCents,
           totalPriceAmount: lineTotalCents,
           modifiers: validatedModifiers.length > 0 ? validatedModifiers : undefined,
@@ -665,22 +683,25 @@ export const SquareService = {
     const referenceId = `FT-${Date.now().toString(36).toUpperCase()}`;
 
     const lineItems = payload.cart.items.map((item) => {
+      const hasMods = Boolean(item.modifiers && item.modifiers.length > 0);
+      const baseAmount = hasMods && item.basePriceAmount !== undefined ? item.basePriceAmount : item.unitPriceAmount;
+
       const lineItem: Record<string, unknown> = {
         name: item.name,
         variation_name: item.variationName !== "Regular" ? item.variationName : undefined,
         catalog_object_id: item.variationId.startsWith("var-") || item.variationId === "default" ? undefined : item.variationId,
         quantity: item.quantity.toString(),
         base_price_money: {
-          amount: item.unitPriceAmount,
+          amount: baseAmount,
           currency: "USD",
         },
       };
 
-      if (item.modifiers && item.modifiers.length > 0) {
+      if (hasMods && item.modifiers) {
         lineItem.modifiers = item.modifiers.map((m) => ({
           catalog_object_id: m.id,
         }));
-        lineItem.note = item.modifiers.map((m) => m.name).join(", ");
+        lineItem.note = "Customizations: " + item.modifiers.map((m) => m.name).join(", ");
       }
 
       return lineItem;
@@ -759,22 +780,25 @@ export const SquareService = {
     const referenceId = payload.referenceId || `FT-${Date.now().toString(36).toUpperCase()}`;
 
     const lineItems = payload.cart.items.map((item) => {
+      const hasMods = Boolean(item.modifiers && item.modifiers.length > 0);
+      const baseAmount = hasMods && item.basePriceAmount !== undefined ? item.basePriceAmount : item.unitPriceAmount;
+
       const lineItem: Record<string, unknown> = {
         name: item.name,
         variation_name: item.variationName !== "Regular" ? item.variationName : undefined,
         catalog_object_id: item.variationId.startsWith("var-") || item.variationId === "default" ? undefined : item.variationId,
         quantity: item.quantity.toString(),
         base_price_money: {
-          amount: item.unitPriceAmount,
+          amount: baseAmount,
           currency: "USD",
         },
       };
 
-      if (item.modifiers && item.modifiers.length > 0) {
+      if (hasMods && item.modifiers) {
         lineItem.modifiers = item.modifiers.map((m) => ({
           catalog_object_id: m.id,
         }));
-        lineItem.note = item.modifiers.map((m) => m.name).join(", ");
+        lineItem.note = "Customizations: " + item.modifiers.map((m) => m.name).join(", ");
       }
 
       return lineItem;
@@ -794,7 +818,14 @@ export const SquareService = {
               email_address: payload.customer.email,
               phone_number: payload.customer.phone,
             },
-            note: payload.customer.notes || undefined,
+            note: [
+              payload.customer.notes?.trim(),
+              ...payload.cart.items
+                .filter((i) => i.modifiers && i.modifiers.length > 0)
+                .map((i) => `${i.quantity}x ${i.name}: ${i.modifiers!.map((m) => m.name).join(", ")}`),
+            ]
+              .filter(Boolean)
+              .join(" | ") || undefined,
             schedule_type: "ASAP",
           },
         },
@@ -942,13 +973,21 @@ export const SquareService = {
     const notes = order.fulfillments?.[0]?.pickup_details?.note;
 
     const items: VerifiedOrderItem[] = (order.line_items || []).map((li) => {
-      const unit = toAmountCents(li.base_price_money?.amount);
-      const total = toAmountCents(li.total_money?.amount) || unit * parseInt(li.quantity, 10);
+      const qty = parseInt(li.quantity, 10) || 1;
+      const baseUnit = toAmountCents(li.base_price_money?.amount);
+      const total = toAmountCents(li.total_money?.amount) || baseUnit * qty;
+      const effectiveUnit = Math.round(total / qty) || baseUnit;
+      const modNames = (li.modifiers || []).map((m) => m.name).filter(Boolean).join(", ");
+      const varParts = [
+        li.variation_name && li.variation_name !== "Regular" ? li.variation_name : undefined,
+        modNames || undefined,
+      ].filter(Boolean);
+
       return {
         name: li.name || "Item",
-        variationName: li.variation_name || undefined,
-        quantity: parseInt(li.quantity, 10) || 1,
-        unitPriceAmount: unit,
+        variationName: varParts.length > 0 ? varParts.join(" · ") : undefined,
+        quantity: qty,
+        unitPriceAmount: effectiveUnit,
         totalPriceAmount: total,
       };
     });
