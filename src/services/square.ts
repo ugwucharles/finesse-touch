@@ -23,6 +23,7 @@ import type {
   VerifiedOrderItem,
 } from "@/types";
 import { siteConfig } from "@/config/site";
+import { DEMO_MENU_ITEMS, FALLBACK_SIGNATURE_MEALS } from "@/data/demoMeals";
 
 // ---------------------------------------------------------------------------
 // Config loader
@@ -492,7 +493,11 @@ export const SquareService = {
         throw new Error("Invalid quantity specified.");
       }
 
-      const item = catalogItemMap.get(entry.itemId);
+      let item = catalogItemMap.get(entry.itemId);
+      if (!item) {
+        // Fallback to isolated demo catalog while official Square catalog objects are being populated
+        item = [...DEMO_MENU_ITEMS, ...FALLBACK_SIGNATURE_MEALS].find((d) => d.id === entry.itemId);
+      }
       if (!item) {
         throw new Error(`Item ${entry.itemId} is no longer available.`);
       }
