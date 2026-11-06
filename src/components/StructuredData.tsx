@@ -28,9 +28,17 @@ export function StructuredData() {
     },
     geo: {
       "@type": "GeoCoordinates",
-      latitude: 32.8368,
-      longitude: -96.8839,
+      latitude: 32.8348843,
+      longitude: -96.8782809,
     },
+    openingHoursSpecification: [
+      {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: ["Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+        opens: "11:00",
+        closes: "17:30",
+      },
+    ],
     potentialAction: {
       "@type": "OrderAction",
       target: {

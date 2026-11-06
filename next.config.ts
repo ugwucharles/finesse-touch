@@ -8,8 +8,7 @@ const nextConfig: NextConfig = {
   },
 
   images: {
-    // Square Catalog images are served from items.squarecdn.com.
-    // Additional subdomains are included as a precaution for sandbox and legacy URLs.
+    // Square Catalog images are served from AWS S3 and Square CDN
     remotePatterns: [
       {
         protocol: "https",
@@ -22,6 +21,14 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "**.square.com",
+      },
+      {
+        protocol: "https",
+        hostname: "items-images-production.s3.us-west-2.amazonaws.com",
+      },
+      {
+        protocol: "https",
+        hostname: "**.amazonaws.com",
       },
     ],
   },

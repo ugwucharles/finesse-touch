@@ -99,9 +99,13 @@ export function Footer() {
             <h3 className="text-xs font-semibold uppercase tracking-wider text-stone-900">
               Store & Pickup Hours
             </h3>
-            <p className="text-xs text-stone-600 leading-relaxed">
-              Pickup orders are prepared fresh at our Dallas store. Full catering coordination is available for all event venues across the DFW metroplex.
-            </p>
+            <div className="text-xs text-stone-600 leading-relaxed space-y-1">
+              <p className="font-semibold text-stone-800">Tue – Sat: 11:00 AM – 5:30 PM</p>
+              <p className="text-stone-500">Sunday &amp; Monday: Closed</p>
+              <p className="text-[11px] text-stone-500 pt-1">
+                Pickup orders are prepared fresh at our Dallas store. Full catering coordination is available for all event venues across the DFW metroplex.
+              </p>
+            </div>
             <div className="pt-2">
               <a
                 href={siteConfig.mapUrl}

@@ -86,6 +86,7 @@ interface SquareItemData {
   name?: string | null;
   description?: string | null;
   category_id?: string | null;
+  categories?: Array<{ id: string; ordinal?: number }> | null;
   image_ids?: string[] | null;
   variations?: SquareItemVariation[] | null;
 }
@@ -200,7 +201,7 @@ function normalizeVariations(
     })
     .map((v) => ({
       id: v.id ?? "",
-      name: v.item_variation_data?.name ?? "Regular",
+      name: v.item_variation_data?.name?.trim() || "Regular",
       priceAmount: toAmountCents(v.item_variation_data?.price_money?.amount),
       currency: v.item_variation_data?.price_money?.currency ?? "USD",
     }));
@@ -257,14 +258,15 @@ function normalizeCatalogObjects(
     const primaryVariation = variations[0];
     const imageId = data.image_ids?.[0];
     const resolvedImageUrl = imageId ? imageMap.get(imageId) : undefined;
-    const category = data.category_id ? categoryMap.get(data.category_id) : undefined;
+    const categoryId = data.category_id || data.categories?.[0]?.id;
+    const category = categoryId ? categoryMap.get(categoryId) : undefined;
 
     items.push({
       id: obj.id,
       name: data.name ?? "Unnamed Item",
       description: data.description ?? undefined,
-      categoryId: data.category_id ?? undefined,
-      categoryName: category?.name,
+      categoryId: categoryId ?? undefined,
+      categoryName: category?.name || "Traditional Favorites",
       imageUrl: resolvedImageUrl,
       priceAmount: primaryVariation?.priceAmount ?? 0,
       currency: primaryVariation?.currency ?? "USD",

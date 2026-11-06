@@ -241,6 +241,21 @@ export default function HomePage() {
                     <p className="text-[11px] text-stone-600">Direct catering consultations</p>
                   </div>
                 </a>
+                <div className="border-t border-stone-200/70" />
+
+                {/* Hours */}
+                <div className="flex items-start gap-3.5">
+                  <span className="w-10 h-10 rounded-full bg-brand-peach/30 text-brand-brown flex items-center justify-center text-lg shrink-0">
+                    🕒
+                  </span>
+                  <div>
+                    <h3 className="font-serif text-sm font-bold text-stone-900">Store Hours</h3>
+                    <p className="text-xs sm:text-sm text-stone-700 font-semibold">
+                      Tue – Sat: 11:00 AM – 5:30 PM
+                    </p>
+                    <p className="text-[11px] text-stone-600">Sunday &amp; Monday: Closed</p>
+                  </div>
+                </div>
               </div>
 
               <div className="pt-1 flex flex-wrap items-center gap-2.5">
