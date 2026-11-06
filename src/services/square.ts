@@ -433,7 +433,7 @@ export const SquareService = {
       if (cursor) body.cursor = cursor;
 
       const response = await squareRequest<SquareSearchResponse>(
-        "/catalog/search-catalog-objects",
+        "/catalog/search",
         { method: "POST", body },
         config
       );

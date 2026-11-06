@@ -78,7 +78,7 @@ export async function getSensesFeaturedMeals(
 
   try {
     const base = config.environment === "production" ? SQUARE_API_BASE : SQUARE_SANDBOX_BASE;
-    const url = `${base}/v2/catalog/search-catalog-objects`;
+    const url = `${base}/v2/catalog/search`;
 
     // Strictly read-only search for ITEM objects
     const response = await fetch(url, {
