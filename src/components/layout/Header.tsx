@@ -73,7 +73,7 @@ export function Header({ className }: HeaderProps) {
           aria-hidden="true"
           className={cn(
             "pointer-events-none absolute inset-x-0 -top-24 transition-all duration-300",
-            isMobileMenuOpen ? "bottom-0" : "bottom-4 sm:bottom-3",
+            isMobileMenuOpen ? "bottom-0" : "bottom-3 sm:bottom-2",
             useLightText ? "bg-[#12100E]" : "bg-[#FDFBF7]",
             isScrolled || isMobileMenuOpen ? "opacity-100" : "opacity-0"
           )}

@@ -103,12 +103,12 @@ export function MenuPageView({ initialItems }: MenuPageViewProps) {
       </section>
 
       {/* 2. STICKY CATEGORY FILTER BAR */}
-      <div className="sticky top-14 sm:top-16 z-40 bg-[#FDFBF7] pt-1.5 pb-2.5 border-b border-stone-200/80 shadow-xs">
+      <div className="sticky top-[68px] sm:top-[72px] z-40 bg-[#FDFBF7] pt-2.5 pb-3 border-b border-stone-200/80 shadow-xs">
         <Container size="wide">
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
             {/* Horizontal Filter Pill Tabs */}
             <div
-              className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-none [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              className="flex items-center gap-2 overflow-x-auto px-1.5 py-1 -mx-1.5 scrollbar-none [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               role="tablist"
               aria-label="Filter dishes by category"
             >
