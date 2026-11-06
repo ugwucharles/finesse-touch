@@ -33,17 +33,14 @@ export function MenuPageView({ initialItems, initialCategories }: MenuPageViewPr
     return DEMO_MENU_ITEMS;
   }, [initialItems]);
 
-  // Extract unique category names
+  // Extract unique active category names that actually contain meals
   const categories = useMemo(() => {
-    if (initialCategories && initialCategories.length > 0) {
-      return ["All Dishes", ...initialCategories.map((c) => c.name)];
-    }
     const catSet = new Set<string>();
     allItems.forEach((i) => {
       if (i.categoryName) catSet.add(i.categoryName);
     });
     return ["All Dishes", ...Array.from(catSet)];
-  }, [initialCategories, allItems]);
+  }, [allItems]);
 
   // Filter items by category and search
   const filteredItems = useMemo(() => {
