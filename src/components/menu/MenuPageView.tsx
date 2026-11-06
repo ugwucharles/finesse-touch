@@ -247,7 +247,7 @@ export function MenuPageView({ initialItems, initialCategories }: MenuPageViewPr
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-6">
               {filteredItems.map((item, idx) => {
                 const selectedVarIdx = selectedVariations[item.id] ?? 0;
                 const activeVar = item.variations[selectedVarIdx] || item.variations[0] || {
@@ -262,133 +262,134 @@ export function MenuPageView({ initialItems, initialCategories }: MenuPageViewPr
                 return (
                   <article
                     key={item.id}
-                    className="bg-white rounded-2xl p-4 sm:p-5 border border-stone-200/90 shadow-xs hover:shadow-md transition-all duration-300 flex flex-col justify-between group"
+                    className="group flex flex-col rounded-xl border border-border bg-surface overflow-hidden shadow-subtle hover:shadow-warm hover:border-brand-peach transition-all duration-200"
                   >
-                    <div>
-                      {/* Image Thumbnail with Tap for Food Description Modal */}
-                      <button
-                        type="button"
-                        onClick={() => openFoodDetail(item)}
-                        aria-label={`View description for ${item.name}`}
-                        title="Tap image to view food description"
-                        className="relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-stone-100 mb-4 cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange group/img block"
-                      >
-                        {item.imageUrl ? (
-                          <Image
-                            src={item.imageUrl}
-                            alt={item.name}
-                            fill
-                            priority={idx < 3}
-                            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                            className="object-cover group-hover/img:scale-105 transition-transform duration-500"
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center bg-stone-50">
-                            <span className="text-3xl">🍲</span>
-                          </div>
-                        )}
-                        {item.categoryName && (
-                          <span className="absolute top-2.5 left-2.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-black/60 text-white backdrop-blur-sm z-10">
-                            {item.categoryName}
-                          </span>
-                        )}
-                        {/* Hover hint */}
-                        <span className="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-black/65 text-white backdrop-blur-sm opacity-90 sm:opacity-0 group-hover/img:opacity-100 transition-opacity z-10 flex items-center gap-1">
-                          <span>🔍</span>
-                          <span>Details</span>
-                        </span>
-                      </button>
+                    {/* Meal Image with interactive tap (matches FeaturedMealCard) */}
+                    <button
+                      type="button"
+                      onClick={() => openFoodDetail(item)}
+                      aria-label={`View description for ${item.name}`}
+                      title="Tap image to view food description"
+                      className="relative aspect-[4/3] w-full bg-stone-100 overflow-hidden cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange block"
+                    >
+                      {item.imageUrl ? (
+                        <Image
+                          src={item.imageUrl}
+                          alt={item.name}
+                          fill
+                          priority={idx < 4}
+                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
+                          className="object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                      ) : (
+                        <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-surface to-surface-muted text-stone-300 p-4 text-center">
+                          <span className="text-3xl mb-1">🍲</span>
+                          <span className="text-xs font-serif text-stone-400">Authentic West African Dish</span>
+                        </div>
+                      )}
 
-                      {/* Title & Description */}
+                      {/* Category Pill */}
+                      {item.categoryName && (
+                        <span className="absolute top-3 left-3 bg-stone-900/80 backdrop-blur-sm text-brand-peach text-[11px] font-semibold tracking-wider uppercase px-2.5 py-1 rounded-md z-10">
+                          {item.categoryName}
+                        </span>
+                      )}
+
+                      {/* Hover hint */}
+                      <span className="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-black/65 text-white backdrop-blur-sm opacity-90 sm:opacity-0 group-hover:opacity-100 transition-opacity z-10 flex items-center gap-1">
+                        <span>🔍</span>
+                        <span>Details</span>
+                      </span>
+                    </button>
+
+                    {/* Content */}
+                    <div className="p-4 sm:p-5 flex flex-col flex-1 justify-between space-y-3">
                       <div className="space-y-1.5">
-                        <h3
-                          onClick={() => openFoodDetail(item)}
-                          className="font-serif font-bold text-stone-900 text-lg hover:text-brand-orange transition-colors leading-snug cursor-pointer"
-                        >
-                          {item.name}
-                        </h3>
+                        <div className="flex items-start justify-between gap-3">
+                          <h3
+                            onClick={() => openFoodDetail(item)}
+                            className="font-serif text-base sm:text-lg font-bold text-stone-900 group-hover:text-brand-orange transition-colors cursor-pointer leading-snug line-clamp-1"
+                          >
+                            {item.name}
+                          </h3>
+                          <span className="text-sm font-semibold text-brand-brown whitespace-nowrap">
+                            {formatCurrency(activeVar.priceAmount || item.priceAmount)}
+                          </span>
+                        </div>
+
                         {item.description && (
                           <p
                             onClick={() => openFoodDetail(item)}
-                            className="text-xs sm:text-sm text-stone-600 line-clamp-2 leading-relaxed cursor-pointer hover:text-stone-900 transition-colors"
+                            className="text-xs text-stone-600 line-clamp-2 leading-relaxed cursor-pointer hover:text-stone-900 transition-colors"
                           >
                             {item.description}
                           </p>
                         )}
                       </div>
 
-                      {/* Variation Selector */}
+                      {/* Compact Variation Selector */}
                       {hasMultipleVariations && (
-                        <div className="mt-3 pt-2.5 border-t border-stone-100/80 space-y-1.5">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400 block">
-                            Select Option
-                          </span>
-                          <div className="flex flex-wrap gap-1.5" role="group" aria-label={`Options for ${item.name}`}>
-                            {item.variations.map((v, vIdx) => {
-                              const isVarSelected = vIdx === selectedVarIdx;
-                              return (
-                                <button
-                                  key={v.id}
-                                  type="button"
-                                  aria-pressed={isVarSelected}
-                                  onClick={() =>
-                                    setSelectedVariations((prev) => ({
-                                      ...prev,
-                                      [item.id]: vIdx,
-                                    }))
-                                  }
-                                  className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange ${
-                                    isVarSelected
-                                      ? "bg-brand-brown text-white shadow-xs"
-                                      : "bg-stone-100 text-stone-700 hover:bg-brand-peach/30"
-                                  }`}
-                                >
-                                  {v.name}
-                                </button>
-                              );
-                            })}
-                          </div>
+                        <div className="pt-2 border-t border-border-subtle flex flex-wrap gap-1.5" role="group" aria-label={`Options for ${item.name}`}>
+                          {item.variations.map((v, vIdx) => {
+                            const isVarSelected = vIdx === selectedVarIdx;
+                            return (
+                              <button
+                                key={v.id}
+                                type="button"
+                                aria-pressed={isVarSelected}
+                                onClick={() =>
+                                  setSelectedVariations((prev) => ({
+                                    ...prev,
+                                    [item.id]: vIdx,
+                                  }))
+                                }
+                                className={`px-2.5 py-0.5 rounded-md text-[10px] font-medium transition-all cursor-pointer ${
+                                  isVarSelected
+                                    ? "bg-brand-brown text-white shadow-xs"
+                                    : "bg-stone-100 text-stone-600 hover:bg-stone-200"
+                                }`}
+                              >
+                                {v.name}
+                              </button>
+                            );
+                          })}
                         </div>
                       )}
-                    </div>
 
-                    {/* Price & Add to Cart Action */}
-                    <div className="pt-5 mt-4 border-t border-stone-100 flex items-center justify-between gap-3">
-                      <div>
-                        <span className="text-[10px] uppercase font-bold text-stone-400 block tracking-wider">
-                          Price
-                        </span>
-                        <span className="font-serif font-black text-brand-orange text-lg sm:text-xl">
-                          {formatCurrency(activeVar.priceAmount || item.priceAmount)}
-                        </span>
+                      {/* Card Footer with Traditional indicator & Add to Cart button */}
+                      <div className="pt-3 border-t border-border-subtle flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5 text-[11px] text-stone-500">
+                          <span className="h-1.5 w-1.5 rounded-full bg-brand-orange" />
+                          <span className="hidden xs:inline sm:inline">Traditional Recipe</span>
+                        </div>
+
+                        <button
+                          type="button"
+                          aria-label={`Add ${item.name} (${activeVar.name}) to order`}
+                          onClick={() => handleAddToCart(item, selectedVarIdx)}
+                          className={`px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-200 shadow-sm flex items-center gap-1.5 cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange ${
+                            isAdded
+                              ? "bg-emerald-600 text-white"
+                              : "bg-brand-orange text-white hover:bg-brand-orange-hover shadow-warm"
+                          }`}
+                        >
+                          {isAdded ? (
+                            <>
+                              <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                              </svg>
+                              <span>Added</span>
+                            </>
+                          ) : (
+                            <>
+                              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+                              </svg>
+                              <span>Add to Cart</span>
+                            </>
+                          )}
+                        </button>
                       </div>
-
-                      <button
-                        type="button"
-                        aria-label={`Add ${item.name} (${activeVar.name}) to order`}
-                        onClick={() => handleAddToCart(item, selectedVarIdx)}
-                        className={`px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-200 shadow-sm flex items-center gap-1.5 cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange ${
-                          isAdded
-                            ? "bg-emerald-600 text-white"
-                            : "bg-brand-orange text-white hover:bg-brand-orange-hover shadow-warm"
-                        }`}
-                      >
-                        {isAdded ? (
-                          <>
-                            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3}>
-                              <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                            </svg>
-                            <span>Added</span>
-                          </>
-                        ) : (
-                          <>
-                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}>
-                              <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
-                            </svg>
-                            <span>Add to Cart</span>
-                          </>
-                        )}
-                      </button>
                     </div>
                   </article>
                 );
