@@ -481,4 +481,72 @@ describe("SquareService.getCatalog", () => {
     expect(egusi.modifierLists![0].modifiers).toHaveLength(2);
     expect(egusi.modifierLists![0].modifiers[0].name).toBe("Poundo / Fufu");
   });
+
+  // TEST 15: Curated Square meal images exist on disk and resolve for all live catalog IDs
+  test("resolves curated high-resolution watermark-free images for all live Square catalog IDs", async () => {
+    const fs = await import("node:fs");
+    const path = await import("node:path");
+    const { CURATED_SQUARE_MEAL_IMAGES, resolveCatalogItemImage } = await import("@/lib/meal-images");
+
+    const catalogIds = Object.keys(CURATED_SQUARE_MEAL_IMAGES);
+    expect(catalogIds).toHaveLength(57);
+
+    for (const [itemId, imagePath] of Object.entries(CURATED_SQUARE_MEAL_IMAGES)) {
+      expect(imagePath).toMatch(/^\/images\/meals\/[a-z0-9-]+\.jpg$/);
+      expect(resolveCatalogItemImage(itemId, "https://legacy.watermarked.url/img.jpg")).toBe(imagePath);
+
+      const diskPath = path.join(process.cwd(), "public", imagePath);
+      expect(fs.existsSync(diskPath)).toBe(true);
+      const stat = fs.statSync(diskPath);
+      expect(stat.size).toBeGreaterThan(20000);
+    }
+  });
+
+  // TEST 16: Excludes Ponmo, Abacha, Nkwobi, and Zobo items and modifiers
+  test("excludes Ponmo, Abacha, Nkwobi, and Zobo from normalized catalog items and modifier lists", async () => {
+    const modList = {
+      id: "modlist-protein",
+      type: "MODIFIER_LIST",
+      modifier_list_data: {
+        name: "Protein Of Choice",
+        selection_type: "MULTIPLE",
+        modifiers: [
+          {
+            id: "mod-ponmo",
+            type: "MODIFIER",
+            modifier_data: { name: "Peppered Ponmo", price_money: { amount: 1499, currency: "USD" } },
+          },
+          {
+            id: "mod-beef",
+            type: "MODIFIER",
+            modifier_data: { name: "Peppered Beef (Bite Sizes)", price_money: { amount: 1000, currency: "USD" } },
+          },
+        ],
+      },
+    };
+
+    const allowedItem = {
+      ...buildItem({ id: "item-egusi", name: "Egusi Soup" }),
+      item_data: {
+        ...buildItem({ id: "item-egusi", name: "Egusi Soup" }).item_data,
+        modifier_list_info: [{ modifier_list_id: "modlist-protein", enabled: true }],
+      },
+    };
+    const forbiddenItems = [
+      buildItem({ id: "item-ponmo", name: "Peppered Ponmo" }),
+      buildItem({ id: "item-abacha", name: "Abacha with Fish & Ponmo" }),
+      buildItem({ id: "item-nkwobi", name: "Nkwobi & Ugba" }),
+      buildItem({ id: "item-zobo", name: "Zobo Drink" }),
+    ];
+
+    mockFetchResponse(buildSquareResponse([allowedItem, ...forbiddenItems], [modList]));
+
+    const { SquareService } = await import("../square");
+    const result = await SquareService.getCatalog(mockConfig);
+
+    expect(result.items).toHaveLength(1);
+    expect(result.items[0].name).toBe("Egusi Soup");
+    expect(result.items[0].modifierLists?.[0].modifiers).toHaveLength(1);
+    expect(result.items[0].modifierLists?.[0].modifiers[0].name).toBe("Peppered Beef (Bite Sizes)");
+  });
 });

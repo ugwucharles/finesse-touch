@@ -27,6 +27,7 @@ import type {
 } from "@/types";
 import { siteConfig } from "@/config/site";
 import { DEMO_MENU_ITEMS, FALLBACK_SIGNATURE_MEALS } from "@/data/demoMeals";
+import { resolveCatalogItemImage } from "@/lib/meal-images";
 
 // ---------------------------------------------------------------------------
 // Config loader
@@ -281,7 +282,13 @@ function normalizeCatalogObjects(
       const data = obj.modifier_list_data;
       const rawMods = data.modifiers || [];
       const modifiers: NormalizedModifier[] = rawMods
-        .filter((m) => !m.is_deleted && m.modifier_data && !m.modifier_data.hidden_online)
+        .filter(
+          (m) =>
+            !m.is_deleted &&
+            m.modifier_data &&
+            !m.modifier_data.hidden_online &&
+            !/\b(ponmo|abacha|nkwobi|zobo)\b/i.test(m.modifier_data.name ?? "")
+        )
         .map((m) => ({
           id: m.id ?? "",
           name: m.modifier_data?.name?.trim() || "Option",
@@ -307,6 +314,9 @@ function normalizeCatalogObjects(
     if (obj.type !== "ITEM" || !obj.id || !obj.item_data) continue;
 
     const data = obj.item_data;
+    if (/\b(ponmo|abacha|nkwobi|zobo)\b/i.test(data.name ?? "")) {
+      continue;
+    }
     const variations = normalizeVariations(data.variations, locationId);
 
     if (data.variations && data.variations.length > 0 && variations.length === 0) {
@@ -315,7 +325,8 @@ function normalizeCatalogObjects(
 
     const primaryVariation = variations[0];
     const imageId = data.image_ids?.[0];
-    const resolvedImageUrl = imageId ? imageMap.get(imageId) : undefined;
+    const rawImageUrl = imageId ? imageMap.get(imageId) : undefined;
+    const resolvedImageUrl = resolveCatalogItemImage(obj.id, rawImageUrl);
     const categoryId = data.category_id || data.categories?.[0]?.id;
     const category = categoryId ? categoryMap.get(categoryId) : undefined;
 
@@ -325,6 +336,12 @@ function normalizeCatalogObjects(
         if (!info.modifier_list_id || info.enabled === false) continue;
         const foundList = modifierListMap.get(info.modifier_list_id);
         if (foundList && foundList.modifiers.length > 0) {
+          // Rule: All meals contain spice level EXCEPT Ayamase and Ofada sauce
+          const isAyamaseOrOfada = /\b(ayamase|ofada)\b/i.test(data.name ?? "");
+          if (isAyamaseOrOfada && /spice\s*level/i.test(foundList.name)) {
+            continue;
+          }
+
           const overrideMin = info.min_selected_modifiers != null && info.min_selected_modifiers > 0 ? info.min_selected_modifiers : undefined;
           const overrideMax = info.max_selected_modifiers != null && info.max_selected_modifiers > 0 ? info.max_selected_modifiers : undefined;
           itemModifierLists.push({
@@ -698,9 +715,22 @@ export const SquareService = {
       };
 
       if (hasMods && item.modifiers) {
-        lineItem.modifiers = item.modifiers.map((m) => ({
-          catalog_object_id: m.id,
-        }));
+        lineItem.modifiers = item.modifiers.map((m) => {
+          const isCatalogId = Boolean(
+            m.id &&
+            !m.id.startsWith("spice-") &&
+            !m.id.startsWith("mod-") &&
+            !m.id.startsWith("demo-")
+          );
+          return {
+            catalog_object_id: isCatalogId ? m.id : undefined,
+            name: m.name,
+            base_price_money: {
+              amount: m.priceAmount || 0,
+              currency: "USD",
+            },
+          };
+        });
         lineItem.note = "Customizations: " + item.modifiers.map((m) => m.name).join(", ");
       }
 
@@ -795,9 +825,22 @@ export const SquareService = {
       };
 
       if (hasMods && item.modifiers) {
-        lineItem.modifiers = item.modifiers.map((m) => ({
-          catalog_object_id: m.id,
-        }));
+        lineItem.modifiers = item.modifiers.map((m) => {
+          const isCatalogId = Boolean(
+            m.id &&
+            !m.id.startsWith("spice-") &&
+            !m.id.startsWith("mod-") &&
+            !m.id.startsWith("demo-")
+          );
+          return {
+            catalog_object_id: isCatalogId ? m.id : undefined,
+            name: m.name,
+            base_price_money: {
+              amount: m.priceAmount || 0,
+              currency: "USD",
+            },
+          };
+        });
         lineItem.note = "Customizations: " + item.modifiers.map((m) => m.name).join(", ");
       }
 

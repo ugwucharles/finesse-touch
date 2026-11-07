@@ -22,6 +22,43 @@ export function Header({ className }: HeaderProps) {
   const isHome = pathname === "/";
   const useLightText = isHome && isOverDarkHero;
 
+  // Lock body scroll when mobile navigation menu is open
+  useEffect(() => {
+    if (isMobileMenuOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isMobileMenuOpen]);
+
+  // Close mobile navigation on Escape key press or window resize to desktop
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && isMobileMenuOpen) {
+        setIsMobileMenuOpen(false);
+      }
+    };
+    const handleResize = () => {
+      if (window.innerWidth >= 768) {
+        setIsMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("resize", handleResize);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("resize", handleResize);
+    };
+  }, [isMobileMenuOpen]);
+
+  // Auto-close mobile menu on route navigation
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+  }, [pathname]);
+
   useEffect(() => {
     const preventPinch = (e: TouchEvent) => {
       if (e.touches.length > 1) {
@@ -101,7 +138,7 @@ export function Header({ className }: HeaderProps) {
           aria-hidden="true"
           className={cn(
             "pointer-events-none absolute inset-x-0 -top-24 transition-all duration-300",
-            isMobileMenuOpen ? "bottom-0" : "bottom-3 sm:bottom-2",
+            isMobileMenuOpen ? "bottom-0 shadow-2xl" : "bottom-3 sm:bottom-2",
             useLightText ? "bg-[#12100E]" : "bg-[#FDFBF7]",
             isScrolled || isMobileMenuOpen ? "opacity-100" : "opacity-0"
           )}
@@ -232,7 +269,10 @@ export function Header({ className }: HeaderProps) {
           {isMobileMenuOpen && (
             <nav
               id="mobile-nav"
-              className="md:hidden py-4 space-y-2"
+              className={cn(
+                "md:hidden py-4 pb-6 space-y-2 border-t transition-all duration-200 animate-in fade-in slide-in-from-top-1",
+                useLightText ? "border-white/10" : "border-stone-200/80"
+              )}
               aria-label="Mobile navigation"
             >
               {navLinks.map((link) => {
@@ -243,7 +283,7 @@ export function Header({ className }: HeaderProps) {
                     href={link.href}
                     onClick={() => setIsMobileMenuOpen(false)}
                     className={cn(
-                      "block px-3 py-2.5 text-base font-medium rounded transition-colors",
+                      "block px-3 py-2.5 text-base font-medium rounded-lg transition-colors",
                       useLightText
                         ? active
                           ? "bg-white/15 text-brand-peach font-semibold"
@@ -268,6 +308,16 @@ export function Header({ className }: HeaderProps) {
           )}
         </Container>
       </header>
+
+      {/* Blurred background page overlay when mobile navbar is open */}
+      {isMobileMenuOpen && (
+        <div
+          role="presentation"
+          aria-hidden="true"
+          onClick={() => setIsMobileMenuOpen(false)}
+          className="fixed inset-0 z-40 bg-stone-950/60 backdrop-blur-md md:hidden transition-all duration-300 animate-in fade-in"
+        />
+      )}
 
       {/* Top offset spacer for non-hero routes so page headers sit below the fixed nav */}
       {!isHome && <div className="h-20 shrink-0" aria-hidden="true" />}

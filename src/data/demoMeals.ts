@@ -11,7 +11,22 @@
  *   are available, this fallback data is superseded automatically.
  */
 
-import type { NormalizedMenuItem, NormalizedCategory } from "@/types";
+import type { NormalizedMenuItem, NormalizedCategory, NormalizedModifierList } from "@/types";
+
+export const DEMO_SPICE_LEVEL_MODIFIER_LIST: NormalizedModifierList = {
+  id: "FDMEC6J4YZYSMLXO7AZD2IZU",
+  name: "Spice Level",
+  selectionType: "SINGLE",
+  minSelected: 1,
+  maxSelected: 1,
+  modifiers: [
+    { id: "spice-none", name: "None", priceAmount: 0, currency: "USD", onByDefault: false },
+    { id: "spice-mild", name: "Mild", priceAmount: 0, currency: "USD", onByDefault: true },
+    { id: "spice-medium", name: "Medium", priceAmount: 0, currency: "USD", onByDefault: false },
+    { id: "spice-spicy", name: "Spicy", priceAmount: 0, currency: "USD", onByDefault: false },
+    { id: "spice-extra-spicy", name: "Extra Spicy", priceAmount: 0, currency: "USD", onByDefault: false },
+  ],
+};
 
 /**
  * Featured signature plates displayed on the homepage horizontal carousel.
@@ -26,7 +41,7 @@ export const FALLBACK_SIGNATURE_MEALS: NormalizedMenuItem[] = [
     priceAmount: 1600,
     currency: "USD",
     categoryName: "Rice Specialties",
-    imageUrl: "/images/hero-jollof.jpg",
+    imageUrl: "/images/meals/party-jollof-rice.jpg",
     isAvailable: true,
     variations: [
       { id: "var-jollof-reg", name: "Regular", priceAmount: 1600, currency: "USD" },
@@ -40,7 +55,7 @@ export const FALLBACK_SIGNATURE_MEALS: NormalizedMenuItem[] = [
     priceAmount: 2200,
     currency: "USD",
     categoryName: "Native Soups",
-    imageUrl: "/images/catering-banquet.jpg",
+    imageUrl: "/images/meals/egusi-soup.jpg",
     isAvailable: true,
     variations: [
       { id: "var-egusi-reg", name: "Regular", priceAmount: 2200, currency: "USD" },
@@ -54,7 +69,7 @@ export const FALLBACK_SIGNATURE_MEALS: NormalizedMenuItem[] = [
     priceAmount: 1800,
     currency: "USD",
     categoryName: "Soups and Broths",
-    imageUrl: "/images/hero-jollof.jpg",
+    imageUrl: "/images/meals/goat-meat-peppersoup.jpg",
     isAvailable: true,
     variations: [
       { id: "var-peppersoup-reg", name: "Regular", priceAmount: 1800, currency: "USD" },
@@ -68,7 +83,7 @@ export const FALLBACK_SIGNATURE_MEALS: NormalizedMenuItem[] = [
     priceAmount: 1750,
     currency: "USD",
     categoryName: "Grilled Specials",
-    imageUrl: "/images/grilled-protein.jpg",
+    imageUrl: "/images/meals/fried-plantain.jpg",
     isAvailable: true,
     variations: [
       { id: "var-suya-reg", name: "Regular", priceAmount: 1750, currency: "USD" },
@@ -82,7 +97,7 @@ export const FALLBACK_SIGNATURE_MEALS: NormalizedMenuItem[] = [
     priceAmount: 2400,
     currency: "USD",
     categoryName: "Chef Specials",
-    imageUrl: "/images/catering-banquet.jpg",
+    imageUrl: "/images/meals/asun-goat-meat.jpg",
     isAvailable: true,
     variations: [
       { id: "var-goat-reg", name: "Regular", priceAmount: 2400, currency: "USD" },
@@ -96,7 +111,7 @@ export const FALLBACK_SIGNATURE_MEALS: NormalizedMenuItem[] = [
     priceAmount: 1900,
     currency: "USD",
     categoryName: "Rice Specialties",
-    imageUrl: "/images/hero-jollof.jpg",
+    imageUrl: "/images/meals/nigerian-fried-rice.jpg",
     isAvailable: true,
     variations: [
       { id: "var-friedrice-reg", name: "Regular", priceAmount: 1900, currency: "USD" },
@@ -110,9 +125,9 @@ export const FALLBACK_SIGNATURE_MEALS: NormalizedMenuItem[] = [
 export const DEMO_CATEGORIES: NormalizedCategory[] = [
   { id: "cat-rice", name: "Rice Specialties", ordinal: 1 },
   { id: "cat-soups", name: "Native Soups", ordinal: 2 },
-  { id: "cat-grilled", name: "Grilled Specials", ordinal: 3 },
+  { id: "cat-proteins", name: "Proteins", ordinal: 3 },
   { id: "cat-sides", name: "Sides and Extras", ordinal: 4 },
-  { id: "cat-drinks", name: "Drinks and Refreshments", ordinal: 5 },
+  { id: "cat-drinks", name: "Drinks", ordinal: 5 },
 ];
 
 /**
@@ -128,8 +143,9 @@ export const DEMO_MENU_ITEMS: NormalizedMenuItem[] = [
     priceAmount: 1600,
     currency: "USD",
     categoryName: "Rice Specialties",
-    imageUrl: "/images/hero-jollof.jpg",
+    imageUrl: "/images/meals/party-jollof-rice.jpg",
     isAvailable: true,
+    modifierLists: [DEMO_SPICE_LEVEL_MODIFIER_LIST],
     variations: [
       { id: "var-jollof-reg", name: "Regular", priceAmount: 1600, currency: "USD" },
       { id: "var-jollof-large", name: "Large Portion", priceAmount: 2200, currency: "USD" },
@@ -143,8 +159,9 @@ export const DEMO_MENU_ITEMS: NormalizedMenuItem[] = [
     priceAmount: 1900,
     currency: "USD",
     categoryName: "Rice Specialties",
-    imageUrl: "/images/hero-jollof.jpg",
+    imageUrl: "/images/meals/nigerian-fried-rice.jpg",
     isAvailable: true,
+    modifierLists: [DEMO_SPICE_LEVEL_MODIFIER_LIST],
     variations: [
       { id: "var-friedrice-reg", name: "Regular", priceAmount: 1900, currency: "USD" },
       { id: "var-friedrice-large", name: "Large Portion", priceAmount: 2400, currency: "USD" },
@@ -158,7 +175,7 @@ export const DEMO_MENU_ITEMS: NormalizedMenuItem[] = [
     priceAmount: 2200,
     currency: "USD",
     categoryName: "Rice Specialties",
-    imageUrl: "/images/catering-banquet.jpg",
+    imageUrl: "/images/meals/ofada-rice.jpg",
     isAvailable: true,
     variations: [
       { id: "var-ofada-reg", name: "Regular", priceAmount: 2200, currency: "USD" },
@@ -174,8 +191,9 @@ export const DEMO_MENU_ITEMS: NormalizedMenuItem[] = [
     priceAmount: 2200,
     currency: "USD",
     categoryName: "Native Soups",
-    imageUrl: "/images/catering-banquet.jpg",
+    imageUrl: "/images/meals/egusi-soup.jpg",
     isAvailable: true,
+    modifierLists: [DEMO_SPICE_LEVEL_MODIFIER_LIST],
     variations: [
       { id: "var-egusi-reg", name: "With Pounded Yam", priceAmount: 2200, currency: "USD" },
       { id: "var-egusi-fufu", name: "With Fufu", priceAmount: 2200, currency: "USD" },
@@ -190,8 +208,9 @@ export const DEMO_MENU_ITEMS: NormalizedMenuItem[] = [
     priceAmount: 2100,
     currency: "USD",
     categoryName: "Native Soups",
-    imageUrl: "/images/catering-banquet.jpg",
+    imageUrl: "/images/meals/ogbono-soup.jpg",
     isAvailable: true,
+    modifierLists: [DEMO_SPICE_LEVEL_MODIFIER_LIST],
     variations: [
       { id: "var-ogbono-yam", name: "With Pounded Yam", priceAmount: 2100, currency: "USD" },
       { id: "var-ogbono-fufu", name: "With Fufu", priceAmount: 2100, currency: "USD" },
@@ -205,8 +224,9 @@ export const DEMO_MENU_ITEMS: NormalizedMenuItem[] = [
     priceAmount: 2000,
     currency: "USD",
     categoryName: "Native Soups",
-    imageUrl: "/images/hero-jollof.jpg",
+    imageUrl: "/images/meals/goat-meat-peppersoup.jpg",
     isAvailable: true,
+    modifierLists: [DEMO_SPICE_LEVEL_MODIFIER_LIST],
     variations: [
       { id: "var-peppersoup-reg", name: "Standard Bowl", priceAmount: 2000, currency: "USD" },
     ],
@@ -219,56 +239,104 @@ export const DEMO_MENU_ITEMS: NormalizedMenuItem[] = [
     priceAmount: 2200,
     currency: "USD",
     categoryName: "Native Soups",
-    imageUrl: "/images/catering-banquet.jpg",
+    imageUrl: "/images/meals/efo-riro.jpg",
     isAvailable: true,
+    modifierLists: [DEMO_SPICE_LEVEL_MODIFIER_LIST],
     variations: [
       { id: "var-efo-yam", name: "With Pounded Yam", priceAmount: 2200, currency: "USD" },
       { id: "var-efo-eba", name: "With Eba", priceAmount: 2200, currency: "USD" },
     ],
   },
 
-  // 3. GRILLED SPECIALS & SUYA
+  // 3. PROTEINS (No Ponmo, Abacha, or Nkwobi)
   {
-    id: "ft-menu-suya-skewer",
-    name: "Authentic Beef Suya Platter",
+    id: "ft-menu-asun",
+    name: "Asun (Smoked & Spicy Goat Meat)",
     description:
-      "Thinly sliced flank steak marinated in northern Nigerian Yaji dry rub, grilled over open flame, served with fresh red onions and tomatoes.",
-    priceAmount: 1800,
+      "Flame-grilled smoked goat meat tossed in fiery habanero peppers, onions, and aromatic Nigerian spices.",
+    priceAmount: 1999,
     currency: "USD",
-    categoryName: "Grilled Specials",
-    imageUrl: "/images/grilled-protein.jpg",
+    categoryName: "Proteins",
+    imageUrl: "/images/meals/asun-goat-meat.jpg",
     isAvailable: true,
+    modifierLists: [DEMO_SPICE_LEVEL_MODIFIER_LIST],
     variations: [
-      { id: "var-suya-half", name: "Standard Skewers", priceAmount: 1800, currency: "USD" },
-      { id: "var-suya-full", name: "Sharer Platter", priceAmount: 2800, currency: "USD" },
+      { id: "var-asun-reg", name: "Regular", priceAmount: 1999, currency: "USD" },
     ],
   },
   {
-    id: "ft-menu-suya-chicken",
-    name: "Flame Grilled Suya Chicken and Dodo",
+    id: "ft-menu-peppered-snail",
+    name: "Peppered Snail (3pcs)",
     description:
-      "Juicy bone in chicken quarters coated in roasted groundnut spice blend, served alongside golden sweet fried plantains.",
-    priceAmount: 1750,
+      "Tender jumbo African land snails sautéed in rich peppered onion and ata rodo sauce.",
+    priceAmount: 3000,
     currency: "USD",
-    categoryName: "Grilled Specials",
-    imageUrl: "/images/grilled-protein.jpg",
+    categoryName: "Proteins",
+    imageUrl: "/images/meals/peppered-snail.jpg",
     isAvailable: true,
+    modifierLists: [DEMO_SPICE_LEVEL_MODIFIER_LIST],
     variations: [
-      { id: "var-suyachk-reg", name: "Quarter Chicken Combo", priceAmount: 1750, currency: "USD" },
+      { id: "var-snail-reg", name: "3 Pieces", priceAmount: 3000, currency: "USD" },
+    ],
+  },
+  {
+    id: "ft-menu-peppered-turkey",
+    name: "Peppered Turkey Flats",
+    description:
+      "Succulent smoked and golden-fried turkey flats simmered in spicy Nigerian pepper sauce.",
+    priceAmount: 1200,
+    currency: "USD",
+    categoryName: "Proteins",
+    imageUrl: "/images/meals/peppered-turkey.jpg",
+    isAvailable: true,
+    modifierLists: [DEMO_SPICE_LEVEL_MODIFIER_LIST],
+    variations: [
+      { id: "var-turkey-reg", name: "Regular", priceAmount: 1200, currency: "USD" },
+    ],
+  },
+  {
+    id: "ft-menu-peppered-beef",
+    name: "Peppered Beef (Bite Sizes)",
+    description:
+      "Tender bite-sized beef cuts slow-braised and wok-tossed in fiery habanero pepper sauce and onions.",
+    priceAmount: 1000,
+    currency: "USD",
+    categoryName: "Proteins",
+    imageUrl: "/images/meals/peppered-beef.jpg",
+    isAvailable: true,
+    modifierLists: [DEMO_SPICE_LEVEL_MODIFIER_LIST],
+    variations: [
+      { id: "var-beef-reg", name: "Regular", priceAmount: 1000, currency: "USD" },
+    ],
+  },
+  {
+    id: "ft-menu-chicken-wings",
+    name: "Chicken Wings (6pcs)",
+    description:
+      "Six crispy golden chicken wings tossed in our signature smoky Nigerian pepper glaze.",
+    priceAmount: 999,
+    currency: "USD",
+    categoryName: "Proteins",
+    imageUrl: "/images/meals/peppered-chicken.jpg",
+    isAvailable: true,
+    modifierLists: [DEMO_SPICE_LEVEL_MODIFIER_LIST],
+    variations: [
+      { id: "var-wings-reg", name: "6 Pieces", priceAmount: 999, currency: "USD" },
     ],
   },
   {
     id: "ft-menu-grilled-fish",
-    name: "Whole Grilled Tilapia Fish",
+    name: "Peppered Tilapia Fish (2pcs)",
     description:
-      "Whole freshwater tilapia seasoned with Scotch bonnet paste, garlic, and ginger, charred to perfection with roasted plantains.",
-    priceAmount: 2500,
+      "Two seasoned tilapia fish fillets pan-seared and simmered in rich Nigerian pepper sauce.",
+    priceAmount: 800,
     currency: "USD",
-    categoryName: "Grilled Specials",
-    imageUrl: "/images/catering-banquet.jpg",
+    categoryName: "Proteins",
+    imageUrl: "/images/meals/peppered-tilapia.jpg",
     isAvailable: true,
+    modifierLists: [DEMO_SPICE_LEVEL_MODIFIER_LIST],
     variations: [
-      { id: "var-fish-reg", name: "Whole Fish Combo", priceAmount: 2500, currency: "USD" },
+      { id: "var-fish-reg", name: "2 Pieces", priceAmount: 800, currency: "USD" },
     ],
   },
 
@@ -280,7 +348,7 @@ export const DEMO_MENU_ITEMS: NormalizedMenuItem[] = [
     priceAmount: 600,
     currency: "USD",
     categoryName: "Sides and Extras",
-    imageUrl: "/images/grilled-protein.jpg",
+    imageUrl: "/images/meals/fried-plantain.jpg",
     isAvailable: true,
     variations: [{ id: "var-dodo-reg", name: "Regular Side", priceAmount: 600, currency: "USD" }],
   },
@@ -292,7 +360,7 @@ export const DEMO_MENU_ITEMS: NormalizedMenuItem[] = [
     priceAmount: 800,
     currency: "USD",
     categoryName: "Sides and Extras",
-    imageUrl: "/images/hero-jollof.jpg",
+    imageUrl: "/images/meals/beef-samosa.jpg",
     isAvailable: true,
     variations: [{ id: "var-pie-pair", name: "2 Pastries", priceAmount: 800, currency: "USD" }],
   },
@@ -304,22 +372,78 @@ export const DEMO_MENU_ITEMS: NormalizedMenuItem[] = [
     priceAmount: 700,
     currency: "USD",
     categoryName: "Sides and Extras",
-    imageUrl: "/images/catering-banquet.jpg",
+    imageUrl: "/images/meals/ekuru.jpg",
     isAvailable: true,
     variations: [{ id: "var-moimoi-reg", name: "1 Wrap", priceAmount: 700, currency: "USD" }],
   },
 
-  // 5. DRINKS & REFRESHMENTS
+  // 5. DRINKS (No Zobo)
   {
-    id: "ft-menu-zobo",
-    name: "Chilled Hibiscus Zobo Infusion",
+    id: "ft-menu-chapman-orange",
+    name: "Chapman (Orange)",
     description:
-      "Naturally brewed organic sorrel flowers infused with fresh ginger, pineapple rind, and cloves.",
-    priceAmount: 550,
+      "Refreshing Nigerian signature mocktail crafted with bright orange citrus, grenadine, aromatic bitters, and crisp cucumber.",
+    priceAmount: 600,
     currency: "USD",
-    categoryName: "Drinks and Refreshments",
-    imageUrl: "/images/hero-jollof.jpg",
+    categoryName: "Drinks",
+    imageUrl: "/images/meals/chapman-drink.jpg",
     isAvailable: true,
-    variations: [{ id: "var-zobo-btl", name: "16oz Bottle", priceAmount: 550, currency: "USD" }],
+    variations: [{ id: "var-chapman-orange", name: "Regular", priceAmount: 600, currency: "USD" }],
+  },
+  {
+    id: "ft-menu-chapman-mango",
+    name: "Chapman (Mango)",
+    description:
+      "Tropical mango twist on the classic Nigerian Chapman mocktail with sparkling citrus and aromatic bitters.",
+    priceAmount: 600,
+    currency: "USD",
+    categoryName: "Drinks",
+    imageUrl: "/images/meals/chapman-drink.jpg",
+    isAvailable: true,
+    variations: [{ id: "var-chapman-mango", name: "Regular", priceAmount: 600, currency: "USD" }],
+  },
+  {
+    id: "ft-menu-coke",
+    name: "Coca-Cola",
+    description: "Ice-cold classic Coca-Cola (12 fl oz can).",
+    priceAmount: 199,
+    currency: "USD",
+    categoryName: "Drinks",
+    imageUrl: "/images/meals/coca-cola.jpg",
+    isAvailable: true,
+    variations: [{ id: "var-coke-can", name: "12oz Can", priceAmount: 199, currency: "USD" }],
+  },
+  {
+    id: "ft-menu-sprite",
+    name: "Sprite",
+    description: "Crisp, refreshing lemon-lime Sprite soda (12 fl oz can).",
+    priceAmount: 199,
+    currency: "USD",
+    categoryName: "Drinks",
+    imageUrl: "/images/meals/sprite.jpg",
+    isAvailable: true,
+    variations: [{ id: "var-sprite-can", name: "12oz Can", priceAmount: 199, currency: "USD" }],
+  },
+  {
+    id: "ft-menu-fanta",
+    name: "Fanta",
+    description: "Bright, bubbly Fanta Orange soda (12 fl oz can).",
+    priceAmount: 199,
+    currency: "USD",
+    categoryName: "Drinks",
+    imageUrl: "/images/meals/fanta.jpg",
+    isAvailable: true,
+    variations: [{ id: "var-fanta-can", name: "12oz Can", priceAmount: 199, currency: "USD" }],
+  },
+  {
+    id: "ft-menu-water",
+    name: "Bottled Water",
+    description: "Chilled purified bottled drinking water (16.9 fl oz).",
+    priceAmount: 100,
+    currency: "USD",
+    categoryName: "Drinks",
+    imageUrl: "/images/meals/bottled-water.jpg",
+    isAvailable: true,
+    variations: [{ id: "var-water-btl", name: "16.9oz Bottle", priceAmount: 100, currency: "USD" }],
   },
 ];

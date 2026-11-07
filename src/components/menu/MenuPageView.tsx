@@ -26,13 +26,24 @@ export function MenuPageView({ initialItems }: MenuPageViewProps) {
     return DEMO_MENU_ITEMS;
   }, [initialItems]);
 
-  // Extract unique active category names that actually contain meals
+  // Extract unique active category names that actually contain meals, ordered logically
   const categories = useMemo(() => {
     const catSet = new Set<string>();
     allItems.forEach((i) => {
       if (i.categoryName) catSet.add(i.categoryName);
     });
-    return ["All Dishes", ...Array.from(catSet)];
+    const getCategoryPriority = (name: string) => {
+      const lower = name.toLowerCase();
+      if (lower.includes("takeout") || lower.includes("rice") || lower.includes("main")) return 10;
+      if (lower.includes("soup")) return 20;
+      if (lower.includes("protein") || lower.includes("grill")) return 30;
+      if (lower.includes("side")) return 40;
+      if (lower.includes("drink") || lower.includes("beverage")) return 50;
+      if (lower.includes("catering")) return 60;
+      return 45;
+    };
+    const sorted = Array.from(catSet).sort((a, b) => getCategoryPriority(a) - getCategoryPriority(b));
+    return ["All Dishes", ...sorted];
   }, [allItems]);
 
   // Filter items by category and search

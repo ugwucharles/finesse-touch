@@ -35,10 +35,10 @@ const fetchCatalogCached = unstable_cache(
       };
     }
   },
-  ["square-menu"],
+  ["square-menu-v10"],
   {
     revalidate: 3600, // 1 hour
-    tags: ["square-menu"],
+    tags: ["square-menu-v10"],
   }
 );
 
@@ -62,5 +62,36 @@ export async function getMenuCatalog(): Promise<CatalogState> {
     }
     return { status: "not_configured" };
   }
-  return fetchCatalogCached();
+
+  const result = await fetchCatalogCached();
+  if (result.status === "ok") {
+    // Rule: All meals contain spice level EXCEPT Ayamase and Ofada sauce
+    const sanitizedItems = result.data.items.map((item) => {
+      const isAyamaseOrOfada = Boolean(
+        item && (
+          /\b(ayamase|ofada)\b/i.test(item.name || "") ||
+          /\b(ayamase|ofada)\b/i.test(item.description || "")
+        )
+      );
+      if (isAyamaseOrOfada && item.modifierLists) {
+        return {
+          ...item,
+          modifierLists: item.modifierLists.filter(
+            (l) => !/spice|heat\s*level|pepper\s*level/i.test(l.name)
+          ),
+        };
+      }
+      return item;
+    });
+
+    return {
+      status: "ok",
+      data: {
+        ...result.data,
+        items: sanitizedItems,
+      },
+    };
+  }
+
+  return result;
 }

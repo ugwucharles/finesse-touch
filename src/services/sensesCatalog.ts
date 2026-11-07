@@ -9,6 +9,8 @@
  * shopping cart, submitted to the Orders API, or processed through checkout.
  */
 
+import { resolveCatalogItemImage } from "@/lib/meal-images";
+
 export interface SensesSquareConfig {
   accessToken: string;
   locationId: string;
@@ -198,10 +200,11 @@ export async function getSensesFeaturedMeals(
           : "Market Price";
 
       // Resolve image
-      let imageUrl: string | undefined;
+      let rawImageUrl: string | undefined;
       if (itemData.image_ids && itemData.image_ids.length > 0) {
-        imageUrl = imageMap.get(itemData.image_ids[0]);
+        rawImageUrl = imageMap.get(itemData.image_ids[0]);
       }
+      const imageUrl = resolveCatalogItemImage(obj.id, rawImageUrl);
 
       const categoryName = itemData.category_id
         ? categoryMap.get(itemData.category_id)

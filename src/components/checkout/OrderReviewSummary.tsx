@@ -52,7 +52,7 @@ export function OrderReviewSummary({ items, subtotalAmount }: OrderReviewSummary
                 className="relative h-12 w-12 shrink-0 rounded overflow-hidden bg-brand-peach/20 border border-border-subtle cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange hover:border-brand-orange transition-all group/item"
               >
                 {item.imageUrl ? (
-                  <Image src={item.imageUrl} alt={item.name} fill sizes="48px" className="object-cover group-hover/item:scale-110 transition-transform duration-300" />
+                  <Image src={item.imageUrl} alt={item.name} fill sizes="48px" className="object-cover group-hover/item:scale-[1.03] transition-transform duration-300" />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center text-sm opacity-40">
                     🍽️

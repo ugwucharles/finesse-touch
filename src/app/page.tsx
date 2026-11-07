@@ -130,21 +130,22 @@ export default function HomePage() {
             </span>
 
             <h2 className="font-serif text-3xl sm:text-5xl font-bold text-white leading-tight">
-              A Bridge Back to Culture, Community and Memory
+              Authentic Home-Style Flavors with Refined Presentation
             </h2>
 
-            <p className="text-brand-peach/90 text-base sm:text-lg leading-relaxed">
-              Our story began with a simple belief: <strong className="text-white">food carries memory</strong>.
-              For many in the diaspora, the taste of home is more than a craving, it is a bridge to family,
-              childhood, culture, and belonging. We created our kitchen to be that bridge.
+            <p className="text-brand-peach/95 text-base sm:text-lg leading-relaxed">
+              The Finesse Touch Catering is a premium Nigerian catering brand delivering authentic, home-style flavors with refined presentation. We specialize in expertly prepared traditional Nigerian dishes made from carefully sourced ingredients, crafted to evoke the warmth of home while meeting modern standards of excellence.
             </p>
 
-            <p className="text-brand-peach/75 text-sm sm:text-base leading-relaxed">
-              Every ingredient we use is carefully sourced from Nigeria, ensuring that each dish carries the
-              authenticity, richness, and soul of home cooking. From the aroma of jollof simmering slowly to the
-              comfort of a perfectly spiced pepper soup, our meals echo recipes inspired by our mothers, aunties,
-              and grandmas.
+            <p className="text-stone-300 text-sm sm:text-base leading-relaxed">
+              From convenient take-out meals to intimate gatherings, private events and large celebrations, every order is handled with professionalism, precision, and care. Known for reliability, exceptional taste, and food that feels like home, we proudly serve clients seeking memorable Nigerian dining experiences.
             </p>
+
+            <div className="p-6 rounded-2xl bg-white/5 border border-brand-peach/20 max-w-2xl mx-auto shadow-inner">
+              <p className="font-serif italic text-base sm:text-xl text-brand-peach font-medium">
+                &ldquo;Our mission is simple: exceptional food, consistent quality, and memorable experiences that keep our clients returning.&rdquo;
+              </p>
+            </div>
 
             <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3.5">
               <Link

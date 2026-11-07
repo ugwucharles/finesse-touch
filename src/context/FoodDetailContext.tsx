@@ -17,7 +17,22 @@ export function FoodDetailProvider({ children }: { children: React.ReactNode }) 
   const [isOpen, setIsOpen] = useState(false);
 
   const openFoodDetail = useCallback((foodItem: FoodDetailItem) => {
-    setItem(foodItem);
+    const isAyamaseOrOfada = Boolean(
+      foodItem && (
+        /\b(ayamase|ofada)\b/i.test(foodItem.name || "") ||
+        /\b(ayamase|ofada)\b/i.test(foodItem.description || "")
+      )
+    );
+    const sanitizedItem =
+      isAyamaseOrOfada && foodItem.modifierLists
+        ? {
+            ...foodItem,
+            modifierLists: foodItem.modifierLists.filter(
+              (l) => !/spice|heat\s*level|pepper\s*level/i.test(l.name)
+            ),
+          }
+        : foodItem;
+    setItem(sanitizedItem);
     setIsOpen(true);
   }, []);
 

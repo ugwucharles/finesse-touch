@@ -37,6 +37,24 @@ export function FoodDetailModal() {
     };
   }, [isOpen, isCartOpen]);
 
+  // Rule: All meals contain spice level EXCEPT Ayamase and Ofada sauce
+  const isAyamaseOrOfada = Boolean(
+    item && (
+      /\b(ayamase|ofada)\b/i.test(item.name || "") ||
+      /\b(ayamase|ofada)\b/i.test(item.description || "")
+    )
+  );
+
+  const activeModifierLists = useMemo(() => {
+    if (!item?.modifierLists) return [];
+    return item.modifierLists.filter((list) => {
+      if (isAyamaseOrOfada && /spice|heat\s*level|pepper\s*level/i.test(list.name)) {
+        return false;
+      }
+      return true;
+    });
+  }, [item?.modifierLists, isAyamaseOrOfada]);
+
   // Reset local state & initialize default modifiers whenever a new item is opened
   useEffect(() => {
     if (isOpen && item) {
@@ -46,8 +64,8 @@ export function FoodDetailModal() {
       setImgError(false);
 
       const initialMap: Record<string, Set<string>> = {};
-      if (item.modifierLists) {
-        item.modifierLists.forEach((list) => {
+      if (activeModifierLists.length > 0) {
+        activeModifierLists.forEach((list) => {
           const set = new Set<string>();
           const mods = list.modifiers || [];
           // If required single selection, default to the first available option so user is ready
@@ -116,8 +134,8 @@ export function FoodDetailModal() {
   // Calculate modifier total price (MUST be called before early return to respect Rules of Hooks)
   const totalModifierPrice = useMemo(() => {
     let sum = 0;
-    if (item?.modifierLists) {
-      item.modifierLists.forEach((list) => {
+    if (activeModifierLists.length > 0) {
+      activeModifierLists.forEach((list) => {
         const set = selectedModifiersByList[list.id];
         if (set && list.modifiers) {
           list.modifiers.forEach((mod) => {
@@ -129,12 +147,12 @@ export function FoodDetailModal() {
       });
     }
     return sum;
-  }, [item, selectedModifiersByList]);
+  }, [activeModifierLists, selectedModifiersByList]);
 
   // Validate required selections (MUST be called before early return to respect Rules of Hooks)
   const isCustomizationValid = useMemo(() => {
-    if (!item?.modifierLists) return true;
-    for (const list of item.modifierLists) {
+    if (activeModifierLists.length === 0) return true;
+    for (const list of activeModifierLists) {
       const min = list.minSelected != null && list.minSelected > 0
         ? list.minSelected
         : (list.selectionType === "SINGLE" ? 1 : 0);
@@ -144,7 +162,7 @@ export function FoodDetailModal() {
       }
     }
     return true;
-  }, [item, selectedModifiersByList]);
+  }, [activeModifierLists, selectedModifiersByList]);
 
   if (!isOpen || !item) return null;
 
@@ -197,10 +215,12 @@ export function FoodDetailModal() {
     const itemId = item.id || `dish-${item.name.toLowerCase().replace(/\s+/g, "-")}`;
 
     const chosenModifiers: CartItemModifier[] = [];
-    if (item.modifierLists) {
-      item.modifierLists.forEach((list) => {
+    const formattedGroups: string[] = [];
+    if (activeModifierLists.length > 0) {
+      activeModifierLists.forEach((list) => {
         const set = selectedModifiersByList[list.id];
         if (set && list.modifiers) {
+          const groupChosen: string[] = [];
           list.modifiers.forEach((mod) => {
             if (set.has(mod.id)) {
               chosenModifiers.push({
@@ -208,8 +228,15 @@ export function FoodDetailModal() {
                 name: mod.name,
                 priceAmount: mod.priceAmount,
               });
+              groupChosen.push(
+                mod.name + (mod.priceAmount > 0 ? ` (+${formatCurrency(mod.priceAmount)})` : "")
+              );
             }
           });
+          if (groupChosen.length > 0) {
+            const cleanTitle = list.name.replace(/^(Choose|Select)\s+(Your\s+)?/i, "").trim();
+            formattedGroups.push(`${cleanTitle}: ${groupChosen.join(", ")}`);
+          }
         }
       });
     }
@@ -217,8 +244,8 @@ export function FoodDetailModal() {
     const sortedModIds = chosenModifiers.map((m) => m.id).sort().join(",");
     const cartId = sortedModIds ? `${itemId}:${varId}:${sortedModIds}` : `${itemId}:${varId}`;
 
-    const optionsSummary = chosenModifiers.length > 0
-      ? chosenModifiers.map((m) => m.name + (m.priceAmount > 0 ? ` (+${formatCurrency(m.priceAmount)})` : "")).join(" · ")
+    const optionsSummary = formattedGroups.length > 0
+      ? formattedGroups.join(" · ")
       : undefined;
 
     addItem({
@@ -284,7 +311,7 @@ export function FoodDetailModal() {
         {/* Scrollable Content */}
         <div className="flex-1 overflow-y-auto">
           {/* Dish Image Banner */}
-          <div className="relative aspect-[16/10] w-full bg-stone-100 overflow-hidden">
+          <div className="relative aspect-[4/3] sm:aspect-[16/10] w-full bg-stone-100 overflow-hidden">
             {item.imageUrl && !imgError ? (
               <Image
                 src={item.imageUrl}
@@ -384,7 +411,7 @@ export function FoodDetailModal() {
             )}
 
             {/* Customize Your Order Section (Square Modifiers) */}
-            {item.modifierLists && item.modifierLists.length > 0 && (
+            {activeModifierLists.length > 0 && (
               <div className="space-y-4 pt-3 border-t border-stone-100">
                 <div className="flex items-center justify-between">
                   <h3 className="font-serif font-bold text-base sm:text-lg text-stone-900">
@@ -395,8 +422,11 @@ export function FoodDetailModal() {
                   </span>
                 </div>
 
-                {[...item.modifierLists]
+                {[...activeModifierLists]
                   .sort((a, b) => {
+                    const aSpice = /spice\s*level/i.test(a.name) ? -1 : 0;
+                    const bSpice = /spice\s*level/i.test(b.name) ? -1 : 0;
+                    if (aSpice !== bSpice) return aSpice - bSpice;
                     const aReq = a.selectionType === "SINGLE" || (a.minSelected != null && a.minSelected > 0) ? 0 : 1;
                     const bReq = b.selectionType === "SINGLE" || (b.minSelected != null && b.minSelected > 0) ? 0 : 1;
                     return aReq - bReq;
@@ -404,8 +434,19 @@ export function FoodDetailModal() {
                   .map((list) => {
                   const isSingle = list.selectionType === "SINGLE" || list.maxSelected === 1;
                   const isRequired = isSingle || (list.minSelected != null && list.minSelected > 0);
+                  const isSpiceList = /spice\s*level/i.test(list.name);
                   const selectedSet = selectedModifiersByList[list.id] || new Set();
                   const mods = list.modifiers || [];
+
+                  const getSpiceIcon = (modName: string) => {
+                    if (!isSpiceList) return null;
+                    const lower = modName.toLowerCase();
+                    if (lower.includes("extra")) return "🌶️🌶️🌶️";
+                    if (lower.includes("spicy") || lower.includes("hot")) return "🌶️🌶️";
+                    if (lower.includes("medium")) return "🌶️🌶️";
+                    if (lower.includes("mild")) return "🌶️";
+                    return null;
+                  };
 
                   return (
                     <div
@@ -413,7 +454,8 @@ export function FoodDetailModal() {
                       className="bg-stone-50/70 border border-stone-200/80 rounded-2xl p-3.5 sm:p-4 space-y-2.5"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-serif font-bold text-sm text-stone-900">
+                        <span className="font-serif font-bold text-sm text-stone-900 flex items-center gap-1.5">
+                          {isSpiceList && <span aria-hidden="true">🌶️</span>}
                           {list.name}
                         </span>
                         <span
@@ -430,6 +472,7 @@ export function FoodDetailModal() {
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2" role="group" aria-label={list.name}>
                         {mods.map((mod) => {
                           const isSelected = selectedSet.has(mod.id);
+                          const spiceIcon = getSpiceIcon(mod.name);
                           return (
                             <button
                               key={mod.id}
@@ -455,7 +498,9 @@ export function FoodDetailModal() {
                                     </svg>
                                   )}
                                 </div>
-                                <span className="text-xs truncate">{mod.name}</span>
+                                <span className="text-xs truncate">
+                                  {mod.name} {spiceIcon && <span className="ml-1 text-[11px]">{spiceIcon}</span>}
+                                </span>
                               </div>
                               <span className="text-xs shrink-0 font-medium text-stone-600">
                                 {mod.priceAmount > 0 ? `+${formatCurrency(mod.priceAmount)}` : "Free"}

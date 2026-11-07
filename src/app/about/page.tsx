@@ -78,10 +78,10 @@ export default function AboutPage() {
               Carefully Sourced from Nigeria
             </h2>
             <p className="text-base text-stone-600 leading-relaxed">
-              Every key ingredient we use is carefully sourced from Nigeria, ensuring that each dish carries the authenticity, richness, and soul of home cooking. From the aroma of jollof simmering slowly to the comfort of a perfectly spiced pepper soup, our meals echo the flavors we grew up with &mdash; recipes inspired by our mothers, aunties, and grandmas.
+              The Finesse Touch Catering is a premium Nigerian catering brand delivering authentic, home-style flavors with refined presentation. We specialize in expertly prepared traditional Nigerian dishes made from carefully sourced ingredients, crafted to evoke the warmth of home while meeting modern standards of excellence.
             </p>
             <p className="text-base text-stone-600 leading-relaxed">
-              For everyone who misses home, for those who long for familiar flavors, or simply want to share a piece of Nigerian culture with others, our restaurant is your home away from home. Here, we don&apos;t just serve food &mdash; we serve memories, comfort, heritage, and warmth. One plate at a time.
+              From convenient take-out meals to intimate gatherings, private events and large celebrations, every order is handled with professionalism, precision, and care. Known for reliability, exceptional taste, and food that feels like home, we proudly serve clients seeking memorable Nigerian dining experiences.
             </p>
             <div className="pt-2 flex flex-wrap items-center gap-4">
               <Link href={siteConfig.links.orderOnline}>
@@ -95,6 +95,22 @@ export default function AboutPage() {
                 </Button>
               </Link>
             </div>
+          </div>
+        </div>
+
+        {/* Official Square Mission Statement Banner */}
+        <div className="rounded-2xl bg-gradient-to-br from-brand-brown via-stone-900 to-brand-brown text-white p-8 sm:p-12 shadow-xl my-16 relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-96 h-96 bg-brand-orange/15 rounded-full blur-3xl pointer-events-none" />
+          <div className="relative z-10 max-w-3xl space-y-4">
+            <Badge variant="orange" size="sm">
+              Our Mission
+            </Badge>
+            <blockquote className="font-serif text-2xl sm:text-3xl font-semibold leading-relaxed text-brand-peach">
+              &ldquo;Our mission is simple: exceptional food, consistent quality, and memorable experiences that keep our clients returning.&rdquo;
+            </blockquote>
+            <p className="text-stone-300 text-base sm:text-lg leading-relaxed pt-2 border-t border-white/10">
+              Known for reliability, exceptional taste, and food that feels like home, we proudly serve clients seeking memorable Nigerian dining experiences &mdash; delivering authentic, home-style flavors with refined presentation.
+            </p>
           </div>
         </div>
 
@@ -135,7 +151,7 @@ export default function AboutPage() {
                 Our Mission
               </h3>
               <p className="text-sm text-stone-600 leading-relaxed">
-                To nourish connection by serving authentically sourced Nigerian cuisine, preserving cherished family recipes, and creating a welcoming space where food is the language of heritage, comfort, and belonging.
+                Our mission is simple: exceptional food, consistent quality, and memorable experiences that keep our clients returning. Known for reliability, exceptional taste, and food that feels like home.
               </p>
             </div>
 

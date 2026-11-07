@@ -33,7 +33,16 @@ export function QuickMenuCard({ item, priority = false, fullWidth = false }: Qui
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (item.modifierLists && item.modifierLists.length > 0) {
+    const isAyamaseOrOfada = Boolean(
+      item && (
+        /\b(ayamase|ofada)\b/i.test(item.name || "") ||
+        /\b(ayamase|ofada)\b/i.test(item.description || "")
+      )
+    );
+    const effectiveModifierLists = (item.modifierLists || []).filter(
+      (l) => !(isAyamaseOrOfada && /spice|heat\s*level|pepper\s*level/i.test(l.name))
+    );
+    if (effectiveModifierLists.length > 0) {
       openFoodDetail(item);
       return;
     }

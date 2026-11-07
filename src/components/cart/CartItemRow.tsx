@@ -58,7 +58,7 @@ export function CartItemRow({
             alt={item.name}
             fill
             sizes={compact ? "48px" : "64px"}
-            className="object-cover group-hover/thumb:scale-110 transition-transform duration-300"
+            className="object-cover group-hover/thumb:scale-[1.03] transition-transform duration-300"
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center bg-[#FDFBF7] p-1">
