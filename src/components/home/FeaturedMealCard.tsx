@@ -3,6 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import { useFoodDetail } from "@/context/FoodDetailContext";
+import { SearchIcon } from "@/components/ui/Icons";
 import type { DisplayMealItem } from "@/services/sensesCatalog";
 
 interface FeaturedMealCardProps {
@@ -64,7 +65,7 @@ export function FeaturedMealCard({ item }: FeaturedMealCardProps) {
 
         {/* Hover hint */}
         <span className="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-black/65 text-white backdrop-blur-sm opacity-90 sm:opacity-0 group-hover:opacity-100 transition-opacity z-10 flex items-center gap-1">
-          <span>🔍</span>
+          <SearchIcon className="w-3 h-3" />
           <span>Details</span>
         </span>
       </button>

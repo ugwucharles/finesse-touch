@@ -5,6 +5,7 @@ import Image from "next/image";
 import { formatCurrency } from "@/lib/utils";
 import { siteConfig } from "@/config/site";
 import { useFoodDetail } from "@/context/FoodDetailContext";
+import { UtensilsIcon, LocationIcon } from "@/components/ui/Icons";
 import type { CartItem } from "@/types";
 
 interface OrderReviewSummaryProps {
@@ -54,8 +55,8 @@ export function OrderReviewSummary({ items, subtotalAmount }: OrderReviewSummary
                 {item.imageUrl ? (
                   <Image src={item.imageUrl} alt={item.name} fill sizes="48px" className="object-cover group-hover/item:scale-[1.03] transition-transform duration-300" />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center text-sm opacity-40">
-                    🍽️
+                  <div className="flex h-full w-full items-center justify-center text-brand-orange/40">
+                    <UtensilsIcon className="w-5 h-5" />
                   </div>
                 )}
               </button>
@@ -91,7 +92,8 @@ export function OrderReviewSummary({ items, subtotalAmount }: OrderReviewSummary
       {/* Pickup Storefront Callout */}
       <div className="p-4 rounded-lg bg-surface-muted border border-border-subtle text-xs text-stone-600 space-y-1">
         <div className="flex items-center gap-1.5 font-bold text-brand-brown">
-          <span>📍</span> Pickup Storefront
+          <LocationIcon className="w-4 h-4 text-brand-orange" />
+          <span>Pickup Storefront</span>
         </div>
         <p className="font-medium text-stone-900">{siteConfig.location}</p>
         <p className="text-[11px] text-stone-500">Payment completed securely via Square before pickup.</p>

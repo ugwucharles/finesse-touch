@@ -7,6 +7,7 @@ import { useCart } from "@/hooks/useCart";
 import { formatCurrency } from "@/lib/utils";
 import { QuantityControl } from "@/components/commerce/QuantityControl";
 import { Button } from "@/components/ui/Button";
+import { FlameIcon } from "@/components/ui/Icons";
 import type { NormalizedModifierList, NormalizedModifier, CartItemModifier } from "@/types";
 
 export function FoodDetailModal() {
@@ -438,14 +439,14 @@ export function FoodDetailModal() {
                   const selectedSet = selectedModifiersByList[list.id] || new Set();
                   const mods = list.modifiers || [];
 
-                  const getSpiceIcon = (modName: string) => {
-                    if (!isSpiceList) return null;
+                  const getSpiceFlameCount = (modName: string) => {
+                    if (!isSpiceList) return 0;
                     const lower = modName.toLowerCase();
-                    if (lower.includes("extra")) return "🌶️🌶️🌶️";
-                    if (lower.includes("spicy") || lower.includes("hot")) return "🌶️🌶️";
-                    if (lower.includes("medium")) return "🌶️🌶️";
-                    if (lower.includes("mild")) return "🌶️";
-                    return null;
+                    if (lower.includes("extra")) return 3;
+                    if (lower.includes("spicy") || lower.includes("hot")) return 2;
+                    if (lower.includes("medium")) return 2;
+                    if (lower.includes("mild")) return 1;
+                    return 0;
                   };
 
                   return (
@@ -455,7 +456,7 @@ export function FoodDetailModal() {
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-serif font-bold text-sm text-stone-900 flex items-center gap-1.5">
-                          {isSpiceList && <span aria-hidden="true">🌶️</span>}
+                          {isSpiceList && <FlameIcon className="w-3.5 h-3.5 text-brand-orange" />}
                           {list.name}
                         </span>
                         <span
@@ -472,7 +473,7 @@ export function FoodDetailModal() {
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2" role="group" aria-label={list.name}>
                         {mods.map((mod) => {
                           const isSelected = selectedSet.has(mod.id);
-                          const spiceIcon = getSpiceIcon(mod.name);
+                          const flameCount = getSpiceFlameCount(mod.name);
                           return (
                             <button
                               key={mod.id}
@@ -498,8 +499,15 @@ export function FoodDetailModal() {
                                     </svg>
                                   )}
                                 </div>
-                                <span className="text-xs truncate">
-                                  {mod.name} {spiceIcon && <span className="ml-1 text-[11px]">{spiceIcon}</span>}
+                                <span className="text-xs truncate flex items-center gap-1">
+                                  <span>{mod.name}</span>
+                                  {flameCount > 0 && (
+                                    <span className="inline-flex items-center text-brand-orange ml-0.5">
+                                      {Array.from({ length: flameCount }).map((_, i) => (
+                                        <FlameIcon key={i} className="w-3 h-3 inline" />
+                                      ))}
+                                    </span>
+                                  )}
                                 </span>
                               </div>
                               <span className="text-xs shrink-0 font-medium text-stone-600">

@@ -4,6 +4,7 @@ import { getSensesFeaturedMeals } from "@/services/sensesCatalog";
 import { FeaturedMealCard } from "@/components/home/FeaturedMealCard";
 import { siteConfig } from "@/config/site";
 import { Button } from "@/components/ui/Button";
+import { BowlIcon } from "@/components/ui/Icons";
 
 /** Fetches up to 10 display-only meals from 5 Senses catalog. */
 export async function FeaturedMealsSection() {
@@ -13,7 +14,9 @@ export async function FeaturedMealsSection() {
   if (result.status !== "ok" || items.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-stone-200 p-10 text-center max-w-xl mx-auto bg-stone-50/60 space-y-4">
-        <span className="text-4xl">🍲</span>
+        <div className="w-16 h-16 rounded-full bg-brand-peach/30 text-brand-orange mx-auto flex items-center justify-center">
+          <BowlIcon className="w-8 h-8" />
+        </div>
         <h3 className="font-serif text-xl font-bold text-stone-900">
           Authentic Seasonal Dishes
         </h3>

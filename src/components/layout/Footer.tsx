@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { siteConfig } from "@/config/site";
 import { Container } from "./Container";
+import { LocationIcon } from "@/components/ui/Icons";
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
@@ -111,9 +112,10 @@ export function Footer() {
                 href={siteConfig.mapUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-block text-[11px] font-medium text-brand-orange bg-brand-peach/20 px-3 py-1.5 rounded-sm border border-brand-peach/40 hover:bg-brand-peach/30 transition-colors"
+                className="inline-flex items-center gap-1.5 text-[11px] font-medium text-brand-orange bg-brand-peach/20 px-3 py-1.5 rounded-sm border border-brand-peach/40 hover:bg-brand-peach/30 transition-colors"
               >
-                📍 1499 Regal Row suite #107 &rarr;
+                <LocationIcon className="w-3.5 h-3.5" />
+                <span>1499 Regal Row suite #107 &rarr;</span>
               </a>
             </div>
           </div>

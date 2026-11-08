@@ -11,6 +11,7 @@ import { CustomerDetailsForm } from "@/components/checkout/CustomerDetailsForm";
 import { OrderReviewSummary } from "@/components/checkout/OrderReviewSummary";
 import { SquarePaymentForm } from "@/components/checkout/SquarePaymentForm";
 import { siteConfig } from "@/config/site";
+import { ShoppingBagIcon } from "@/components/ui/Icons";
 import type { CustomerDetails } from "@/types";
 
 export default function CheckoutPage() {
@@ -163,7 +164,9 @@ export default function CheckoutPage() {
       <div className="py-16">
         <Container size="default">
           <div className="rounded-xl border border-border bg-surface p-12 text-center max-w-md mx-auto shadow-subtle space-y-4">
-            <div className="text-4xl">🛍️</div>
+            <div className="w-16 h-16 rounded-full bg-brand-peach/30 text-brand-orange mx-auto flex items-center justify-center">
+              <ShoppingBagIcon className="w-8 h-8" />
+            </div>
             <h1 className="font-serif text-2xl font-bold text-stone-900">
               Your cart is empty
             </h1>

@@ -5,6 +5,7 @@ import { siteConfig } from "@/config/site";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Alert } from "@/components/ui/Alert";
+import { CheckIcon, XIcon } from "@/components/ui/Icons";
 import { cn } from "@/lib/utils";
 
 const GUEST_COUNT_PRESETS = ["Under 25", "25–50", "51–100", "100–200", "200+"];
@@ -246,8 +247,8 @@ export function CateringInquiryForm({ onClose, isModal = false }: CateringInquir
         <div className="p-6 sm:p-10">
           {isSubmitted ? (
             <div className="max-w-xl mx-auto py-8 text-center space-y-6 animate-in fade-in zoom-in-95 duration-300">
-              <div className="w-20 h-20 bg-brand-peach/30 border-2 border-brand-orange text-brand-orange rounded-full flex items-center justify-center mx-auto text-3xl font-bold shadow-md">
-                ✓
+              <div className="w-20 h-20 bg-brand-peach/30 border-2 border-brand-orange text-brand-orange rounded-full flex items-center justify-center mx-auto shadow-md">
+                <CheckIcon className="w-10 h-10 stroke-[3]" />
               </div>
 
               <div className="space-y-2">
@@ -585,13 +586,13 @@ export function CateringInquiryForm({ onClose, isModal = false }: CateringInquir
                           <h4 className="text-sm font-bold text-stone-900">{style.title}</h4>
                           <span
                             className={cn(
-                              "w-4 h-4 rounded-full border flex items-center justify-center text-[10px] shrink-0 mt-0.5",
+                              "w-4 h-4 rounded-full border flex items-center justify-center shrink-0 mt-0.5",
                               isSelected
-                                ? "bg-brand-orange border-brand-orange text-white font-bold"
+                                ? "bg-brand-orange border-brand-orange text-white"
                                 : "border-stone-300"
                             )}
                           >
-                            {isSelected ? "✓" : ""}
+                            {isSelected && <CheckIcon className="w-2.5 h-2.5 stroke-[3]" />}
                           </span>
                         </div>
                         <p className="text-xs text-stone-600 mt-1 leading-relaxed">{style.desc}</p>
@@ -632,7 +633,7 @@ export function CateringInquiryForm({ onClose, isModal = false }: CateringInquir
                         )}
                       >
                         <span>{dish}</span>
-                        {isSelected && <span className="text-[10px] text-brand-orange font-bold">✕</span>}
+                        {isSelected && <XIcon className="w-2.5 h-2.5 text-brand-orange stroke-[3]" />}
                       </button>
                     );
                   })}

@@ -7,6 +7,7 @@ import { formatCurrency } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
 import { CartItemRow } from "./CartItemRow";
 import { siteConfig } from "@/config/site";
+import { LocationIcon } from "@/components/ui/Icons";
 
 export function CartModal() {
   const { items, isOpen, closeDrawer, updateQuantity, removeItem, itemCount, subtotalAmount } =
@@ -141,7 +142,10 @@ export function CartModal() {
 
         {/* Pickup badge */}
         <div className="px-5 py-2 bg-brand-peach/15 border-b border-brand-peach/30 text-[11px] text-brand-brown flex items-center justify-between">
-          <span className="font-medium">📍 Fulfillment:</span>
+          <span className="font-medium inline-flex items-center gap-1.5">
+            <LocationIcon className="w-3.5 h-3.5 text-brand-orange" />
+            Fulfillment:
+          </span>
           <span className="font-bold">Pickup Only · Dallas, TX</span>
         </div>
 

@@ -6,6 +6,7 @@ import { Container } from "@/components/layout/Container";
 import { HeroSection } from "@/components/home/HeroSection";
 import { QuickMenuGlimpse } from "@/components/home/QuickMenuGlimpse";
 import { ReviewsSection } from "@/components/home/ReviewsSection";
+import { LocationIcon, PhoneIcon, MailIcon, ClockIcon } from "@/components/ui/Icons";
 
 export default function HomePage() {
   return (
@@ -194,8 +195,8 @@ export default function HomePage() {
                   rel="noopener noreferrer"
                   className="flex items-start gap-3.5 group"
                 >
-                  <span className="w-10 h-10 rounded-full bg-brand-peach/30 text-brand-brown flex items-center justify-center text-lg shrink-0">
-                    📍
+                  <span className="w-10 h-10 rounded-full bg-brand-peach/30 text-brand-orange flex items-center justify-center shrink-0">
+                    <LocationIcon className="w-5 h-5" />
                   </span>
                   <div>
                     <h3 className="font-serif text-sm font-bold text-stone-900">Store Address</h3>
@@ -212,8 +213,8 @@ export default function HomePage() {
                   href={`tel:${siteConfig.phone.replace(/[^+\d]/g, "")}`}
                   className="flex items-start gap-3.5 group"
                 >
-                  <span className="w-10 h-10 rounded-full bg-brand-peach/30 text-brand-brown flex items-center justify-center text-lg shrink-0">
-                    📞
+                  <span className="w-10 h-10 rounded-full bg-brand-peach/30 text-brand-orange flex items-center justify-center shrink-0">
+                    <PhoneIcon className="w-5 h-5" />
                   </span>
                   <div>
                     <h3 className="font-serif text-sm font-bold text-stone-900">Direct Phone</h3>
@@ -231,8 +232,8 @@ export default function HomePage() {
                   href={`mailto:${siteConfig.email}`}
                   className="flex items-start gap-3.5 group"
                 >
-                  <span className="w-10 h-10 rounded-full bg-brand-peach/30 text-brand-brown flex items-center justify-center text-lg shrink-0">
-                    ✉️
+                  <span className="w-10 h-10 rounded-full bg-brand-peach/30 text-brand-orange flex items-center justify-center shrink-0">
+                    <MailIcon className="w-5 h-5" />
                   </span>
                   <div className="min-w-0">
                     <h3 className="font-serif text-sm font-bold text-stone-900">Official Email</h3>
@@ -246,8 +247,8 @@ export default function HomePage() {
 
                 {/* Hours */}
                 <div className="flex items-start gap-3.5">
-                  <span className="w-10 h-10 rounded-full bg-brand-peach/30 text-brand-brown flex items-center justify-center text-lg shrink-0">
-                    🕒
+                  <span className="w-10 h-10 rounded-full bg-brand-peach/30 text-brand-orange flex items-center justify-center shrink-0">
+                    <ClockIcon className="w-5 h-5" />
                   </span>
                   <div>
                     <h3 className="font-serif text-sm font-bold text-stone-900">Store Hours</h3>

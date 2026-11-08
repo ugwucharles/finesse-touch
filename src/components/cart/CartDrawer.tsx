@@ -7,6 +7,7 @@ import { formatCurrency } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
 import { CartItemRow } from "./CartItemRow";
 import { siteConfig } from "@/config/site";
+import { ShoppingBagIcon, LocationIcon, UtensilsIcon } from "@/components/ui/Icons";
 
 export function CartDrawer() {
   const { items, isOpen, closeDrawer, updateQuantity, removeItem, itemCount, subtotalAmount } =
@@ -52,7 +53,7 @@ export function CartDrawer() {
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-5 border-b border-border-subtle bg-surface">
             <div className="flex items-center gap-2.5">
-              <span className="text-xl">🛍️</span>
+              <ShoppingBagIcon className="w-5 h-5 text-brand-orange" />
               <h2 className="font-serif font-bold text-lg text-brand-brown">
                 Your Order
               </h2>
@@ -75,7 +76,10 @@ export function CartDrawer() {
 
           {/* Fulfillment Banner */}
           <div className="px-6 py-2.5 bg-brand-peach/15 border-b border-brand-peach/30 text-xs text-brand-brown flex items-center justify-between">
-            <span className="font-medium">📍 Fulfillment Method:</span>
+            <span className="font-medium inline-flex items-center gap-1.5">
+              <LocationIcon className="w-3.5 h-3.5 text-brand-orange" />
+              Fulfillment Method:
+            </span>
             <span className="font-bold">Pickup Only (Dallas, TX)</span>
           </div>
 
@@ -83,8 +87,8 @@ export function CartDrawer() {
           <div className="flex-1 overflow-y-auto px-6 divide-y divide-border-subtle">
             {items.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center text-center py-12 space-y-4">
-                <div className="w-16 h-16 rounded-full bg-brand-peach/20 flex items-center justify-center text-3xl">
-                  🍽️
+                <div className="w-16 h-16 rounded-full bg-brand-peach/20 flex items-center justify-center text-brand-orange">
+                  <UtensilsIcon className="w-8 h-8" />
                 </div>
                 <div className="space-y-1">
                   <h3 className="font-serif font-bold text-lg text-stone-800">

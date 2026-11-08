@@ -6,6 +6,7 @@ import { siteConfig } from "@/config/site";
 import { Container } from "@/components/layout/Container";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
+import { WeddingRingsIcon, PartyIcon, BuildingIcon } from "@/components/ui/Icons";
 import { CateringInquiryModal } from "./CateringInquiryModal";
 
 export function CateringPageView() {
@@ -85,8 +86,8 @@ export function CateringPageView() {
             {/* Occasion 1 */}
             <div className="rounded-2xl border border-border bg-surface p-5 sm:p-6 lg:p-8 space-y-4 shadow-subtle flex flex-col justify-between hover:border-brand-orange/40 hover:shadow-md transition-all duration-300">
               <div className="space-y-3">
-                <div className="h-12 w-12 rounded-full bg-brand-peach/30 text-brand-brown flex items-center justify-center font-bold text-xl">
-                  💍
+                <div className="h-12 w-12 rounded-full bg-brand-peach/30 text-brand-orange flex items-center justify-center">
+                  <WeddingRingsIcon className="w-6 h-6" />
                 </div>
                 <h3 className="font-serif text-xl font-bold text-stone-900">
                   Weddings &amp; Engagements
@@ -103,8 +104,8 @@ export function CateringPageView() {
             {/* Occasion 2 */}
             <div className="rounded-2xl border border-border bg-surface p-5 sm:p-6 lg:p-8 space-y-4 shadow-subtle flex flex-col justify-between hover:border-brand-orange/40 hover:shadow-md transition-all duration-300">
               <div className="space-y-3">
-                <div className="h-12 w-12 rounded-full bg-brand-peach/30 text-brand-brown flex items-center justify-center font-bold text-xl">
-                  🎉
+                <div className="h-12 w-12 rounded-full bg-brand-peach/30 text-brand-orange flex items-center justify-center">
+                  <PartyIcon className="w-6 h-6" />
                 </div>
                 <h3 className="font-serif text-xl font-bold text-stone-900">
                   Private &amp; Family Celebrations
@@ -121,8 +122,8 @@ export function CateringPageView() {
             {/* Occasion 3 */}
             <div className="rounded-2xl border border-border bg-surface p-5 sm:p-6 lg:p-8 space-y-4 shadow-subtle flex flex-col justify-between hover:border-brand-orange/40 hover:shadow-md transition-all duration-300">
               <div className="space-y-3">
-                <div className="h-12 w-12 rounded-full bg-brand-peach/30 text-brand-brown flex items-center justify-center font-bold text-xl">
-                  🏢
+                <div className="h-12 w-12 rounded-full bg-brand-peach/30 text-brand-orange flex items-center justify-center">
+                  <BuildingIcon className="w-6 h-6" />
                 </div>
                 <h3 className="font-serif text-xl font-bold text-stone-900">
                   Corporate &amp; Organizational Galas

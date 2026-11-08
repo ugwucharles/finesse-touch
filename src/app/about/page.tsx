@@ -6,6 +6,7 @@ import { siteConfig } from "@/config/site";
 import { Container } from "@/components/layout/Container";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
+import { CompassDraftIcon, RocketIcon, TargetIcon } from "@/components/ui/Icons";
 
 export const metadata: Metadata = {
   title: `About Us & Our Story | ${siteConfig.name} | Dallas, TX`,
@@ -131,8 +132,8 @@ export default function AboutPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {/* Vision */}
             <div className="p-6 rounded-md bg-bg border border-border-subtle space-y-3">
-              <div className="h-10 w-10 rounded-full bg-brand-orange/15 text-brand-orange flex items-center justify-center font-bold text-lg">
-                📐
+              <div className="h-10 w-10 rounded-full bg-brand-orange/15 text-brand-orange flex items-center justify-center">
+                <CompassDraftIcon className="w-5 h-5" />
               </div>
               <h3 className="font-serif text-xl font-bold text-stone-900">
                 Our Vision
@@ -144,8 +145,8 @@ export default function AboutPage() {
 
             {/* Mission */}
             <div className="p-6 rounded-md bg-bg border border-border-subtle space-y-3">
-              <div className="h-10 w-10 rounded-full bg-brand-peach/30 text-brand-brown flex items-center justify-center font-bold text-lg">
-                🚀
+              <div className="h-10 w-10 rounded-full bg-brand-peach/30 text-brand-brown flex items-center justify-center">
+                <RocketIcon className="w-5 h-5 text-brand-brown" />
               </div>
               <h3 className="font-serif text-xl font-bold text-stone-900">
                 Our Mission
@@ -157,8 +158,8 @@ export default function AboutPage() {
 
             {/* Target Audience / Community */}
             <div className="p-6 rounded-md bg-bg border border-border-subtle space-y-3">
-              <div className="h-10 w-10 rounded-full bg-brand-brown/15 text-brand-brown flex items-center justify-center font-bold text-lg">
-                🎯
+              <div className="h-10 w-10 rounded-full bg-brand-brown/15 text-brand-brown flex items-center justify-center">
+                <TargetIcon className="w-5 h-5 text-brand-brown" />
               </div>
               <h3 className="font-serif text-xl font-bold text-stone-900">
                 Our Community

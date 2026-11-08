@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { formatCurrency } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
+import { LockIcon, AlertTriangleIcon, FlaskIcon } from "@/components/ui/Icons";
 import type { SquarePublicConfig } from "@/types";
 
 declare global {
@@ -294,7 +295,7 @@ export function SquarePaymentForm({
           </p>
         </div>
         <div className="flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
-          <span>🔒</span>
+          <LockIcon className="w-3.5 h-3.5" />
           <span>Secure Checkout</span>
         </div>
       </div>
@@ -311,7 +312,7 @@ export function SquarePaymentForm({
           className="p-5 bg-amber-50/90 border border-amber-200 rounded-xl text-xs sm:text-sm text-amber-900 space-y-3"
         >
           <p className="font-bold text-amber-950 flex items-center gap-2">
-            <span>⚠️</span>
+            <AlertTriangleIcon className="w-4 h-4 text-amber-700" />
             <span>Online Payment Currently Unavailable</span>
           </p>
           <p className="leading-relaxed text-amber-800">
@@ -349,7 +350,7 @@ export function SquarePaymentForm({
           {config?.environment === "sandbox" && (
             <div className="p-3.5 bg-amber-50/90 border border-amber-200/90 rounded-xl text-xs text-amber-900 space-y-1">
               <p className="font-bold text-amber-950 flex items-center gap-1.5">
-                <span>🧪</span>
+                <FlaskIcon className="w-4 h-4 text-amber-800" />
                 <span>Square Sandbox Mode</span>
               </p>
               <p className="text-[11px] text-amber-800 leading-relaxed">

@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/Textarea";
 import { Select } from "@/components/ui/Select";
 import { FormField } from "@/components/ui/FormField";
 import { Alert } from "@/components/ui/Alert";
+import { MailIcon, PhoneIcon } from "@/components/ui/Icons";
 
 export interface InquiryFormData {
   fullName: string;
@@ -217,7 +218,10 @@ export function ContactInquiryForm() {
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             <a href={buildMailtoHref()} className="w-full sm:w-auto flex-1">
               <Button variant="primary" size="lg" fullWidth>
-                ✉️ Send via Email App ({siteConfig.email})
+                <span className="inline-flex items-center justify-center gap-2">
+                  <MailIcon className="w-4 h-4" />
+                  Send via Email App ({siteConfig.email})
+                </span>
               </Button>
             </a>
             <a
@@ -225,7 +229,10 @@ export function ContactInquiryForm() {
               className="w-full sm:w-auto"
             >
               <Button variant="outline" size="lg" fullWidth>
-                📞 Call {siteConfig.phoneDisplay}
+                <span className="inline-flex items-center justify-center gap-2">
+                  <PhoneIcon className="w-4 h-4" />
+                  Call {siteConfig.phoneDisplay}
+                </span>
               </Button>
             </a>
           </div>

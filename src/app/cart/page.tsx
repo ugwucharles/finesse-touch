@@ -8,6 +8,7 @@ import { Container } from "@/components/layout/Container";
 import { Button } from "@/components/ui/Button";
 import { CartItemRow } from "@/components/cart/CartItemRow";
 import { siteConfig } from "@/config/site";
+import { LocationIcon, UtensilsIcon, LockIcon } from "@/components/ui/Icons";
 
 export default function CartPage() {
   const { items, updateQuantity, removeItem, clearCart, itemCount, subtotalAmount } =
@@ -46,8 +47,8 @@ export default function CartPage() {
         {items.length === 0 ? (
           /* Empty State */
           <div className="rounded-xl border border-border bg-surface p-12 text-center max-w-lg mx-auto shadow-subtle space-y-4">
-            <div className="w-20 h-20 rounded-full bg-brand-peach/20 mx-auto flex items-center justify-center text-4xl">
-              🍽️
+            <div className="w-20 h-20 rounded-full bg-brand-peach/20 mx-auto flex items-center justify-center text-brand-orange">
+              <UtensilsIcon className="w-10 h-10" />
             </div>
             <div className="space-y-1">
               <h2 className="font-serif text-2xl font-bold text-stone-900">
@@ -95,7 +96,8 @@ export default function CartPage() {
               {/* Pickup Info Banner */}
               <div className="rounded-xl border border-brand-peach/50 bg-brand-peach/15 p-5 text-sm space-y-2">
                 <div className="flex items-center gap-2 text-brand-brown font-bold text-xs uppercase tracking-wider">
-                  <span>📍</span> Storefront Pickup Location
+                  <LocationIcon className="w-4 h-4 text-brand-orange" />
+                  <span>Storefront Pickup Location</span>
                 </div>
                 <p className="font-semibold text-stone-900 text-sm">
                   {siteConfig.location}
@@ -143,8 +145,9 @@ export default function CartPage() {
                   </Link>
                 </div>
 
-                <div className="p-3 rounded bg-surface-muted border border-border-subtle text-center text-xs text-stone-500">
-                  🔒 Payments are processed securely on our checkout page via Square PCI-DSS Level 1 encryption.
+                <div className="p-3 rounded bg-surface-muted border border-border-subtle text-center text-xs text-stone-500 flex items-center justify-center gap-1.5">
+                  <LockIcon className="w-3.5 h-3.5 text-stone-500 shrink-0" />
+                  <span>Payments are processed securely on our checkout page via Square PCI-DSS Level 1 encryption.</span>
                 </div>
               </div>
             </div>

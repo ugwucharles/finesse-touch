@@ -5,6 +5,7 @@ import { siteConfig } from "@/config/site";
 import { Container } from "@/components/layout/Container";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
+import { LocationIcon, PhoneIcon, MailIcon } from "@/components/ui/Icons";
 import { ContactInquiryForm } from "@/components/contact/ContactInquiryForm";
 
 export const metadata: Metadata = {
@@ -56,8 +57,8 @@ export default function ContactPage() {
               <div className="space-y-5 text-sm">
                 {/* Store Address */}
                 <div className="flex items-start gap-4">
-                  <div className="h-10 w-10 rounded-full bg-brand-brown/15 text-brand-brown flex items-center justify-center font-bold text-base shrink-0">
-                    📍
+                  <div className="h-10 w-10 rounded-full bg-brand-brown/15 text-brand-brown flex items-center justify-center shrink-0">
+                    <LocationIcon className="w-5 h-5" />
                   </div>
                   <div>
                     <p className="font-semibold text-stone-900">Store Address</p>
@@ -77,8 +78,8 @@ export default function ContactPage() {
 
                 {/* Phone */}
                 <div className="flex items-start gap-4">
-                  <div className="h-10 w-10 rounded-full bg-brand-orange/15 text-brand-orange flex items-center justify-center font-bold text-base shrink-0">
-                    📞
+                  <div className="h-10 w-10 rounded-full bg-brand-orange/15 text-brand-orange flex items-center justify-center shrink-0">
+                    <PhoneIcon className="w-5 h-5" />
                   </div>
                   <div>
                     <p className="font-semibold text-stone-900">Phone & Orders</p>
@@ -96,8 +97,8 @@ export default function ContactPage() {
 
                 {/* Email */}
                 <div className="flex items-start gap-4">
-                  <div className="h-10 w-10 rounded-full bg-brand-peach/30 text-brand-brown flex items-center justify-center font-bold text-base shrink-0">
-                    ✉️
+                  <div className="h-10 w-10 rounded-full bg-brand-peach/30 text-brand-brown flex items-center justify-center shrink-0">
+                    <MailIcon className="w-5 h-5" />
                   </div>
                   <div>
                     <p className="font-semibold text-stone-900">Email Inquiries</p>
@@ -121,7 +122,10 @@ export default function ContactPage() {
                   rel="noopener noreferrer"
                 >
                   <Button variant="secondary" fullWidth size="md">
-                    📍 Get Driving Directions
+                    <span className="inline-flex items-center gap-2">
+                      <LocationIcon className="w-4 h-4" />
+                      Get Driving Directions
+                    </span>
                   </Button>
                 </a>
                 <Link href={siteConfig.links.orderOnline}>

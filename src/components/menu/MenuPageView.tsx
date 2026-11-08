@@ -7,6 +7,7 @@ import { siteConfig } from "@/config/site";
 import { Container } from "@/components/layout/Container";
 import { QuickMenuCard } from "@/components/home/QuickMenuCard";
 import { DEMO_MENU_ITEMS } from "@/data/demoMeals";
+import { LocationIcon, PhoneIcon, BowlIcon, XIcon } from "@/components/ui/Icons";
 import type { NormalizedMenuItem } from "@/types";
 
 export interface MenuPageViewProps {
@@ -100,10 +101,12 @@ export function MenuPageView({ initialItems }: MenuPageViewProps) {
             {/* Storefront Info Strip */}
             <div className="pt-2 flex flex-wrap items-center gap-4 text-xs font-medium text-stone-200">
               <span className="flex items-center gap-1.5">
-                <span className="text-brand-orange">📍</span> {siteConfig.location}
+                <LocationIcon className="w-3.5 h-3.5 text-brand-orange" />
+                <span>{siteConfig.location}</span>
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="text-brand-orange">📞</span> {siteConfig.phoneDisplay}
+                <PhoneIcon className="w-3.5 h-3.5 text-brand-orange" />
+                <span>{siteConfig.phoneDisplay}</span>
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="text-brand-orange">✦</span> Square Encrypted Checkout
@@ -179,9 +182,9 @@ export function MenuPageView({ initialItems }: MenuPageViewProps) {
                   type="button"
                   onClick={() => setSearchQuery("")}
                   aria-label="Clear search input"
-                  className="absolute right-3 top-2.5 text-stone-400 hover:text-stone-700 text-xs"
+                  className="absolute right-3 top-2.5 text-stone-400 hover:text-stone-700"
                 >
-                  ✕
+                  <XIcon className="w-3.5 h-3.5" />
                 </button>
               )}
             </div>
@@ -194,7 +197,9 @@ export function MenuPageView({ initialItems }: MenuPageViewProps) {
         <Container size="wide">
           {filteredItems.length === 0 ? (
             <div className="text-center py-20 bg-white rounded-3xl border border-stone-200/80 p-8 max-w-lg mx-auto space-y-4">
-              <span className="text-4xl">🍲</span>
+              <div className="w-16 h-16 rounded-full bg-brand-peach/30 text-brand-orange mx-auto flex items-center justify-center">
+                <BowlIcon className="w-8 h-8" />
+              </div>
               <h3 className="font-serif text-xl font-bold text-stone-900">No Dishes Found</h3>
               <p className="text-stone-500 text-sm leading-relaxed">
                 We couldn&apos;t find any items matching &ldquo;{searchQuery}&rdquo;. Try another search term or reset filters.

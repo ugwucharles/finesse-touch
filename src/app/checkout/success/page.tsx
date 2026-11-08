@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { Spinner } from "@/components/ui/Spinner";
 import { Alert } from "@/components/ui/Alert";
 import { siteConfig } from "@/config/site";
+import { HourglassIcon, AlertTriangleIcon, CheckIcon, LocationIcon } from "@/components/ui/Icons";
 import type { VerifiedOrderDetails } from "@/types";
 
 function SuccessContent() {
@@ -110,13 +111,13 @@ function SuccessContent() {
           <div className="max-w-2xl mx-auto space-y-8">
             <div className="text-center space-y-3">
               <div
-                className={`w-16 h-16 rounded-full mx-auto flex items-center justify-center text-3xl ${
+                className={`w-16 h-16 rounded-full mx-auto flex items-center justify-center ${
                   isPending
                     ? "bg-amber-50 text-amber-600 border border-amber-200"
                     : "bg-red-50 text-red-600 border border-red-200"
                 }`}
               >
-                {isPending ? "⏳" : "⚠"}
+                {isPending ? <HourglassIcon className="w-8 h-8" /> : <AlertTriangleIcon className="w-8 h-8" />}
               </div>
               <h1 className="font-serif text-3xl sm:text-4xl font-bold text-brand-brown">
                 {isPending ? "Payment Processing" : "Payment Not Verified"}
@@ -164,8 +165,8 @@ function SuccessContent() {
         <div className="max-w-2xl mx-auto space-y-8">
           {/* Status Header */}
           <div className="text-center space-y-3">
-            <div className="w-16 h-16 rounded-full bg-status-success-bg border border-status-success-border text-status-success-text mx-auto flex items-center justify-center text-3xl">
-              ✓
+            <div className="w-16 h-16 rounded-full bg-status-success-bg border border-status-success-border text-status-success-text mx-auto flex items-center justify-center">
+              <CheckIcon className="w-8 h-8" />
             </div>
             <span className="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-status-success-bg text-status-success-text border border-status-success-border">
               Order Confirmed &bull; Payment Verified
@@ -204,7 +205,8 @@ function SuccessContent() {
             {/* Pickup Location Details */}
             <div className="p-4 rounded-lg bg-brand-peach/15 border border-brand-peach/40 space-y-2">
               <div className="flex items-center gap-2 text-brand-brown font-bold text-xs uppercase tracking-wider">
-                <span>📍</span> Pickup Storefront Location
+                <LocationIcon className="w-4 h-4 text-brand-orange" />
+                <span>Pickup Storefront Location</span>
               </div>
               <p className="font-semibold text-stone-900 text-sm sm:text-base">
                 {siteConfig.location}
