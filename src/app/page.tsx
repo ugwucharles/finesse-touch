@@ -40,12 +40,12 @@ export default function HomePage() {
 
           {/* Grid Layout: Visual Showcase + Service Offerings */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            {/* Visual Image Card - Signature Catering Showcase */}
+            {/* Visual Image Card with Floating Accolade */}
             <div className="lg:col-span-6 relative">
               <div className="relative aspect-[4/3] rounded-3xl overflow-hidden shadow-2xl border border-stone-300/80 bg-stone-900 group">
                 <Image
-                  src="/images/meals/party-jollof-rice.jpg"
-                  alt="Signature Party-Style Nigerian Jollof Rice from The Catering Experience by Finesse Touch Catering"
+                  src="/images/catering-banquet.jpg"
+                  alt="Celebration banquet presentation by Finesse Touch Catering"
                   fill
                   sizes="(max-width: 1024px) 100vw, 50vw"
                   className="object-cover group-hover:scale-105 transition-transform duration-700"
@@ -53,12 +53,9 @@ export default function HomePage() {
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
                 <div className="absolute bottom-6 left-6 right-6 text-white space-y-1">
                   <span className="text-[10px] font-bold uppercase tracking-widest text-brand-peach">
-                    The Catering Experience &bull; Dallas Fort Worth
+                    Dallas Fort Worth Metroplex
                   </span>
-                  <p className="font-serif text-xl font-bold leading-snug">
-                    Party-Style Nigerian Jollof Rice
-                  </p>
-                  <p className="text-xs text-stone-300">
+                  <p className="font-serif text-lg font-bold leading-snug">
                     Extraordinary food. Authentic warmth. Memorable hospitality.
                   </p>
                 </div>

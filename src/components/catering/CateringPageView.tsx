@@ -57,8 +57,8 @@ export function CateringPageView() {
 
           <div className="md:col-span-5 relative aspect-[4/3] md:aspect-auto md:h-full md:min-h-[380px] lg:min-h-[440px] rounded-2xl overflow-hidden border border-border shadow-warm bg-surface-muted">
             <Image
-              src="/images/meals/party-jollof-rice.jpg"
-              alt="Signature Party-Style Nigerian Jollof Rice catering presentation by Finesse Touch Catering"
+              src="/images/catering-banquet.jpg"
+              alt="Buffet banquet spread showcasing celebratory dining"
               fill
               priority
               sizes="(max-width: 768px) 100vw, (max-width: 1024px) 45vw, 40vw"
@@ -220,8 +220,8 @@ export function CateringPageView() {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 items-center my-12 sm:my-16 lg:my-20">
           <div className="md:col-span-6 relative aspect-[4/3] md:aspect-auto md:h-full md:min-h-[340px] lg:min-h-[400px] rounded-2xl overflow-hidden border border-border shadow-warm">
             <Image
-              src="/images/meals/egusi-soup.jpg"
-              alt="Authentic Egusi Soup – Nigerian Melon Seed Stew celebration catering by Finesse Touch Catering"
+              src="/images/grilled-protein.jpg"
+              alt="Grilled savory meat and protein representative of Nigerian culinary craftsmanship"
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 45vw"
               className="object-cover"

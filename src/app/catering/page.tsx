@@ -18,10 +18,10 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/images/meals/party-jollof-rice.jpg",
+        url: "/images/catering-banquet.jpg",
         width: 1200,
         height: 630,
-        alt: "Celebration catering feast by Finesse Touch Catering",
+        alt: "Celebration banquet presentation by Finesse Touch Catering",
       },
     ],
   },
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Event Catering Services | Finesse Touch Catering",
     description: "Premier Nigerian catering for weddings and events in Dallas Fort Worth.",
-    images: ["/images/meals/party-jollof-rice.jpg"],
+    images: ["/images/catering-banquet.jpg"],
   },
 };
 
