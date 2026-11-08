@@ -42,14 +42,6 @@ const SERVICE_STYLES = [
   },
 ];
 
-const BUDGET_OPTIONS = [
-  "Under $30 per guest",
-  "$30 to $50 per guest",
-  "$50 to $75 per guest",
-  "$75+ per guest",
-  "Flexible / Custom Budget",
-];
-
 const POPULAR_MENU_ITEMS = [
   "Party Jollof Rice",
   "Nigerian Fried Rice",
@@ -77,7 +69,6 @@ export interface CateringFormData {
   occasion: string;
   serviceStyle: string;
   venueLocation: string;
-  budgetRange: string;
   menuPreferences: string[];
   dietaryRestrictions: string;
   notes: string;
@@ -99,7 +90,6 @@ export function CateringInquiryForm({ onClose, isModal = false }: CateringInquir
     occasion: "Wedding & Engagement",
     serviceStyle: "Full Buffet with Chafing Dishes",
     venueLocation: "",
-    budgetRange: "$30 to $50 per guest",
     menuPreferences: ["Party Jollof Rice", "Peppered Chicken & Turkey", "Fried Sweet Plantain (Dodo)"],
     dietaryRestrictions: "",
     notes: "",
@@ -181,7 +171,6 @@ export function CateringInquiryForm({ onClose, isModal = false }: CateringInquir
           occasion: formData.occasion,
           serviceStyle: formData.serviceStyle,
           venueLocation: formData.venueLocation.trim(),
-          budgetRange: formData.budgetRange,
           menuPreferences: formData.menuPreferences,
           dietaryRestrictions: formData.dietaryRestrictions.trim(),
           notes: formData.notes.trim(),
@@ -639,46 +628,22 @@ export function CateringInquiryForm({ onClose, isModal = false }: CateringInquir
                   })}
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                  {/* Venue Location */}
-                  <div>
-                    <label
-                      htmlFor="c-venue"
-                      className="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1.5"
-                    >
-                      Venue / City / Location
-                    </label>
-                    <input
-                      id="c-venue"
-                      type="text"
-                      placeholder="e.g. Dallas, Plano, Arlington, Residence"
-                      value={formData.venueLocation}
-                      onChange={(e) => setFormData({ ...formData, venueLocation: e.target.value })}
-                      className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm bg-white focus:border-brand-orange focus:ring-1 focus:ring-brand-orange focus:outline-none"
-                    />
-                  </div>
-
-                  {/* Budget */}
-                  <div>
-                    <label
-                      htmlFor="c-budget"
-                      className="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1.5"
-                    >
-                      Estimated Budget Range
-                    </label>
-                    <select
-                      id="c-budget"
-                      value={formData.budgetRange}
-                      onChange={(e) => setFormData({ ...formData, budgetRange: e.target.value })}
-                      className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm bg-white focus:border-brand-orange focus:ring-1 focus:ring-brand-orange focus:outline-none"
-                    >
-                      {BUDGET_OPTIONS.map((opt) => (
-                        <option key={opt} value={opt}>
-                          {opt}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                {/* Venue Location */}
+                <div className="pt-2">
+                  <label
+                    htmlFor="c-venue"
+                    className="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1.5"
+                  >
+                    Venue / City / Location
+                  </label>
+                  <input
+                    id="c-venue"
+                    type="text"
+                    placeholder="e.g. Dallas, Plano, Arlington, Residence"
+                    value={formData.venueLocation}
+                    onChange={(e) => setFormData({ ...formData, venueLocation: e.target.value })}
+                    className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm bg-white focus:border-brand-orange focus:ring-1 focus:ring-brand-orange focus:outline-none"
+                  />
                 </div>
 
                 {/* Dietary Restrictions */}

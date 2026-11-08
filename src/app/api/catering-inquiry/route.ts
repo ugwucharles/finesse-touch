@@ -188,8 +188,7 @@ Event Date: ${eventDate}
 Guest Count: ${guestCount}
 Occasion: ${occasion || "General"}
 Service Style: ${serviceStyle || "Not specified"}
-Venue / Location: ${venueLocation || "Not specified"}
-Budget: ${budgetRange || "Not specified"}
+Venue / Location: ${venueLocation || "Not specified"}${budgetRange ? `\nBudget: ${budgetRange}` : ""}
 
 Menu Interests: ${menuPreferences.length > 0 ? menuPreferences.join(", ") : "None specified"}
 Dietary Restrictions: ${dietaryRestrictions || "None"}
