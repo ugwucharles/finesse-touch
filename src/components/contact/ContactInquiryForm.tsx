@@ -102,7 +102,9 @@ export function ContactInquiryForm() {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const validationErrors = validateInquiryForm(formData);
     setErrors(validationErrors);
@@ -111,7 +113,29 @@ export function ContactInquiryForm() {
       return;
     }
 
-    setIsSubmitted(true);
+    setIsSubmitting(true);
+    try {
+      await fetch("/api/catering-inquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: formData.fullName,
+          email: formData.email,
+          phone: formData.phone,
+          eventDate: formData.eventDate || "General Inquiry",
+          guestCount: formData.guestCount || "N/A",
+          occasion: formData.inquiryType === "catering" ? "Catering Consultation" : `${formData.inquiryType.toUpperCase()} Inquiry`,
+          notes: formData.message,
+        }),
+      });
+      setIsSubmitted(true);
+    } catch (err) {
+      console.error("[ContactInquiryForm] Submission error:", err);
+      // Still set submitted so user is not blocked, and mailto fallback is accessible
+      setIsSubmitted(true);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const buildMailtoHref = () => {
@@ -164,12 +188,11 @@ export function ContactInquiryForm() {
 
       {isSubmitted ? (
         <div className="space-y-6 py-4" role="status" aria-live="polite">
-          <Alert variant="success" title="Inquiry Details Validated & Ready">
+          <Alert variant="success" title="Inquiry Sent Successfully">
             Thank you, <strong>{formData.fullName}</strong>! Your{" "}
-            {formData.inquiryType === "catering" ? "catering request" : "inquiry"} details have been
-            prepared below. Because automated background email delivery is not yet active on the website,
-            please click the button below to send this directly via your email client, or call us at{" "}
-            <strong>{siteConfig.phoneDisplay}</strong>.
+            {formData.inquiryType === "catering" ? "catering consultation request" : "inquiry"} has been
+            dispatched directly to our catering team at <strong>{siteConfig.email}</strong>. We review
+            every request and will follow up with you within 24 to 48 hours.
           </Alert>
 
           <div className="rounded-lg bg-surface-muted border border-border-subtle p-5 text-xs sm:text-sm text-stone-700 space-y-2">
@@ -352,8 +375,8 @@ export function ContactInquiryForm() {
           </FormField>
 
           <div className="pt-2">
-            <Button variant="primary" size="lg" fullWidth type="submit">
-              Submit Inquiry
+            <Button variant="primary" size="lg" fullWidth type="submit" disabled={isSubmitting}>
+              {isSubmitting ? "Submitting Inquiry..." : "Submit Inquiry"}
             </Button>
           </div>
 

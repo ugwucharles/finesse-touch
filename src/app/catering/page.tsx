@@ -6,6 +6,7 @@ import { siteConfig } from "@/config/site";
 import { Container } from "@/components/layout/Container";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
+import { CateringInquiryForm } from "@/components/catering/CateringInquiryForm";
 
 export const metadata: Metadata = {
   title: "Catering Services | Finesse Touch Catering | Dallas, TX",
@@ -54,11 +55,11 @@ export default function CateringPage() {
               From intimate family feasts to grand wedding banquets and corporate galas, Finesse Touch Catering brings authentic Nigerian culinary excellence, generous hospitality, and memorable flavor to your special event in Dallas, Texas.
             </p>
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-2">
-              <Link href={`${siteConfig.links.contact}?type=catering`}>
+              <a href="#inquiry-form">
                 <Button size="lg" variant="primary" fullWidth className="sm:w-auto shadow-warm">
                   Request a Catering Quote
                 </Button>
-              </Link>
+              </a>
               <a href={`tel:${siteConfig.phone.replace(/[^+\d]/g, "")}`}>
                 <Button size="lg" variant="outline" fullWidth className="sm:w-auto">
                   Call to Discuss: {siteConfig.phoneDisplay}
@@ -151,63 +152,78 @@ export default function CateringPage() {
         </div>
 
         {/* 3. HOW CATERING WORKS (CUSTOMIZED MODEL) */}
-        <div className="rounded-lg border border-border bg-surface-muted p-8 sm:p-12 my-16">
-          <div className="max-w-3xl mx-auto space-y-8">
+        <div className="rounded-2xl border border-border bg-surface-muted p-8 sm:p-12 my-16 shadow-subtle">
+          <div className="max-w-4xl mx-auto space-y-8">
             <div className="text-center space-y-3">
               <Badge variant="brown" size="sm">
-                Our Process
+                What Happens Next
               </Badge>
               <h2 className="font-serif text-3xl sm:text-4xl font-bold text-stone-900">
-                How Our Customized Catering Works
+                Your Catering Journey
               </h2>
-              <p className="text-base text-stone-600 leading-relaxed">
+              <p className="text-base text-stone-600 leading-relaxed max-w-2xl mx-auto">
                 Rather than forcing every event into rigid, one-size-fits-all packages, we build tailored quotes around your specific event requirements.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-4">
-              <div className="text-center space-y-2">
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-orange text-white font-bold text-sm">
-                  1
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-4">
+              <div className="bg-white rounded-xl border border-stone-200/80 p-5 space-y-2.5 shadow-xs">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-orange text-white font-bold text-xs">
+                  01
                 </span>
-                <h3 className="font-semibold text-stone-900 text-sm">Submit Enquiry</h3>
+                <h3 className="font-semibold text-stone-900 text-sm">Submit Inquiry</h3>
                 <p className="text-xs text-stone-600 leading-relaxed">
-                  Tell us your event date, estimated guest count, and culinary preferences.
+                  Fill out our inquiry form with your date, guest count, and favorite dishes.
                 </p>
               </div>
 
-              <div className="text-center space-y-2">
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-orange text-white font-bold text-sm">
-                  2
+              <div className="bg-white rounded-xl border border-stone-200/80 p-5 space-y-2.5 shadow-xs">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-orange text-white font-bold text-xs">
+                  02
                 </span>
-                <h3 className="font-semibold text-stone-900 text-sm">Custom Quote</h3>
+                <h3 className="font-semibold text-stone-900 text-sm">We Review &amp; Consult</h3>
                 <p className="text-xs text-stone-600 leading-relaxed">
-                  We prepare a personalized quote and menu recommendation designed for your budget.
+                  Our catering director reviews your details within 24–48 hours to discuss specifics.
                 </p>
               </div>
 
-              <div className="text-center space-y-2">
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-orange text-white font-bold text-sm">
-                  3
+              <div className="bg-white rounded-xl border border-stone-200/80 p-5 space-y-2.5 shadow-xs">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-orange text-white font-bold text-xs">
+                  03
+                </span>
+                <h3 className="font-semibold text-stone-900 text-sm">Tailored Proposal</h3>
+                <p className="text-xs text-stone-600 leading-relaxed">
+                  Receive a transparent, personalized menu and pricing breakdown tailored to your budget.
+                </p>
+              </div>
+
+              <div className="bg-white rounded-xl border border-stone-200/80 p-5 space-y-2.5 shadow-xs">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-orange text-white font-bold text-xs">
+                  04
                 </span>
                 <h3 className="font-semibold text-stone-900 text-sm">Flawless Feast</h3>
                 <p className="text-xs text-stone-600 leading-relaxed">
-                  Your food is prepared fresh to perfection on the event day for seamless pickup or delivery.
+                  Your food is prepared fresh on the event day for seamless pickup, delivery, or buffet setup.
                 </p>
               </div>
             </div>
 
-            <div className="text-center pt-4">
-              <Link href={`${siteConfig.links.contact}?type=catering`}>
+            <div className="text-center pt-2">
+              <a href="#inquiry-form">
                 <Button size="lg" variant="primary" className="shadow-warm">
-                  Start Your Catering Request
+                  Start Your Catering Inquiry &darr;
                 </Button>
-              </Link>
+              </a>
             </div>
           </div>
         </div>
 
-        {/* 4. VISUAL SHOWCASE */}
+        {/* 4. DEDICATED CATERING INQUIRY FORM */}
+        <div className="my-16">
+          <CateringInquiryForm />
+        </div>
+
+        {/* 5. VISUAL SHOWCASE */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center my-16">
           <div className="lg:col-span-6 relative aspect-[4/3] rounded-lg overflow-hidden border border-border shadow-warm">
             <Image
@@ -229,14 +245,14 @@ export default function CateringPage() {
               When hosting an event, food should never run low, and flavors should never be muted. Our kitchen handles catering with the same precision and pride as cooking for our own family.
             </p>
             <p className="text-sm sm:text-base text-stone-600 leading-relaxed">
-              Contact us today to discuss your vision, review available dates, and receive a customized quote.
+              Complete the inquiry form above to discuss your vision, reserve available dates, and receive a customized quote.
             </p>
             <div className="pt-2">
-              <Link href={`${siteConfig.links.contact}?type=catering`}>
+              <a href="#inquiry-form">
                 <Button variant="outline" size="md">
-                  Contact Our Catering Coordinator &rarr;
+                  Request a Catering Quote &uarr;
                 </Button>
-              </Link>
+              </a>
             </div>
           </div>
         </div>
