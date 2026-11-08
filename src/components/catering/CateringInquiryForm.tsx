@@ -82,7 +82,12 @@ export interface CateringFormData {
   notes: string;
 }
 
-export function CateringInquiryForm() {
+export interface CateringInquiryFormProps {
+  onClose?: () => void;
+  isModal?: boolean;
+}
+
+export function CateringInquiryForm({ onClose, isModal = false }: CateringInquiryFormProps = {}) {
   const [formData, setFormData] = useState<CateringFormData>({
     name: "",
     email: "",
@@ -208,16 +213,28 @@ export function CateringInquiryForm() {
   };
 
   return (
-    <div id="inquiry-form" className="scroll-mt-24">
-      <div className="bg-white rounded-2xl border border-stone-200/90 shadow-xl overflow-hidden">
+    <div id="inquiry-form" className={cn("scroll-mt-24", isModal && "w-full")}>
+      <div className={cn("bg-white overflow-hidden", isModal ? "rounded-none" : "rounded-2xl border border-stone-200/90 shadow-xl")}>
         {/* Form Header Banner */}
         <div className="bg-stone-900 text-white p-6 sm:p-10 border-b border-brand-orange/30 relative">
-          <div className="max-w-2xl">
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="absolute top-4 right-4 sm:top-6 sm:right-6 z-20 p-2 text-stone-300 hover:text-white bg-white/10 hover:bg-white/20 rounded-full transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
+              aria-label="Close catering inquiry form"
+            >
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          )}
+          <div className="max-w-2xl pr-8 sm:pr-12">
             <Badge variant="orange" size="sm" className="mb-3">
               Catering Inquiry &bull; Dallas-Fort Worth
             </Badge>
-            <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-brand-peach">
-              Request a Custom Catering Quote
+            <h2 id="catering-modal-title" className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-brand-peach">
+              Inquire About Our Catering Service
             </h2>
             <p className="mt-2 text-stone-300 text-sm sm:text-base leading-relaxed">
               Tell us about your occasion, guest count, and culinary preferences. Our team will review your inquiry and provide a tailored proposal within 24 to 48 hours.
@@ -302,9 +319,15 @@ export function CateringInquiryForm() {
               </div>
 
               <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
-                <Button variant="primary" size="md" onClick={handleReset}>
-                  Submit Another Inquiry
-                </Button>
+                {onClose ? (
+                  <Button variant="primary" size="md" onClick={onClose}>
+                    Done / Close
+                  </Button>
+                ) : (
+                  <Button variant="primary" size="md" onClick={handleReset}>
+                    Submit Another Inquiry
+                  </Button>
+                )}
                 <a href={`tel:${siteConfig.phone.replace(/[^+\d]/g, "")}`}>
                   <Button variant="outline" size="md">
                     Call: {siteConfig.phoneDisplay}
