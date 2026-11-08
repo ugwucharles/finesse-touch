@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { sendEmail } from "@/lib/email";
+import { submitToFormspree } from "@/lib/formspree";
 import { siteConfig } from "@/config/site";
 
 export interface CateringInquiryRequestBody {
@@ -199,13 +200,33 @@ ${notes || "None"}
 Reply directly: mailto:${email}
     `.trim();
 
-    await sendEmail({
+    // 1. Submit to Formspree
+    const formspreePromise = submitToFormspree({
+      name: name.trim(),
+      email: email.trim(),
+      phone: (phone || "").trim(),
+      eventDate: eventDate.trim(),
+      guestCount: guestCount.trim(),
+      occasion,
+      serviceStyle,
+      venueLocation: venueLocation?.trim(),
+      budgetRange,
+      menuPreferences,
+      dietaryRestrictions: dietaryRestrictions?.trim(),
+      notes: notes?.trim(),
+      subject: emailSubject,
+    });
+
+    // 2. Dispatch email via Nodemailer if SMTP credentials are configured
+    const emailPromise = sendEmail({
       to: siteConfig.email,
       replyTo: email,
       subject: emailSubject,
       text: textContent,
       html: htmlContent,
     });
+
+    await Promise.allSettled([formspreePromise, emailPromise]);
 
     return NextResponse.json({
       success: true,

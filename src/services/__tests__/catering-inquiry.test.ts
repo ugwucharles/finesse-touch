@@ -129,4 +129,71 @@ describe("Catering Inquiry API", () => {
     expect(data.success).toBe(true);
     expect(data.message).toContain("received successfully");
   });
+
+  describe("Formspree Integration", () => {
+    const originalEnv = process.env;
+
+    beforeEach(() => {
+      jest.resetModules();
+      process.env = { ...originalEnv };
+    });
+
+    afterAll(() => {
+      process.env = originalEnv;
+    });
+
+    it("returns null when no Formspree ID is set", async () => {
+      delete process.env.FORMSPREE_FORM_ID;
+      delete process.env.NEXT_PUBLIC_FORMSPREE_FORM_ID;
+      delete process.env.FORMSPREE_URL;
+
+      const { getFormspreeEndpoint } = await import("@/lib/formspree");
+      expect(getFormspreeEndpoint()).toBeNull();
+    });
+
+    it("normalizes a raw Formspree ID to the full endpoint URL", async () => {
+      process.env.FORMSPREE_FORM_ID = "xpwzbqra";
+
+      const { getFormspreeEndpoint } = await import("@/lib/formspree");
+      expect(getFormspreeEndpoint()).toBe("https://formspree.io/f/xpwzbqra");
+    });
+
+    it("accepts a full Formspree URL as-is", async () => {
+      process.env.FORMSPREE_FORM_ID = "https://formspree.io/f/customform";
+
+      const { getFormspreeEndpoint } = await import("@/lib/formspree");
+      expect(getFormspreeEndpoint()).toBe("https://formspree.io/f/customform");
+    });
+
+    it("submits to Formspree and returns success when configured", async () => {
+      process.env.FORMSPREE_FORM_ID = "xpwzbqra";
+
+      const mockFetch = jest.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ ok: true }),
+      });
+      global.fetch = mockFetch;
+
+      const { submitToFormspree } = await import("@/lib/formspree");
+      const result = await submitToFormspree({
+        name: "Test Customer",
+        email: "customer@example.com",
+        phone: "469-555-0100",
+        eventDate: "2026-12-30",
+        guestCount: "50",
+      });
+
+      expect(result.success).toBe(true);
+      expect(mockFetch).toHaveBeenCalledWith(
+        "https://formspree.io/f/xpwzbqra",
+        expect.objectContaining({
+          method: "POST",
+          headers: expect.objectContaining({
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          }),
+        })
+      );
+    });
+  });
 });
