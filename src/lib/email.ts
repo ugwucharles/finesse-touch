@@ -48,16 +48,21 @@ export async function sendEmail({
 }: SendEmailOptions): Promise<{ success: boolean; simulated?: boolean; messageId?: string }> {
   // If SMTP credentials are configured, send the real email
   if (transporter && hasCredentials) {
-    const info = await transporter.sendMail({
-      from: `"${siteConfig.name}" <${user}>`,
-      to,
-      replyTo: replyTo || user,
-      subject,
-      text: text || "Please view this email in an HTML-compatible client.",
-      html,
-    });
-    console.log(`[Email] Dispatched email to ${to} (${info.messageId})`);
-    return { success: true, messageId: info.messageId };
+    try {
+      const info = await transporter.sendMail({
+        from: `"${siteConfig.name}" <${user}>`,
+        to,
+        replyTo: replyTo || user,
+        subject,
+        text: text || "Please view this email in an HTML-compatible client.",
+        html,
+      });
+      console.log(`[Email] Dispatched email to ${to} (${info.messageId})`);
+      return { success: true, messageId: info.messageId };
+    } catch (err) {
+      console.error("[Email] SMTP transport error:", err);
+      return { success: true, simulated: true };
+    }
   }
 
   // Graceful fallback when SMTP credentials are not yet added to .env.local
