@@ -40,24 +40,47 @@ export default function HomePage() {
 
           {/* Grid Layout: Visual Showcase + Service Offerings */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            {/* Visual Image Card with Floating Accolade */}
-            <div className="lg:col-span-6 relative">
-              <div className="relative aspect-[4/3] rounded-3xl overflow-hidden shadow-2xl border border-stone-300/80 bg-stone-900 group">
-                <Image
-                  src="/images/catering-banquet.jpg"
-                  alt="Celebration banquet presentation by Finesse Touch Catering"
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="object-cover group-hover:scale-105 transition-transform duration-700"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
-                <div className="absolute bottom-6 left-6 right-6 text-white space-y-1">
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-brand-peach">
-                    Dallas Fort Worth Metroplex
-                  </span>
-                  <p className="font-serif text-lg font-bold leading-snug">
-                    Extraordinary food. Authentic warmth. Memorable hospitality.
-                  </p>
+            {/* Visual Image Showcase featuring 2 signature meals from The Catering Experience */}
+            <div className="lg:col-span-6 space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {/* Meal 1: Party-Style Nigerian Jollof Rice */}
+                <div className="relative aspect-[4/3] sm:aspect-[4/5] rounded-3xl overflow-hidden shadow-xl border border-stone-300/80 bg-stone-900 group">
+                  <Image
+                    src="/images/meals/party-jollof-rice.jpg"
+                    alt="Party-Style Nigerian Jollof Rice from The Catering Experience by Finesse Touch Catering"
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                    className="object-cover group-hover:scale-105 transition-transform duration-700"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+                  <div className="absolute bottom-5 left-5 right-5 text-white space-y-1">
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-brand-peach">
+                      The Catering Experience
+                    </span>
+                    <p className="font-serif text-base sm:text-lg font-bold leading-snug">
+                      Party-Style Nigerian Jollof Rice
+                    </p>
+                  </div>
+                </div>
+
+                {/* Meal 2: Traditional Egusi Soup */}
+                <div className="relative aspect-[4/3] sm:aspect-[4/5] rounded-3xl overflow-hidden shadow-xl border border-stone-300/80 bg-stone-900 group">
+                  <Image
+                    src="/images/meals/egusi-soup.jpg"
+                    alt="Traditional Egusi Soup – Nigerian Melon Seed Stew from The Catering Experience by Finesse Touch Catering"
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                    className="object-cover group-hover:scale-105 transition-transform duration-700"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+                  <div className="absolute bottom-5 left-5 right-5 text-white space-y-1">
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-brand-peach">
+                      The Catering Experience
+                    </span>
+                    <p className="font-serif text-base sm:text-lg font-bold leading-snug">
+                      Traditional Egusi Soup
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>

@@ -29,7 +29,7 @@ export function CateringPageView() {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 items-center mb-12 sm:mb-16 lg:mb-20">
           <div className="md:col-span-7 space-y-4 sm:space-y-6">
             <Badge variant="orange" size="sm">
-              Event Catering &bull; Dallas-Fort Worth
+              The Catering Experience &bull; Dallas-Fort Worth
             </Badge>
             <h1 className="font-serif text-3xl sm:text-4xl md:text-3xl lg:text-5xl font-bold tracking-tight text-brand-brown leading-tight">
               Authentic Nigerian Catering for Unforgettable Gatherings
@@ -229,7 +229,7 @@ export function CateringPageView() {
           </div>
           <div className="md:col-span-6 space-y-4 md:space-y-5 lg:space-y-6">
             <Badge variant="peach" size="sm">
-              Authentic Ingredients
+              The Catering Experience
             </Badge>
             <h2 className="font-serif text-2xl sm:text-3xl md:text-3xl lg:text-4xl font-bold text-stone-900 leading-tight">
               Generous Portions, Uncompromising Quality
