@@ -26,50 +26,50 @@ export function CateringPageView() {
     <div className="py-8 sm:py-12">
       <Container size="wide">
         {/* 1. CATERING HERO */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center mb-16">
-          <div className="lg:col-span-7 space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 items-center mb-12 sm:mb-16 lg:mb-20">
+          <div className="md:col-span-7 space-y-4 sm:space-y-6">
             <Badge variant="orange" size="sm">
               Event Catering &bull; Dallas-Fort Worth
             </Badge>
-            <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-brand-brown">
+            <h1 className="font-serif text-3xl sm:text-4xl md:text-3xl lg:text-5xl font-bold tracking-tight text-brand-brown leading-tight">
               Authentic Nigerian Catering for Unforgettable Gatherings
             </h1>
-            <p className="text-base sm:text-lg text-stone-600 leading-relaxed max-w-xl">
+            <p className="text-base lg:text-lg text-stone-600 leading-relaxed max-w-xl">
               From intimate family feasts to grand wedding banquets and corporate galas, Finesse Touch Catering brings authentic Nigerian culinary excellence, generous hospitality, and memorable flavor to your special event in Dallas, Texas.
             </p>
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-2">
+            <div className="flex flex-col sm:flex-col lg:flex-row items-stretch lg:items-center gap-3.5 pt-2">
               <Button
                 size="lg"
                 variant="primary"
                 fullWidth
-                className="sm:w-auto shadow-warm cursor-pointer"
+                className="lg:w-auto shadow-warm cursor-pointer"
                 onClick={() => setIsModalOpen(true)}
               >
                 Inquire About Our Catering Service
               </Button>
-              <a href={`tel:${siteConfig.phone.replace(/[^+\d]/g, "")}`}>
-                <Button size="lg" variant="outline" fullWidth className="sm:w-auto">
+              <a href={`tel:${siteConfig.phone.replace(/[^+\d]/g, "")}`} className="w-full lg:w-auto">
+                <Button size="lg" variant="outline" fullWidth className="lg:w-auto">
                   Call to Discuss: {siteConfig.phoneDisplay}
                 </Button>
               </a>
             </div>
           </div>
 
-          <div className="lg:col-span-5 relative aspect-[4/3] rounded-2xl overflow-hidden border border-border shadow-warm bg-surface-muted">
+          <div className="md:col-span-5 relative aspect-[4/3] md:aspect-auto md:h-full md:min-h-[380px] lg:min-h-[440px] rounded-2xl overflow-hidden border border-border shadow-warm bg-surface-muted">
             <Image
-              src="/images/catering-banquet.jpg"
-              alt="Buffet banquet spread showcasing celebratory dining"
+              src="/images/meals/party-jollof-rice.jpg"
+              alt="Signature Party-Style Nigerian Jollof Rice catering presentation by Finesse Touch Catering"
               fill
               priority
-              sizes="(max-width: 1024px) 100vw, 40vw"
+              sizes="(max-width: 768px) 100vw, (max-width: 1024px) 45vw, 40vw"
               className="object-cover"
             />
           </div>
         </div>
 
         {/* 2. CATERING USE CASES */}
-        <div className="my-16">
-          <div className="text-center max-w-2xl mx-auto mb-12">
+        <div className="my-12 sm:my-16 lg:my-20">
+          <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
             <p className="text-xs font-semibold uppercase tracking-widest text-brand-orange mb-2">
               Tailored For Every Event
             </p>
@@ -81,9 +81,9 @@ export function CateringPageView() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-8">
             {/* Occasion 1 */}
-            <div className="rounded-2xl border border-border bg-surface p-6 sm:p-8 space-y-4 shadow-subtle flex flex-col justify-between hover:border-brand-orange/40 transition-colors">
+            <div className="rounded-2xl border border-border bg-surface p-5 sm:p-6 lg:p-8 space-y-4 shadow-subtle flex flex-col justify-between hover:border-brand-orange/40 hover:shadow-md transition-all duration-300">
               <div className="space-y-3">
                 <div className="h-12 w-12 rounded-full bg-brand-peach/30 text-brand-brown flex items-center justify-center font-bold text-xl">
                   💍
@@ -101,7 +101,7 @@ export function CateringPageView() {
             </div>
 
             {/* Occasion 2 */}
-            <div className="rounded-2xl border border-border bg-surface p-6 sm:p-8 space-y-4 shadow-subtle flex flex-col justify-between hover:border-brand-orange/40 transition-colors">
+            <div className="rounded-2xl border border-border bg-surface p-5 sm:p-6 lg:p-8 space-y-4 shadow-subtle flex flex-col justify-between hover:border-brand-orange/40 hover:shadow-md transition-all duration-300">
               <div className="space-y-3">
                 <div className="h-12 w-12 rounded-full bg-brand-peach/30 text-brand-brown flex items-center justify-center font-bold text-xl">
                   🎉
@@ -119,7 +119,7 @@ export function CateringPageView() {
             </div>
 
             {/* Occasion 3 */}
-            <div className="rounded-2xl border border-border bg-surface p-6 sm:p-8 space-y-4 shadow-subtle flex flex-col justify-between hover:border-brand-orange/40 transition-colors">
+            <div className="rounded-2xl border border-border bg-surface p-5 sm:p-6 lg:p-8 space-y-4 shadow-subtle flex flex-col justify-between hover:border-brand-orange/40 hover:shadow-md transition-all duration-300">
               <div className="space-y-3">
                 <div className="h-12 w-12 rounded-full bg-brand-peach/30 text-brand-brown flex items-center justify-center font-bold text-xl">
                   🏢
@@ -139,7 +139,7 @@ export function CateringPageView() {
         </div>
 
         {/* 3. HOW CATERING WORKS (CUSTOMIZED JOURNEY) */}
-        <div className="rounded-2xl border border-border bg-surface-muted p-8 sm:p-12 my-16 shadow-subtle">
+        <div className="rounded-2xl border border-border bg-surface-muted p-6 sm:p-8 md:p-10 lg:p-12 my-12 sm:my-16 lg:my-20 shadow-subtle">
           <div className="max-w-4xl mx-auto space-y-8">
             <div className="text-center space-y-3">
               <Badge variant="brown" size="sm">
@@ -153,45 +153,53 @@ export function CateringPageView() {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-4">
-              <div className="bg-white rounded-xl border border-stone-200/80 p-5 space-y-2.5 shadow-xs">
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-orange text-white font-bold text-xs">
-                  01
-                </span>
-                <h3 className="font-semibold text-stone-900 text-sm">Submit Inquiry</h3>
-                <p className="text-xs text-stone-600 leading-relaxed">
-                  Click the button below to provide your event date, estimated guests, and dish preferences.
-                </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 pt-4">
+              <div className="bg-white rounded-xl border border-stone-200/80 p-5 md:p-6 space-y-2.5 shadow-xs flex flex-col justify-between">
+                <div>
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-orange text-white font-bold text-xs mb-3">
+                    01
+                  </span>
+                  <h3 className="font-semibold text-stone-900 text-sm">Submit Inquiry</h3>
+                  <p className="text-xs text-stone-600 leading-relaxed mt-1">
+                    Click the button below to provide your event date, estimated guests, and dish preferences.
+                  </p>
+                </div>
               </div>
 
-              <div className="bg-white rounded-xl border border-stone-200/80 p-5 space-y-2.5 shadow-xs">
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-orange text-white font-bold text-xs">
-                  02
-                </span>
-                <h3 className="font-semibold text-stone-900 text-sm">We Review &amp; Consult</h3>
-                <p className="text-xs text-stone-600 leading-relaxed">
-                  Our catering director reviews your details within 24–48 hours to discuss specifics.
-                </p>
+              <div className="bg-white rounded-xl border border-stone-200/80 p-5 md:p-6 space-y-2.5 shadow-xs flex flex-col justify-between">
+                <div>
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-orange text-white font-bold text-xs mb-3">
+                    02
+                  </span>
+                  <h3 className="font-semibold text-stone-900 text-sm">We Review &amp; Consult</h3>
+                  <p className="text-xs text-stone-600 leading-relaxed mt-1">
+                    Our catering director reviews your details within 24–48 hours to discuss specifics.
+                  </p>
+                </div>
               </div>
 
-              <div className="bg-white rounded-xl border border-stone-200/80 p-5 space-y-2.5 shadow-xs">
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-orange text-white font-bold text-xs">
-                  03
-                </span>
-                <h3 className="font-semibold text-stone-900 text-sm">Tailored Proposal</h3>
-                <p className="text-xs text-stone-600 leading-relaxed">
-                  Receive a transparent, personalized menu and pricing breakdown tailored to your budget.
-                </p>
+              <div className="bg-white rounded-xl border border-stone-200/80 p-5 md:p-6 space-y-2.5 shadow-xs flex flex-col justify-between">
+                <div>
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-orange text-white font-bold text-xs mb-3">
+                    03
+                  </span>
+                  <h3 className="font-semibold text-stone-900 text-sm">Tailored Proposal</h3>
+                  <p className="text-xs text-stone-600 leading-relaxed mt-1">
+                    Receive a transparent, personalized menu and pricing breakdown tailored to your budget.
+                  </p>
+                </div>
               </div>
 
-              <div className="bg-white rounded-xl border border-stone-200/80 p-5 space-y-2.5 shadow-xs">
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-orange text-white font-bold text-xs">
-                  04
-                </span>
-                <h3 className="font-semibold text-stone-900 text-sm">Flawless Feast</h3>
-                <p className="text-xs text-stone-600 leading-relaxed">
-                  Your food is prepared fresh on the event day for seamless pickup, delivery, or buffet setup.
-                </p>
+              <div className="bg-white rounded-xl border border-stone-200/80 p-5 md:p-6 space-y-2.5 shadow-xs flex flex-col justify-between">
+                <div>
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-orange text-white font-bold text-xs mb-3">
+                    04
+                  </span>
+                  <h3 className="font-semibold text-stone-900 text-sm">Flawless Feast</h3>
+                  <p className="text-xs text-stone-600 leading-relaxed mt-1">
+                    Your food is prepared fresh on the event day for seamless pickup, delivery, or buffet setup.
+                  </p>
+                </div>
               </div>
             </div>
 
@@ -209,21 +217,21 @@ export function CateringPageView() {
         </div>
 
         {/* 4. VISUAL SHOWCASE */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center my-16">
-          <div className="lg:col-span-6 relative aspect-[4/3] rounded-2xl overflow-hidden border border-border shadow-warm">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 items-center my-12 sm:my-16 lg:my-20">
+          <div className="md:col-span-6 relative aspect-[4/3] md:aspect-auto md:h-full md:min-h-[340px] lg:min-h-[400px] rounded-2xl overflow-hidden border border-border shadow-warm">
             <Image
-              src="/images/grilled-protein.jpg"
-              alt="Grilled savory meat and protein representative of Nigerian culinary craftsmanship"
+              src="/images/meals/egusi-soup.jpg"
+              alt="Authentic Egusi Soup – Nigerian Melon Seed Stew celebration catering by Finesse Touch Catering"
               fill
-              sizes="(max-width: 1024px) 100vw, 50vw"
+              sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 45vw"
               className="object-cover"
             />
           </div>
-          <div className="lg:col-span-6 space-y-4">
+          <div className="md:col-span-6 space-y-4 md:space-y-5 lg:space-y-6">
             <Badge variant="peach" size="sm">
               Authentic Ingredients
             </Badge>
-            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-stone-900">
+            <h2 className="font-serif text-2xl sm:text-3xl md:text-3xl lg:text-4xl font-bold text-stone-900 leading-tight">
               Generous Portions, Uncompromising Quality
             </h2>
             <p className="text-sm sm:text-base text-stone-600 leading-relaxed">
@@ -236,7 +244,7 @@ export function CateringPageView() {
               <Button
                 variant="outline"
                 size="md"
-                className="cursor-pointer"
+                className="w-full sm:w-auto cursor-pointer"
                 onClick={() => setIsModalOpen(true)}
               >
                 Inquire About Our Catering Service &rarr;

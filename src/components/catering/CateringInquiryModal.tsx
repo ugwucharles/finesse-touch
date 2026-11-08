@@ -38,7 +38,7 @@ export function CateringInquiryModal({ isOpen, onClose }: CateringInquiryModalPr
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-5 sm:py-8 overflow-y-auto"
+      className="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-5 md:p-6 lg:p-8 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="catering-modal-title"
@@ -53,7 +53,7 @@ export function CateringInquiryModal({ isOpen, onClose }: CateringInquiryModalPr
       {/* Modal Dialog Card */}
       <div
         ref={modalRef}
-        className="relative w-full max-w-3xl my-auto bg-white rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 fade-in duration-200 border border-stone-200 z-10 max-h-[92vh] flex flex-col"
+        className="relative w-full max-w-3xl lg:max-w-4xl my-auto bg-white rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 fade-in duration-200 border border-stone-200 z-10 max-h-[92vh] flex flex-col"
       >
         <div className="flex-1 overflow-y-auto">
           <CateringInquiryForm onClose={onClose} isModal />

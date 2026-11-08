@@ -175,7 +175,7 @@ export function Header({ className }: HeaderProps) {
             </Link>
 
             {/* Desktop Navigation */}
-            <nav className="hidden md:flex items-center gap-7" aria-label="Main navigation">
+            <nav className="hidden md:flex items-center gap-4 lg:gap-7" aria-label="Main navigation">
               {navLinks.map((link) => {
                 const active = isActive(link.href);
                 return (

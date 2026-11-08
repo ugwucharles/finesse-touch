@@ -354,7 +354,7 @@ export function CateringInquiryForm({ onClose, isModal = false }: CateringInquir
                   </h3>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   {/* Full Name */}
                   <div>
                     <label
@@ -720,18 +720,17 @@ export function CateringInquiryForm({ onClose, isModal = false }: CateringInquir
               </div>
 
               {/* Submit Button */}
-              <div className="pt-4 border-t border-stone-200 text-center space-y-3">
+              <div className="pt-4 border-t border-stone-200 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <Button
                   type="submit"
                   size="lg"
                   variant="primary"
-                  fullWidth
                   disabled={isSubmitting}
-                  className="sm:w-auto sm:px-12 py-3.5 shadow-warm text-base font-bold"
+                  className="w-full sm:w-auto sm:px-12 py-3.5 shadow-warm text-base font-bold cursor-pointer"
                 >
                   {isSubmitting ? "Submitting Your Inquiry..." : "Submit Catering Inquiry →"}
                 </Button>
-                <p className="text-xs text-stone-500">
+                <p className="text-xs text-stone-500 text-center sm:text-right max-w-sm">
                   Submitting does not commit you to an order. We review and send a detailed proposal first.
                 </p>
               </div>
