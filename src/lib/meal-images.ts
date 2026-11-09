@@ -85,11 +85,18 @@ export const CURATED_SQUARE_MEAL_IMAGES: Record<string, string> = {
 /**
  * Resolves the authoritative watermark-free image URL for a Square catalog item.
  * Prioritizes curated high-resolution local assets for known Square catalog item IDs,
- * falling back to the Square-hosted image URL when present.
+ * falling back to semantic name matching (e.g. Fisherman Soup) or the Square-hosted image URL.
  */
 export function resolveCatalogItemImage(
   itemId: string,
-  squareImageUrl?: string
+  squareImageUrl?: string,
+  itemName?: string | null
 ): string | undefined {
-  return CURATED_SQUARE_MEAL_IMAGES[itemId] ?? squareImageUrl;
+  if (CURATED_SQUARE_MEAL_IMAGES[itemId]) {
+    return CURATED_SQUARE_MEAL_IMAGES[itemId];
+  }
+  if (itemName && /\bfisherman\b/i.test(itemName)) {
+    return "/images/meals/fisherman-soup.jpg";
+  }
+  return squareImageUrl;
 }

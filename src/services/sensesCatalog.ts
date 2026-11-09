@@ -204,7 +204,7 @@ export async function getSensesFeaturedMeals(
       if (itemData.image_ids && itemData.image_ids.length > 0) {
         rawImageUrl = imageMap.get(itemData.image_ids[0]);
       }
-      const imageUrl = resolveCatalogItemImage(obj.id, rawImageUrl);
+      const imageUrl = resolveCatalogItemImage(obj.id, rawImageUrl, itemData.name);
 
       const categoryName = itemData.category_id
         ? categoryMap.get(itemData.category_id)

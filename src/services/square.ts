@@ -326,7 +326,7 @@ function normalizeCatalogObjects(
     const primaryVariation = variations[0];
     const imageId = data.image_ids?.[0];
     const rawImageUrl = imageId ? imageMap.get(imageId) : undefined;
-    const resolvedImageUrl = resolveCatalogItemImage(obj.id, rawImageUrl);
+    const resolvedImageUrl = resolveCatalogItemImage(obj.id, rawImageUrl, data.name);
     const categoryId = data.category_id || data.categories?.[0]?.id;
     const category = categoryId ? categoryMap.get(categoryId) : undefined;
 
