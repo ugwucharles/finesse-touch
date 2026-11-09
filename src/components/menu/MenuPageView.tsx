@@ -35,12 +35,20 @@ export function MenuPageView({ initialItems }: MenuPageViewProps) {
     });
     const getCategoryPriority = (name: string) => {
       const lower = name.toLowerCase();
+      if (lower.includes("catering")) {
+        if (lower.includes("meal") || lower.includes("rice")) return 61;
+        if (lower.includes("soup") && !lower.includes("pepper")) return 62;
+        if (lower.includes("stew") || lower.includes("sauce")) return 63;
+        if (lower.includes("protein")) return 64;
+        if (lower.includes("pepper")) return 65;
+        if (lower.includes("chop") || lower.includes("starter") || lower.includes("platter")) return 66;
+        return 68;
+      }
       if (lower.includes("takeout") || lower.includes("rice") || lower.includes("main")) return 10;
       if (lower.includes("soup")) return 20;
       if (lower.includes("protein") || lower.includes("grill")) return 30;
       if (lower.includes("side")) return 40;
       if (lower.includes("drink") || lower.includes("beverage")) return 50;
-      if (lower.includes("catering")) return 60;
       return 45;
     };
     const sorted = Array.from(catSet).sort((a, b) => getCategoryPriority(a) - getCategoryPriority(b));
@@ -232,6 +240,11 @@ export function MenuPageView({ initialItems }: MenuPageViewProps) {
                         </h2>
                         <div className="flex-1 h-px bg-stone-200/90" />
                       </div>
+                      {cat.toLowerCase().includes("catering") && cat.toLowerCase().includes("soup") && (
+                        <div className="mb-4 p-3 rounded-xl bg-amber-50/80 border border-amber-200/80 text-xs text-stone-800">
+                          <strong>Notice:</strong> Some of our Soups come with beef tripe, Cowskin, and Smoked fish. Please let us know about any special diets or allergies. Prices may change depending on the market.
+                        </div>
+                      )}
                       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
                         {groupItems.map((item, idx) => (
                           <QuickMenuCard key={item.id} item={item} priority={idx < 3} fullWidth />

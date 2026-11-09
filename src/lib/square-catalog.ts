@@ -8,7 +8,74 @@
 
 import { unstable_cache } from "next/cache";
 import { getSquareConfig, isSquareConfigured, SquareService } from "@/services/square";
-import type { CatalogState } from "@/types";
+import { CATERING_MENU_ITEMS, CATERING_SECTIONS } from "@/data/cateringMeals";
+import type { CatalogState, NormalizedMenuItem, NormalizedCategory } from "@/types";
+
+function classifyCateringSubcategory(name: string, currentCategory?: string): string {
+  const n = name.toLowerCase();
+  if (n.includes("peppersoup") || n.includes("pepper soup")) {
+    return "Catering - Pepper Soups";
+  }
+  if (
+    n.includes("egusi") ||
+    n.includes("efo") ||
+    n.includes("okro") ||
+    n.includes("bitterleaf") ||
+    n.includes("ogbono") ||
+    n.includes("edikaikong") ||
+    n.includes("banga") ||
+    n.includes("ewedu") ||
+    n.includes("gbegiri") ||
+    n.includes("nsala") ||
+    n.includes("black soup")
+  ) {
+    return "Catering - Soups";
+  }
+  if (
+    n.includes("ayamase") ||
+    n.includes("ofada") ||
+    n.includes("mackerel sauce") ||
+    n.includes("fish sauce") ||
+    n.includes("stew") ||
+    n.includes("sauce")
+  ) {
+    return "Catering - Stews & Sauces";
+  }
+  if (
+    n.includes("chicken") ||
+    n.includes("croaker") ||
+    n.includes("tilapia") ||
+    n.includes("turkey") ||
+    n.includes("goat meat") ||
+    n.includes("ponmo") ||
+    n.includes("gizzard") ||
+    n.includes("whiting")
+  ) {
+    return "Catering - Proteins";
+  }
+  if (
+    n.includes("puff") ||
+    n.includes("asun") ||
+    n.includes("suya") ||
+    n.includes("kebab") ||
+    n.includes("wings") ||
+    n.includes("samosa") ||
+    n.includes("springroll") ||
+    n.includes("dumpling") ||
+    n.includes("gizdodo") ||
+    n.includes("chaffing") ||
+    n.includes("platter") ||
+    n.includes("nkwobi") ||
+    n.includes("abacha")
+  ) {
+    return "Catering - Small Chops & Platters";
+  }
+  return "Catering - Meals & Rice";
+}
+
+function normalizeKey(str: string): string {
+  return str.toLowerCase().replace(/[^a-z0-9]/g, "");
+}
 
 // ---------------------------------------------------------------------------
 // Cached fetch — revalidates every hour
@@ -65,30 +132,71 @@ export async function getMenuCatalog(): Promise<CatalogState> {
 
   const result = await fetchCatalogCached();
   if (result.status === "ok") {
-    // Rule: All meals contain spice level EXCEPT Ayamase and Ofada sauce
-    const sanitizedItems = result.data.items.map((item) => {
+    // 1. Process items from Square, refining catering category labels
+    const sanitizedItems: NormalizedMenuItem[] = result.data.items.map((item) => {
+      const isCatering = Boolean(
+        item.categoryName?.toLowerCase().includes("catering")
+      );
       const isAyamaseOrOfada = Boolean(
         item && (
           /\b(ayamase|ofada)\b/i.test(item.name || "") ||
           /\b(ayamase|ofada)\b/i.test(item.description || "")
         )
       );
-      if (isAyamaseOrOfada && item.modifierLists) {
-        return {
-          ...item,
-          modifierLists: item.modifierLists.filter(
-            (l) => !/spice|heat\s*level|pepper\s*level/i.test(l.name)
-          ),
-        };
+
+      const categoryName = isCatering
+        ? classifyCateringSubcategory(item.name, item.categoryName)
+        : item.categoryName;
+
+      let modifierLists = item.modifierLists;
+      if (isAyamaseOrOfada && modifierLists) {
+        modifierLists = modifierLists.filter(
+          (l) => !/spice|heat\s*level|pepper\s*level/i.test(l.name)
+        );
       }
-      return item;
+
+      return {
+        ...item,
+        categoryName,
+        modifierLists,
+      };
     });
+
+    // 2. Index existing items to avoid duplicates
+    const existingKeys = new Set(sanitizedItems.map((i) => normalizeKey(i.name)));
+
+    // 3. Append catering items that are not yet in Square catalog
+    const mergedItems: NormalizedMenuItem[] = [...sanitizedItems];
+    for (const catItem of CATERING_MENU_ITEMS) {
+      const key = normalizeKey(catItem.name);
+      const alreadyPresent = Array.from(existingKeys).some((exKey) => {
+        // Match key similarity
+        if (exKey === key) return true;
+        if (key.length > 5 && (exKey.includes(key) || key.includes(exKey))) return true;
+        return false;
+      });
+      if (!alreadyPresent) {
+        mergedItems.push(catItem);
+        existingKeys.add(key);
+      }
+    }
+
+    // 4. Refine categories: remove generic catering categories and add structured ones
+    const filteredCategories = result.data.categories.filter(
+      (c) => !c.name.toLowerCase().includes("catering")
+    );
+    const cateringCategories: NormalizedCategory[] = CATERING_SECTIONS.map((sec, idx) => ({
+      id: sec.id,
+      name: sec.categoryLabel,
+      ordinal: 60 + idx,
+    }));
 
     return {
       status: "ok",
       data: {
         ...result.data,
-        items: sanitizedItems,
+        categories: [...filteredCategories, ...cateringCategories],
+        items: mergedItems,
       },
     };
   }

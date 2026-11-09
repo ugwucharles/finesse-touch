@@ -77,22 +77,29 @@ export interface CateringFormData {
 export interface CateringInquiryFormProps {
   onClose?: () => void;
   isModal?: boolean;
+  initialDish?: string;
 }
 
-export function CateringInquiryForm({ onClose, isModal = false }: CateringInquiryFormProps = {}) {
-  const [formData, setFormData] = useState<CateringFormData>({
-    name: "",
-    email: "",
-    phone: "",
-    eventDate: "",
-    guestCount: "25–50",
-    customGuestCount: "",
-    occasion: "Wedding & Engagement",
-    serviceStyle: "Full Buffet with Chafing Dishes",
-    venueLocation: "",
-    menuPreferences: ["Party Jollof Rice", "Peppered Chicken & Turkey", "Fried Sweet Plantain (Dodo)"],
-    dietaryRestrictions: "",
-    notes: "",
+export function CateringInquiryForm({ onClose, isModal = false, initialDish }: CateringInquiryFormProps = {}) {
+  const [formData, setFormData] = useState<CateringFormData>(() => {
+    const basePrefs = ["Party Jollof Rice", "Peppered Chicken & Turkey", "Fried Sweet Plantain (Dodo)"];
+    if (initialDish && !basePrefs.includes(initialDish)) {
+      basePrefs.unshift(initialDish);
+    }
+    return {
+      name: "",
+      email: "",
+      phone: "",
+      eventDate: "",
+      guestCount: "25–50",
+      customGuestCount: "",
+      occasion: "Wedding & Engagement",
+      serviceStyle: "Full Buffet with Chafing Dishes",
+      venueLocation: "",
+      menuPreferences: basePrefs,
+      dietaryRestrictions: "",
+      notes: initialDish ? `Specifically interested in: ${initialDish}` : "",
+    };
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});

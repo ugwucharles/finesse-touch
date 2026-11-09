@@ -27,6 +27,7 @@ import type {
 } from "@/types";
 import { siteConfig } from "@/config/site";
 import { DEMO_MENU_ITEMS, FALLBACK_SIGNATURE_MEALS } from "@/data/demoMeals";
+import { CATERING_MENU_ITEMS } from "@/data/cateringMeals";
 import { resolveCatalogItemImage } from "@/lib/meal-images";
 
 // ---------------------------------------------------------------------------
@@ -603,8 +604,8 @@ export const SquareService = {
 
       let item = catalogItemMap.get(entry.itemId);
       if (!item) {
-        // Fallback to isolated demo catalog while official Square catalog objects are being populated
-        item = [...DEMO_MENU_ITEMS, ...FALLBACK_SIGNATURE_MEALS].find((d) => d.id === entry.itemId);
+        // Fallback to isolated demo or catering catalog while official Square catalog objects are being populated
+        item = [...DEMO_MENU_ITEMS, ...FALLBACK_SIGNATURE_MEALS, ...CATERING_MENU_ITEMS].find((d) => d.id === entry.itemId);
       }
       if (!item) {
         throw new Error(`Item ${entry.itemId} is no longer available.`);

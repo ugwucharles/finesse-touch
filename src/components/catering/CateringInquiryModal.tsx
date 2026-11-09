@@ -5,10 +5,11 @@ import { CateringInquiryForm } from "./CateringInquiryForm";
 
 export interface CateringInquiryModalProps {
   isOpen: boolean;
+  initialDish?: string;
   onClose: () => void;
 }
 
-export function CateringInquiryModal({ isOpen, onClose }: CateringInquiryModalProps) {
+export function CateringInquiryModal({ isOpen, initialDish, onClose }: CateringInquiryModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
 
   // Close on Escape key press
@@ -56,7 +57,7 @@ export function CateringInquiryModal({ isOpen, onClose }: CateringInquiryModalPr
         className="relative w-full max-w-3xl lg:max-w-4xl my-auto bg-white rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 fade-in duration-200 border border-stone-200 z-10 max-h-[92vh] flex flex-col"
       >
         <div className="flex-1 overflow-y-auto">
-          <CateringInquiryForm onClose={onClose} isModal />
+          <CateringInquiryForm onClose={onClose} isModal initialDish={initialDish} />
         </div>
       </div>
     </div>

@@ -8,9 +8,16 @@ import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { WeddingRingsIcon, PartyIcon, BuildingIcon } from "@/components/ui/Icons";
 import { CateringInquiryModal } from "./CateringInquiryModal";
+import { CateringMenuSpread } from "./CateringMenuSpread";
 
 export function CateringPageView() {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedDishForInquiry, setSelectedDishForInquiry] = useState<string | undefined>(undefined);
+
+  const handleInquireDish = (dishName: string) => {
+    setSelectedDishForInquiry(dishName);
+    setIsModalOpen(true);
+  };
 
   // Auto-open modal if URL points to inquiry (e.g. /catering#inquiry or /catering?inquiry=true)
   useEffect(() => {
@@ -139,7 +146,10 @@ export function CateringPageView() {
           </div>
         </div>
 
-        {/* 3. HOW CATERING WORKS (CUSTOMIZED JOURNEY) */}
+        {/* 3. CATERING MENU & TRAYS SPREAD */}
+        <CateringMenuSpread onSelectInquiryDish={handleInquireDish} />
+
+        {/* 4. HOW CATERING WORKS (CUSTOMIZED JOURNEY) */}
         <div className="rounded-2xl border border-border bg-surface-muted p-6 sm:p-8 md:p-10 lg:p-12 my-12 sm:my-16 lg:my-20 shadow-subtle">
           <div className="max-w-4xl mx-auto space-y-8">
             <div className="text-center space-y-3">
@@ -256,7 +266,14 @@ export function CateringPageView() {
       </Container>
 
       {/* 5. POPUP MODAL FOR CATERING INQUIRY */}
-      <CateringInquiryModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
+      <CateringInquiryModal
+        isOpen={isModalOpen}
+        initialDish={selectedDishForInquiry}
+        onClose={() => {
+          setIsModalOpen(false);
+          setSelectedDishForInquiry(undefined);
+        }}
+      />
     </div>
   );
 }
