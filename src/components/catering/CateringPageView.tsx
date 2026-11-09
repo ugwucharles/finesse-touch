@@ -147,7 +147,7 @@ export function CateringPageView() {
         </div>
 
         {/* 3. CATERING MENU & TRAYS SPREAD */}
-        <CateringMenuSpread onSelectInquiryDish={handleInquireDish} />
+        <CateringMenuSpread />
 
         {/* 4. HOW CATERING WORKS (CUSTOMIZED JOURNEY) */}
         <div className="rounded-2xl border border-border bg-surface-muted p-6 sm:p-8 md:p-10 lg:p-12 my-12 sm:my-16 lg:my-20 shadow-subtle">
