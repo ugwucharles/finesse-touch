@@ -36,9 +36,9 @@ export function CateringMenuSpread() {
     searchQuery.trim() === "";
 
   return (
-    <section id="catering-menu" className="my-12 sm:my-16 lg:my-20 scroll-mt-24">
-      {/* 1. FILTER BAR (Same shape, sticky tabs, and search as menu page) */}
-      <div className="bg-[#FDFBF7] pt-2.5 pb-4 border-b border-stone-200/80 mb-8">
+    <section id="catering-menu" className="my-8 sm:my-12 scroll-mt-24">
+      {/* 1. STICKY CATEGORY FILTER BAR (Sticky to top on scroll just like Menu page) */}
+      <div className="sticky top-[68px] sm:top-[72px] z-40 bg-[#FDFBF7] pt-2.5 pb-3 border-b border-stone-200/80 shadow-xs mb-6 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
           {/* Horizontal Category Pill Tabs */}
           <div
@@ -110,16 +110,16 @@ export function CateringMenuSpread() {
             )}
           </div>
         </div>
+      </div>
 
-        {/* Dietary / Soup Notice */}
-        <div className="mt-4 p-3.5 rounded-xl bg-amber-50/80 border border-amber-200/80 text-xs text-stone-800 space-y-1">
-          <p>
-            <strong className="text-stone-900">Notice:</strong> {CATERING_NOTES.allergyNotice}
-          </p>
-          <p className="text-[11px] text-stone-500">
-            ***{CATERING_NOTES.marketDisclaimer}
-          </p>
-        </div>
+      {/* Dietary / Soup Notice */}
+      <div className="mb-8 p-3.5 rounded-xl bg-amber-50/80 border border-amber-200/80 text-xs text-stone-800 space-y-1">
+        <p>
+          <strong className="text-stone-900">Notice:</strong> {CATERING_NOTES.allergyNotice}
+        </p>
+        <p className="text-[11px] text-stone-500">
+          ***{CATERING_NOTES.marketDisclaimer}
+        </p>
       </div>
 
       {/* 2. MENU ITEMS GRID (Exactly like MenuPageView) */}

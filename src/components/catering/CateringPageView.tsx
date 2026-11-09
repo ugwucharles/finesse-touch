@@ -75,7 +75,10 @@ export function CateringPageView() {
           </div>
         </div>
 
-        {/* 2. CATERING USE CASES */}
+        {/* 2. CATERING MENU & TRAYS SPREAD (Right under Hero & Call to Discuss) */}
+        <CateringMenuSpread />
+
+        {/* 3. CATERING USE CASES */}
         <div className="my-12 sm:my-16 lg:my-20">
           <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
             <p className="text-xs font-semibold uppercase tracking-widest text-brand-orange mb-2">
@@ -145,9 +148,6 @@ export function CateringPageView() {
             </div>
           </div>
         </div>
-
-        {/* 3. CATERING MENU & TRAYS SPREAD */}
-        <CateringMenuSpread />
 
         {/* 4. HOW CATERING WORKS (CUSTOMIZED JOURNEY) */}
         <div className="rounded-2xl border border-border bg-surface-muted p-6 sm:p-8 md:p-10 lg:p-12 my-12 sm:my-16 lg:my-20 shadow-subtle">
