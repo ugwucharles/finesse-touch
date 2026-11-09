@@ -311,8 +311,8 @@ export function FoodDetailModal() {
 
         {/* Scrollable Content */}
         <div className="flex-1 overflow-y-auto">
-          {/* Dish Image Banner */}
-          <div className="relative aspect-[4/3] sm:aspect-[16/10] w-full bg-stone-100 overflow-hidden">
+          {/* Dish Image Banner (Square 1:1 view) */}
+          <div className="relative aspect-square w-full bg-stone-100 overflow-hidden">
             {item.imageUrl && !imgError ? (
               <Image
                 src={item.imageUrl}

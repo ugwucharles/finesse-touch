@@ -17,7 +17,7 @@ export function MenuSkeleton() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-14">
         {Array.from({ length: 6 }).map((_, i) => (
           <div key={i} className="rounded-xl border border-border overflow-hidden">
-            <Skeleton className="w-full aspect-[4/3]" />
+            <Skeleton className="w-full aspect-square" />
             <div className="p-4 space-y-2">
               <Skeleton className="h-5 w-3/4" />
               <Skeleton className="h-3 w-full" />

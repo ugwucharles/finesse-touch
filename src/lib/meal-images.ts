@@ -75,6 +75,11 @@ export const CURATED_SQUARE_MEAL_IMAGES: Record<string, string> = {
   KHMOAQYHZJOC43AZO7BZVQCQ: "/images/meals/sprite.jpg", // Sprite
   WW6BFISFK5TOH4H3NDSOJDLJ: "/images/meals/fanta.jpg", // Fanta
   HKOG6XGDAAJUQHUVWO3TEW7K: "/images/meals/bottled-water.jpg", // Bottled Water
+
+  // 57+: Newly added Square Items
+  JYEWJK46OZ2HIPBEI5QYYHWS: "/images/meals/asun-jollof.jpg", // Asun Jollof
+  "6TV4T5XFRWQ6FDZ3X33KUUQL": "/images/meals/mackerel-sauce.jpg", // Fried Plantain and Mackerel Sauce
+  QCJR2BIDZXZVUR5TXGEVDU63: "/images/meals/peppered-beef.jpg", // Beef Suya
 };
 
 /**

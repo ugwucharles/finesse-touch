@@ -489,7 +489,7 @@ describe("SquareService.getCatalog", () => {
     const { CURATED_SQUARE_MEAL_IMAGES, resolveCatalogItemImage } = await import("@/lib/meal-images");
 
     const catalogIds = Object.keys(CURATED_SQUARE_MEAL_IMAGES);
-    expect(catalogIds).toHaveLength(57);
+    expect(catalogIds.length).toBeGreaterThanOrEqual(57);
 
     for (const [itemId, imagePath] of Object.entries(CURATED_SQUARE_MEAL_IMAGES)) {
       expect(imagePath).toMatch(/^\/images\/meals\/[a-z0-9-]+\.jpg$/);

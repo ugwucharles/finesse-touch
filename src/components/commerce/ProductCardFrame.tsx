@@ -32,8 +32,8 @@ export function ProductCardFrame({
       {...props}
     >
       <div>
-        {/* Image Frame Slot */}
-        <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-muted">
+        {/* Image Frame Slot (Square 1:1 view) */}
+        <div className="relative aspect-square w-full overflow-hidden bg-surface-muted">
           {imageSlot ? (
             imageSlot
           ) : (

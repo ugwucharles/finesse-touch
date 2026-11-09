@@ -34,7 +34,7 @@ export function FeaturedMealCard({ item }: FeaturedMealCardProps) {
         onClick={handleOpenDetail}
         aria-label={`View description for ${item.name}`}
         title="Tap image to view food description"
-        className="relative aspect-[4/3] w-full bg-stone-100 overflow-hidden cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange block"
+        className="relative aspect-square w-full bg-stone-100 overflow-hidden cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange block"
       >
         {item.imageUrl ? (
           <Image
