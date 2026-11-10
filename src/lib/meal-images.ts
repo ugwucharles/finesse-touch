@@ -56,7 +56,7 @@ export const CURATED_SQUARE_MEAL_IMAGES: Record<string, string> = {
   "66QIDYXX65WCFFWA3XIIGYBN": "/images/meals/bitterleaf-soup.jpg", // Bitterleaf Soup ( Ofe Onugbu)
   "7D7MJ7Z5HFD6B5AZYB5UNTFD": "/images/meals/puff-puff.jpg", // Sweet and Yummy Puffpuff
   GUFLGZO57VVWYXAM5QAUUU3P: "/images/meals/beef-samosa.jpg", // Crispy Beef Samosa
-  U5DIAQOJTYVXPLBG5FKJ3SCI: "/images/meals/stewed-croaker-fish.jpg", // Peppered Whiting Fish
+  U5DIAQOJTYVXPLBG5FKJ3SCI: "/images/meals/peppered-whiting.jpg", // Peppered Whiting Fish
 
   // 43-50: Standalone Proteins Category
   VELBO4GYJYX4OOYM3ESLQS63: "/images/meals/peppered-chicken.jpg", // Chicken Wings (6pcs)
@@ -79,7 +79,7 @@ export const CURATED_SQUARE_MEAL_IMAGES: Record<string, string> = {
   // 57+: Newly added Square Items
   JYEWJK46OZ2HIPBEI5QYYHWS: "/images/meals/asun-jollof.jpg", // Asun Jollof
   "6TV4T5XFRWQ6FDZ3X33KUUQL": "/images/meals/mackerel-sauce.jpg", // Fried Plantain and Mackerel Sauce
-  QCJR2BIDZXZVUR5TXGEVDU63: "/images/meals/peppered-beef.jpg", // Beef Suya
+  QCJR2BIDZXZVUR5TXGEVDU63: "/images/meals/beef-suya.jpg", // Beef Suya
 };
 
 /**
