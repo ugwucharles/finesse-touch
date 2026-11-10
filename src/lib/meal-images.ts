@@ -63,7 +63,7 @@ export const CURATED_SQUARE_MEAL_IMAGES: Record<string, string> = {
   NVEK4IPEDIW36UR5CVS3UMH5: "/images/meals/peppered-tilapia.jpg", // Peppered Tilapia Fish (2pcs)
   GQQ6I5GD7G57A2LQ7KFNZTQ2: "/images/meals/peppered-turkey.jpg", // Peppered Turkey Wing
   OIVAPDGFOQOESRVEYBWDG6IS: "/images/meals/peppered-beef.jpg", // Peppered Beef (Bite Sizes)
-  NTFQYLJGZQ6ASERBSAVXAVSA: "/images/meals/stewed-croaker-fish.jpg", // Peppered Croaker Fish (Bite Sizes)
+  NTFQYLJGZQ6ASERBSAVXAVSA: "/images/meals/peppered-croaker.jpg", // Peppered Croaker Fish (Bite Sizes)
   WXYJ6KYXLEWBYRVFWUPHZAPX: "/images/meals/asun-goat-meat.jpg", // Peppered Goat Meat (Bite Sizes)
   APJVQ3EXAMXFVQL66GMW63YD: "/images/meals/leg-quarter-chicken.jpg", // Leg Quarter Chicken
   "6SKNPIUEBOD5FOTFKZKNGBXH": "/images/meals/peppered-mackerel.jpg", // Peppered Mackerel Fish
@@ -78,7 +78,7 @@ export const CURATED_SQUARE_MEAL_IMAGES: Record<string, string> = {
 
   // 57+: Newly added Square Items
   JYEWJK46OZ2HIPBEI5QYYHWS: "/images/meals/asun-jollof.jpg", // Asun Jollof
-  "6TV4T5XFRWQ6FDZ3X33KUUQL": "/images/meals/mackerel-sauce.jpg", // Fried Plantain and Mackerel Sauce
+  "6TV4T5XFRWQ6FDZ3X33KUUQL": "/images/meals/fried-yam-mackerel.jpg", // Fried Plantain and Mackerel Sauce
   QCJR2BIDZXZVUR5TXGEVDU63: "/images/meals/beef-suya.jpg", // Beef Suya
 };
 
