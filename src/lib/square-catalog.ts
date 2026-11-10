@@ -9,6 +9,7 @@
 import { unstable_cache } from "next/cache";
 import { getSquareConfig, isSquareConfigured, SquareService } from "@/services/square";
 import { CATERING_MENU_ITEMS, CATERING_SECTIONS } from "@/data/cateringMeals";
+import { getMealImageOverrides } from "@/lib/meal-image-overrides";
 import type { CatalogState, NormalizedMenuItem, NormalizedCategory } from "@/types";
 
 function classifyCateringSubcategory(name: string, currentCategory?: string): string {
@@ -191,12 +192,21 @@ export async function getMenuCatalog(): Promise<CatalogState> {
       ordinal: 60 + idx,
     }));
 
+    // 5. Apply any active live image overrides
+    const overrides = await getMealImageOverrides();
+    const finalItems = mergedItems.map((item) => {
+      if (overrides[item.id]) {
+        return { ...item, imageUrl: overrides[item.id] };
+      }
+      return item;
+    });
+
     return {
       status: "ok",
       data: {
         ...result.data,
         categories: [...filteredCategories, ...cateringCategories],
-        items: mergedItems,
+        items: finalItems,
       },
     };
   }

@@ -5,6 +5,7 @@ import Image from "next/image";
 import { formatCurrency } from "@/lib/utils";
 import { useCart } from "@/hooks/useCart";
 import { useFoodDetail } from "@/context/FoodDetailContext";
+import { useMealOverrides } from "@/hooks/useMealOverrides";
 import type { NormalizedMenuItem } from "@/types";
 
 interface QuickMenuCardProps {
@@ -16,6 +17,9 @@ interface QuickMenuCardProps {
 export function QuickMenuCard({ item, priority = false, fullWidth = false }: QuickMenuCardProps) {
   const { addItem } = useCart();
   const { openFoodDetail } = useFoodDetail();
+  const overrides = useMealOverrides();
+  const effectiveImageUrl = overrides[item.id] || item.imageUrl;
+
   const defaultVariation = item.variations?.[0] || {
     id: "default",
     name: "Regular",
@@ -28,7 +32,10 @@ export function QuickMenuCard({ item, priority = false, fullWidth = false }: Qui
 
   const handleOpenDetail = (e: React.MouseEvent) => {
     e.stopPropagation();
-    openFoodDetail(item);
+    openFoodDetail({
+      ...item,
+      imageUrl: effectiveImageUrl,
+    });
   };
 
   const handleAddToCart = (e: React.MouseEvent) => {
@@ -43,7 +50,10 @@ export function QuickMenuCard({ item, priority = false, fullWidth = false }: Qui
       (l) => !(isAyamaseOrOfada && /spice|heat\s*level|pepper\s*level/i.test(l.name))
     );
     if (effectiveModifierLists.length > 0) {
-      openFoodDetail(item);
+      openFoodDetail({
+        ...item,
+        imageUrl: effectiveImageUrl,
+      });
       return;
     }
     addItem({
@@ -54,7 +64,7 @@ export function QuickMenuCard({ item, priority = false, fullWidth = false }: Qui
       variationName: defaultVariation.name,
       unitPriceAmount: defaultVariation.priceAmount || item.priceAmount,
       currency: item.currency || "USD",
-      imageUrl: item.imageUrl,
+      imageUrl: effectiveImageUrl,
       description: item.description,
       categoryName: item.categoryName,
       quantity: 1,
@@ -80,9 +90,9 @@ export function QuickMenuCard({ item, priority = false, fullWidth = false }: Qui
         title="Tap to view food description"
         className="relative shrink-0 rounded-xl overflow-hidden bg-stone-100 w-[72px] h-[72px] sm:w-[80px] sm:h-[80px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
       >
-        {item.imageUrl && !imgError ? (
+        {effectiveImageUrl && !imgError ? (
           <Image
-            src={item.imageUrl}
+            src={effectiveImageUrl}
             alt={item.name}
             fill
             priority={priority}
