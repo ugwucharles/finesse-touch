@@ -777,7 +777,7 @@ export const CATERING_MENU_ITEMS: NormalizedMenuItem[] = [
     name: "Catfish Pepper Soup",
     description: "Spicy herbal broth simmered with fresh catfish cuts and native African pepper soup aromatics.",
     categoryName: "Catering - Pepper Soups",
-    imageUrl: "/images/meals/fisherman-soup.jpg",
+    imageUrl: "/images/meals/catfish-peppersoup.jpg",
     priceAmount: 12500,
     currency: "USD",
     isAvailable: true,
